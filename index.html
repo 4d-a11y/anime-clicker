@@ -715,12 +715,12 @@ function useCurrency(kind,count){
   if(kind==="limited"){
     if(state.fate>=count){ state.fate-=count; return true; }
     const need=count*160;
-    if(state.gems>=need){ state.gems-=need; state.fate+=count; state.fate-=count; return true; }
+    if(state.gems>=need){ state.gems-=need; return true; }
     return false;
   }else{
     if(state.acq>=count){ state.acq-=count; return true; }
     const need=count*160;
-    if(state.gems>=need){ state.gems-=need; state.acq+=count; state.acq-=count; return true; }
+    if(state.gems>=need){ state.gems-=need; return true; }
     return false;
   }
 }
@@ -789,66 +789,133 @@ function rollWish(poolKey,count){
   return res;
 }
 
-let wishBusy=false,wishQueue=[],wishIndex=0,wishPoolKey="limited";
+let wishBusy=false,wishQueue=[],wishPoolKey="limited",wishHighlights=[],highlightIndex=0,wishAutoTimer=null;
+
+function clearWishTimer(){ if(wishAutoTimer){ clearTimeout(wishAutoTimer); wishAutoTimer=null; } }
 function startWish(count){
   if(wishBusy){ toast("祈願演出中"); return; }
   if(!useCurrency(currentPool,count)){ toast("原石或緣不足"); sfx("hit"); return; }
   state.daily.wish=(state.daily.wish||0)+1;
   wishPoolKey=currentPool;
   wishQueue=rollWish(currentPool,count);
-  wishIndex=0; wishBusy=true;
+  wishHighlights=[]; highlightIndex=0; wishBusy=true;
   saveState(); updateTopBar(); renderWish(); renderChars();
   playWishSequence();
 }
 function playWishSequence(){
+  clearWishTimer();
   const ov=$("wishOverlay");
-  ov.classList.add("show");
-  ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-charge"><div class="wish-star"></div><div class="wish-charge-txt">祈願中...</div></div>`;
-  $("wishSkipBtn").onclick=()=>{ showWishSummary(); };
-  sfx("charge");
+  ov.classList.add("show"); ov.onclick=null;
   const maxR=Math.max.apply(null,wishQueue.map(x=>x.rarity));
-  setTimeout(()=>{
-    if(!wishBusy) return;
-    const color=maxR===5?"linear-gradient(180deg,transparent,#ffd866,#fff,#ff6b9d,transparent)":maxR===4?"linear-gradient(180deg,transparent,#b388ff,#fff,#b388ff,transparent)":"linear-gradient(180deg,transparent,#66d9ff,#fff,#66d9ff,transparent)";
-    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-meteor"><div class="meteor" style="background:${color}"></div><div class="wish-flash"></div></div>`;
-    $("wishSkipBtn").onclick=()=>{ showWishSummary(); };
-    sfx("beam");
-    setTimeout(()=>{ if(wishBusy) showWishItem(); },700);
-  },800);
+  ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-charge"><div class="wish-star"></div><div class="wish-charge-txt">祈願中...</div></div>`;
+  $("wishSkipBtn").onclick=()=>{ if(wishBusy) showWishSummary(); };
+  sfx("charge");
+  wishAutoTimer=setTimeout(()=>{ if(wishBusy) playMeteor(maxR); },700);
 }
-function showWishItem(){
-  if(!wishBusy||!wishQueue.length) return;
-  if(wishIndex>=wishQueue.length){ showWishSummary(); return; }
-  const item=wishQueue[wishIndex];
-  const ov=$("wishOverlay");
-  const skipBtn=`<button class="wish-skip" id="wishSkipBtn">跳過</button>`;
-  if(item.kind==="char"){
-    const c=CMAP[item.id];
-    ov.innerHTML=`${skipBtn}<div class="wish-show rar${item.rarity}"><div class="wish-art"><img src="${item.id}.jpg" alt="${c.name}"></div><div class="wish-info"><div class="stars">${"★".repeat(item.rarity)}</div><h3>${c.name}</h3><p>「${c.line}」</p><p style="color:var(--gold);margin-top:4px">${item.status}</p></div><div class="wish-hint">點擊畫面繼續（${wishIndex+1}/${wishQueue.length}）</div></div>`;
-    sfx(item.rarity===5?"ssr":"sr");
-  }else{
-    ov.innerHTML=`${skipBtn}<div class="wish-show rar3"><div class="wish-weapon"><div class="wname">${item.name}</div><div style="color:#8ee7ff;font-size:14px">★★★</div></div><div class="wish-info"><h3>${item.name}</h3><p style="color:var(--gold)">${item.status}</p></div><div class="wish-hint">點擊畫面繼續（${wishIndex+1}/${wishQueue.length}）</div></div>`;
-    sfx("click");
+function meteorHtml(color,count,big){
+  let html="";
+  for(let i=0;i<count;i++){
+    const left=(55+Math.random()*35)+"vw";
+    const top=(-20+Math.random()*18)+"vh";
+    const delay=(i*85)+"ms";
+    const w=big?300:220;
+    html+=`<div class="meteor" style="left:${left};top:${top};color:${color};width:${w}px;animation-delay:${delay}"></div>`;
   }
+  return html;
+}
+function playMeteor(maxR){
+  const ov=$("wishOverlay");
+  const gold=maxR===5,purple=maxR===4;
+  if(gold){
+    // 先紫光鋪墊，再轉金爆閃
+    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky"><div class="meteor-layer">${meteorHtml("#b388ff",3,false)}</div><div class="wish-impact purple" style="animation-delay:460ms"></div></div>`;
+    $("wishSkipBtn").onclick=()=>{ if(wishBusy) showWishSummary(); };
+    sfx("beam");
+    wishAutoTimer=setTimeout(()=>{
+      if(!wishBusy) return;
+      ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky" style="background:radial-gradient(circle at 50% 45%,#5a3d10,#120d05 55%,#03050c 100%)"><div class="meteor-layer">${meteorHtml("#ffd866",6,true)}</div><div class="wish-impact gold" style="animation-delay:520ms"></div><div class="wish-flashV2" style="animation-delay:500ms"></div></div>`;
+      $("wishSkipBtn").onclick=()=>{ if(wishBusy) showWishSummary(); };
+      sfx("ssr");
+      wishAutoTimer=setTimeout(()=>{ if(wishBusy) showWishHighlights(); },1150);
+    },520);
+  }else{
+    const color=purple?"#c47dff":"#66d9ff";
+    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky"><div class="meteor-layer">${meteorHtml(color,purple?4:3,false)}</div><div class="wish-impact ${purple?"purple":"blue"}" style="animation-delay:480ms"></div></div>`;
+    $("wishSkipBtn").onclick=()=>{ if(wishBusy) showWishSummary(); };
+    sfx("beam");
+    wishAutoTimer=setTimeout(()=>{ if(!wishBusy) return; sfx(purple?"sr":"click"); showWishHighlights(); },900);
+  }
+}
+function showWishHighlights(){
+  clearWishTimer();
+  wishHighlights=wishQueue.filter(x=>x.kind==="char"&&x.rarity>=4).sort((a,b)=>b.rarity-a.rarity);
+  highlightIndex=0;
+  if(wishHighlights.length>0) showCutin(wishHighlights[0]);
+  else showWishSummary();
+}
+function showCutin(item){
+  if(!wishBusy) return;
+  clearWishTimer();
+  const ov=$("wishOverlay"),c=CMAP[item.id];
+  const is5=item.rarity===5;
+  ov.onclick=null;
+  ov.innerHTML=`
+    <button class="wish-skip" id="wishSkipBtn">跳過</button>
+    <div class="wish-cutin ${is5?"rar5":"rar4"}">
+      <div class="rays"></div>
+      <div class="shock"></div>
+      <img class="char-big" src="${item.id}.jpg" alt="${c.name}">
+      <div class="cutin-text">
+        <div class="stars-big">${"★".repeat(item.rarity)}</div>
+        <h2>${c.name}</h2>
+        <p>「${c.line}」</p>
+        <small>${item.status}</small>
+        <div class="cutin-next">點擊繼續（${highlightIndex+1}/${wishHighlights.length}）</div>
+      </div>
+    </div>`;
+  sfx(is5?"ssr":"sr");
   $("wishSkipBtn").onclick=e=>{ e.stopPropagation(); showWishSummary(); };
-  ov.onclick=()=>{ wishIndex++; if(wishIndex>=wishQueue.length) showWishSummary(); else showWishItem(); };
+  const next=()=>{
+    if(!wishBusy) return;
+    clearWishTimer();
+    highlightIndex++;
+    if(highlightIndex<wishHighlights.length) showCutin(wishHighlights[highlightIndex]);
+    else showWishSummary();
+  };
+  ov.onclick=next;
+  wishAutoTimer=setTimeout(()=>{
+    if(wishBusy && ov.querySelector(".wish-cutin")) next();
+  },is5?2400:1700);
 }
 function showWishSummary(){
   if(!wishBusy) return;
+  clearWishTimer();
   wishBusy=false;
   const ov=$("wishOverlay");
+  ov.onclick=null;
   const cards=wishQueue.map(it=>{
     if(it.kind==="char"){
-      return `<div class="sum-card" style="border-color:${it.rarity===5?"#ffd866":"#b388ff"}"><img src="${it.id}.jpg" alt=""><span class="r" style="color:${it.rarity===5?"#ffd866":"#b388ff"}">${it.rarity}★</span></div>`;
+      const border=it.rarity===5?"#ffd866":it.rarity===4?"#b388ff":"#66d9ff";
+      return `<div class="sum-card" style="border-color:${border}"><img src="${it.id}.jpg" alt=""><span class="r" style="color:${border}">${it.rarity}★</span></div>`;
     }
     return `<div class="sum-card" style="border-color:#66d9ff"><div class="w">${it.name}</div><span class="r" style="color:#66d9ff">3★</span></div>`;
   }).join("");
-  ov.innerHTML=`<div class="wish-summary"><div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:1px">✦ 祈願結果 ✦</div><div class="sum-grid">${cards}</div><button class="btn btn-gold" id="wishSummaryClose" style="width:70%;max-width:280px">確認</button></div>`;
+  const got5=wishQueue.filter(x=>x.rarity===5).length;
+  const got4=wishQueue.filter(x=>x.rarity===4).length;
+  ov.innerHTML=`
+    <div class="wish-summary">
+      <div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:1px">✦ 祈願結果 ✦</div>
+      <div class="sum-grid">${cards}</div>
+      <div style="font-size:11.5px;color:#cad6f6">5★ × ${got5} ｜ 4★ × ${got4}</div>
+      <button class="btn btn-gold" id="wishSummaryClose" style="width:70%;max-width:280px">確認</button>
+    </div>`;
   $("wishSummaryClose").onclick=closeWishOverlay;
 }
 function closeWishOverlay(){
-  wishBusy=false; wishQueue=[]; wishIndex=0;
-  const ov=$("wishOverlay"); ov.classList.remove("show"); ov.innerHTML=""; ov.onclick=null;
+  clearWishTimer();
+  wishBusy=false; wishQueue=[]; wishHighlights=[]; highlightIndex=0;
+  const ov=$("wishOverlay");
+  ov.classList.remove("show"); ov.innerHTML=""; ov.onclick=null;
   saveState(); updateTopBar(); renderWish(); renderChars(); renderWelfare(); renderShop();
 }
 $("btnWish1").onclick=()=>{ sfx("click"); startWish(1); };
