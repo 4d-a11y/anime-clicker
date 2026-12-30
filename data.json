@@ -1,17 +1,17 @@
-const CHARS = [
-  { id: 1, name: "蒼翼弓使", rarity: "SSR", role: "狙擊", color: "#7ad7ff", skill: "蒼穹貫星矢", line: "風已經告訴我敵人的位置了。", desc: "銀髮如霜的星域弓手，箭矢可貫穿星辰。" },
-  { id: 2, name: "暗影紫槍", rarity: "SR", role: "突擊", color: "#b388ff", skill: "紫雷破軍", line: "雷光所至，暗影無形。", desc: "操控紫電長槍的暗夜守護者。" },
-  { id: 3, name: "森語藥師", rarity: "SR", role: "輔助", color: "#7ed957", skill: "萬葉回春", line: "別擔心，有我在不會讓你受傷。", desc: "以草木靈氣治癒同伴的森之賢者。" },
-  { id: 4, name: "聖金騎士", rarity: "SSR", role: "守護", color: "#ffd966", skill: "聖耀壁壘", line: "我的盾，永遠擋在你身前。", desc: "金甲聖盾的皇家騎士，誓言永不退縮。" },
-  { id: 5, name: "夜刃刺客", rarity: "SR", role: "刺殺", color: "#a67cff", skill: "無聲瞬影", line: "只要你在明處，陰影就交給我。", desc: "蒙面隱於暗處的致命短刃。" },
-  { id: 6, name: "極冰法師", rarity: "SSR", role: "控制", color: "#66ccff", skill: "永恆霜獄", line: "冰晶會凍結一切威脅。", desc: "翻動霜雪魔典，舉手成冰的星霜法師。" },
-  { id: 7, name: "炎拳武尊", rarity: "SR", role: "火力", color: "#ff6b4a", skill: "赤龍崩拳", line: "正面對決？我一拳就夠了！", desc: "烈焰纏繞雙拳的豪邁武者。" },
-  { id: 8, name: "蒼藍劍士", rarity: "SR", role: "突擊", color: "#5fa8ff", skill: "蒼嵐劍雨", line: "握緊劍，隨我破風前進。", desc: "天空聖城出身的蒼藍劍客。" },
-  { id: 9, name: "星冠聖女", rarity: "SSR", role: "爆裂", color: "#ffe680", skill: "星河詠嘆", line: "星辰回應了你的祈願。", desc: "頭戴星冠、引動銀河之力的聖女。" },
-  { id: 10, name: "熔岩鑄錘", rarity: "SR", role: "重裝", color: "#ff884d", skill: "地核震擊", line: "退後點，我的錘子可不長眼！", desc: "在熔爐中揮舞巨錘的元氣少女。" },
-  { id: 11, name: "幻月精靈", rarity: "R", role: "輔助", color: "#9ecbff", skill: "月華微光", line: "今晚月色真美，一起冒險吧！", desc: "月華凝成的精靈，喜歡閃亮星屑。" },
-  { id: 12, name: "星辰術士", rarity: "R", role: "火力", color: "#b3a2ff", skill: "星屑飛彈", line: "這咒文我練習好多次了！", desc: "充滿好奇心的見習星術士。" },
-  { id: 13, name: "銀霜護衛", rarity: "R", role: "守護", color: "#c2d6e8", skill: "霜盾反擊", line: "掩護交給我。", desc: "沉默可靠的銀霜衛兵。" },
-  { id: 14, name: "緋焰舞姬", rarity: "SR", role: "爆裂", color: "#ff7aa2", skill: "火蝶華舞", line: "看我跳一支火焰之舞吧。", desc: "在烈焰中旋轉起舞的緋紅舞姬。" },
-  { id: 15, name: "聖域使者", rarity: "R", role: "輔助", color: "#ffd1a6", skill: "聖光祝福", line: "這裡的星靈都好厲害呀！", desc: "來自遠方聖域的見習使者。" }
-];
+  const CHARS = [
+    {id:1,  name:"蒼翼弓使", rarity:"SSR", role:"狙擊", color:"#7ad7ff", skill:"蒼穹貫星矢", line:"風已經告訴我目標的位置了。", desc:"銀髮如霜的星域弓手，手持星盤望遠鏡與長弓，箭矢可貫穿星辰。"},
+    {id:2,  name:"暗影紫槍", rarity:"SR",  role:"突擊", color:"#b388ff", skill:"紫雷破軍", line:"雷光所至，暗影無形。", desc:"紫黑戰袍與紫電長槍，暗夜中執行突擊的守護者。"},
+    {id:3,  name:"森語藥師", rarity:"SR",  role:"輔助", color:"#7ed957", skill:"萬葉回春", line:"別擔心，有我在不會讓你受傷。", desc:"披著綠葉斗篷、帶著藥箱與草藥杖，以草木靈氣治癒同伴。"},
+    {id:4,  name:"聖金騎士", rarity:"SSR", role:"守護", color:"#ffd966", skill:"聖耀壁壘", line:"我的盾，永遠擋在你身前。", desc:"金白重甲配藍披風，手持長槍與聖盾的皇家騎士。"},
+    {id:5,  name:"夜刃刺客", rarity:"SR",  role:"刺殺", color:"#a67cff", skill:"無聲瞬影", line:"只要你在明處，陰影就交給我。", desc:"黑紫蒙面、手持紫刃短匕，隱於暗處的致命利刃。"},
+    {id:6,  name:"蒼藍劍士", rarity:"SR",  role:"突擊", color:"#5fa8ff", skill:"蒼嵐劍雨", line:"握緊劍，隨我破風前進。", desc:"立於天空聖城之前，藍白長袍隨風翻飛的蒼藍劍客。"},
+    {id:7,  name:"極冰法師", rarity:"SSR", role:"控制", color:"#66ccff", skill:"永恆霜獄", line:"冰晶會凍結一切威脅。", desc:"白髮藍袍，一手冰晶法杖、一手霜雪魔典的星霜法師。"},
+    {id:8,  name:"聖域使者", rarity:"R",   role:"突擊", color:"#8fb8ff", skill:"聖域斬光", line:"我會帶著聖域的祝福前行。", desc:"藍白銀甲與飄逸長袍，手持聖劍的聖域使者。"},
+    {id:9,  name:"星冠聖女", rarity:"SSR", role:"爆裂", color:"#ffe680", skill:"星河詠嘆", line:"星辰回應了你的祈願。", desc:"頭戴金耀星冠，銀白星紋禮服映著銀河，手持星輝法杖的聖女。"},
+    {id:10, name:"熔岩鑄錘", rarity:"SR",  role:"重裝", color:"#ff884d", skill:"地核震擊", line:"退後點，我的錘子可不長眼！", desc:"護目鏡與紅黑工裝，將熔岩之力注入巨錘的鍛造少女。"},
+    {id:11, name:"碧水劍姬", rarity:"SR",  role:"突擊", color:"#3fe0c5", skill:"青蓮雙絕", line:"水無常形，劍亦如是。", desc:"青綠古風水袖與雙劍，立於蓮池水閣間，劍氣如碧波流轉。"},
+    {id:12, name:"緋月魅魔", rarity:"SSR", role:"爆裂", color:"#ff7ac8", skill:"薔薇心蝕", line:"呵呵，你的心跳聲我聽見了喔。", desc:"惡魔角與蝠翼、黑粉哥德蘿莉裙，手持愛心法杖的緋月魔女。"},
+    {id:13, name:"聖翼女武神", rarity:"SSR", role:"守護", color:"#ffd966", skill:"白鴿聖域", line:"以聖翼立誓，守護不退。", desc:"金髮白金星翼鎧甲，手持長槍與羽翼聖盾，白鴿環繞聖堂。"},
+    {id:14, name:"花見風鈴", rarity:"SR",  role:"輔助", color:"#8ecbff", skill:"櫻風鈴語", line:"風鈴響時，願望就會實現。", desc:"藍白和風服飾與紙傘，杖懸琉璃風鈴，漫步櫻花鳥居下。"},
+    {id:15, name:"海韻人魚", rarity:"SSR", role:"輔助", color:"#ff9ec7", skill:"潮汐珍珠", line:"海潮會帶來溫柔的祝福。", desc:"粉髮珊瑚頭飾與珍珠貝殼法杖，粉白長裙在海底宮殿飄動。"}
+  ];
