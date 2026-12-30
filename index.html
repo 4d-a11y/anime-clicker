@@ -6,222 +6,64 @@
 <title>幻域角色点击</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; height: 100%; overflow: hidden;
-    background: #0b0e17; font-family: system-ui, -apple-system, sans-serif;
-    touch-action: manipulation; user-select: none;
-  }
-  #game {
-    position: relative; width: 100vw; height: 100vh; overflow: hidden;
-  }
-  #scoreBoard {
-    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-    color: #fff; font-size: 20px; font-weight: 700; z-index: 10;
-    background: rgba(0,0,0,0.45); padding: 8px 20px; border-radius: 30px;
-    backdrop-filter: blur(6px); pointer-events: none;
-    display: flex; gap: 14px; align-items: baseline;
-  }
-  #comboTag {
-    font-size: 15px; color: #ffd866; opacity: 0; transition: opacity 0.2s;
-  }
-  .char {
-    position: absolute; bottom: -40px; opacity: 0;
-    cursor: pointer; will-change: transform, opacity;
-    transition: transform 0.12s ease, opacity 0.3s ease;
-    max-width: 58vw; max-height: 58vh;
-    object-fit: contain; pointer-events: auto;
-    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.6));
-    border-radius: 16px;
-  }
-  .char.visible { opacity: 1; bottom: 18vh; }
-  .char:active { transform: scale(0.94); }
-  .char.glow { animation: glowPulse 0.9s ease-in-out; }
-  .char.shake { animation: comboShake 0.35s ease; }
-
-  @keyframes glowPulse {
-    0% { filter: drop-shadow(0 0 0px #ffd866) brightness(1); }
-    50% { filter: drop-shadow(0 0 38px #ffd866) brightness(1.35); }
-    100% { filter: drop-shadow(0 0 0px #ffd866) brightness(1); }
-  }
-  @keyframes comboShake {
-    0%,100% { transform: translateX(0) scale(1); }
-    25% { transform: translateX(-10px) scale(1.06); }
-    75% { transform: translateX(10px) scale(1.06); }
-  }
-  .floatText {
-    position: absolute; color: #ffd866; font-size: 26px; font-weight: 800;
-    pointer-events: none; z-index: 20; text-shadow: 0 2px 8px rgba(0,0,0,0.6);
-    animation: floatUp 0.8s ease-out forwards;
-  }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-90px) scale(1.4); }
-  }
-  .burst {
-    position: absolute; width: 12px; height: 12px; border-radius: 50%;
-    background: #ffd866; pointer-events: none; z-index: 15;
-    animation: burstOut 0.55s ease-out forwards;
-  }
-  @keyframes burstOut {
-    0% { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0) translate(var(--dx), var(--dy)); }
-  }
-  #hint {
-    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
-    color: rgba(255,255,255,0.65); font-size: 14px; z-index: 10;
-    pointer-events: none; background: rgba(0,0,0,0.3);
-    padding: 6px 16px; border-radius: 20px;
-  }
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0b0e17; font-family:system-ui,sans-serif; touch-action:manipulation; user-select:none; }
+  #game { position:relative; width:100vw; height:100vh; overflow:hidden; }
+  #scoreBoard { position:fixed; top:16px; left:50%; transform:translateX(-50%); color:#fff; font-size:20px; font-weight:700; z-index:10; background:rgba(0,0,0,.45); padding:8px 20px; border-radius:30px; backdrop-filter:blur(6px); pointer-events:none; display:flex; gap:14px; align-items:baseline; }
+  #comboTag { font-size:15px; color:#ffd866; opacity:0; transition:opacity .2s; }
+  .char { position:absolute; bottom:-40px; opacity:0; cursor:pointer; will-change:transform,opacity; transition:transform .12s ease,opacity .3s ease; max-width:58vw; max-height:58vh; object-fit:contain; pointer-events:auto; filter:drop-shadow(0 8px 24px rgba(0,0,0,.6)); border-radius:16px; }
+  .char.visible { opacity:1; bottom:18vh; }
+  .char:active { transform:scale(.94); }
+  .char.glow { animation:glowPulse .9s ease-in-out; }
+  .char.shake { animation:comboShake .35s ease; }
+  @keyframes glowPulse { 0%{filter:drop-shadow(0 0 0 #ffd866) brightness(1)} 50%{filter:drop-shadow(0 0 38px #ffd866) brightness(1.35)} 100%{filter:drop-shadow(0 0 0 #ffd866) brightness(1)} }
+  @keyframes comboShake { 0%,100%{transform:translateX(0) scale(1)} 25%{transform:translateX(-10px) scale(1.06)} 75%{transform:translateX(10px) scale(1.06)} }
+  .floatText { position:absolute; color:#ffd866; font-size:26px; font-weight:800; pointer-events:none; z-index:20; text-shadow:0 2px 8px rgba(0,0,0,.6); animation:floatUp .8s ease-out forwards; }
+  @keyframes floatUp { 0%{opacity:1; transform:translateY(0) scale(1)} 100%{opacity:0; transform:translateY(-90px) scale(1.4)} }
+  .burst { position:absolute; width:12px; height:12px; border-radius:50%; background:#ffd866; pointer-events:none; z-index:15; animation:burstOut .55s ease-out forwards; }
+  @keyframes burstOut { 0%{opacity:1; transform:scale(1)} 100%{opacity:0; transform:scale(0) translate(var(--dx),var(--dy))} }
+  #hint { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,.65); font-size:14px; z-index:10; pointer-events:none; background:rgba(0,0,0,.3); padding:6px 16px; border-radius:20px; }
 </style>
 </head>
 <body>
 <div id="game">
-  <div id="scoreBoard">
-    <span>得分 <span id="score">0</span></span>
-    <span id="comboTag">连击 ×<span id="comboNum">0</span></span>
-  </div>
+  <div id="scoreBoard"><span>得分 <span id="score">0</span></span><span id="comboTag">连击 ×<span id="comboNum">0</span></span></div>
   <div id="hint">点击冒出的角色</div>
 </div>
-
 <script>
-(function () {
-  const game = document.getElementById('game');
-  const scoreEl = document.getElementById('score');
-  const comboTag = document.getElementById('comboTag');
-  const comboNumEl = document.getElementById('comboNum');
-
-  let score = 0;
-  let combo = 0;
-  let comboTimer = null;
-  const MAX_COMBO_TIME = 1800;
-
-  function randomBetween(min, max) {
-    return Math.random() * (max - min) + min;
-  }
-
-  function updateScoreUI() {
-    scoreEl.textContent = score;
-    if (combo > 1) {
-      comboTag.style.opacity = '1';
-      comboNumEl.textContent = combo;
-    } else {
-      comboTag.style.opacity = '0';
-    }
-  }
-
-  function spawnFloatText(x, y, text) {
-    const el = document.createElement('div');
-    el.className = 'floatText';
-    el.textContent = text;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    game.appendChild(el);
-    setTimeout(() => el.remove(), 800);
-  }
-
-  function spawnBurst(x, y) {
-    for (let i = 0; i < 8; i++) {
-      const p = document.createElement('div');
-      p.className = 'burst';
-      p.style.left = x + 'px';
-      p.style.top = y + 'px';
-      p.style.setProperty('--dx', randomBetween(-70, 70) + 'px');
-      p.style.setProperty('--dy', randomBetween(-70, 70) + 'px');
-      game.appendChild(p);
-      setTimeout(() => p.remove(), 550);
-    }
-  }
-
-  function spawnCharacter() {
-    const id = Math.floor(Math.random() * 15) + 1;
-    const img = document.createElement('img');
-    img.className = 'char';
-    img.src = id + '.jpg';
-    img.draggable = false;
-
-    const maxW = window.innerWidth * 0.58;
-    const maxH = window.innerHeight * 0.58;
-    const w = randomBetween(maxW * 0.6, maxW);
-    const h = randomBetween(maxH * 0.6, maxH);
-    img.style.width = w + 'px';
-    img.style.height = h + 'px';
-
-    const left = randomBetween(10, window.innerWidth - w - 10);
-    img.style.left = Math.max(8, left) + 'px';
-
+(function(){
+  const game=document.getElementById('game'), scoreEl=document.getElementById('score'), comboTag=document.getElementById('comboTag'), comboNumEl=document.getElementById('comboNum');
+  let score=0, combo=0, comboTimer=null; const MAX_COMBO_TIME=1800;
+  const rand=(a,b)=>Math.random()*(b-a)+a;
+  function updateScoreUI(){ scoreEl.textContent=score; if(combo>1){comboTag.style.opacity='1'; comboNumEl.textContent=combo;}else{comboTag.style.opacity='0';} }
+  function spawnFloatText(x,y,text){ const el=document.createElement('div'); el.className='floatText'; el.textContent=text; el.style.left=x+'px'; el.style.top=y+'px'; game.appendChild(el); setTimeout(()=>el.remove(),800); }
+  function spawnBurst(x,y){ for(let i=0;i<8;i++){ const p=document.createElement('div'); p.className='burst'; p.style.left=x+'px'; p.style.top=y+'px'; p.style.setProperty('--dx',rand(-70,70)+'px'); p.style.setProperty('--dy',rand(-70,70)+'px'); game.appendChild(p); setTimeout(()=>p.remove(),550); } }
+  function spawnCharacter(){
+    const id=Math.floor(Math.random()*15)+1;
+    const img=document.createElement('img'); img.className='char'; img.src=id+'.jpg'; img.draggable=false;
+    const maxW=window.innerWidth*.58, maxH=window.innerHeight*.58;
+    const w=rand(maxW*.6,maxW), h=rand(maxH*.6,maxH);
+    img.style.width=w+'px'; img.style.height=h+'px';
+    img.style.left=Math.max(8,rand(10,window.innerWidth-w-10))+'px';
     game.appendChild(img);
-    requestAnimationFrame(() => img.classList.add('visible'));
-
-    if (Math.random() < 0.35) img.classList.add('glow');
-
-    img.addEventListener('pointerdown', function onHit(e) {
-      e.preventDefault();
-      img.removeEventListener('pointerdown', onHit);
-
-      const rect = img.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-
-      combo++;
-      const gain = 1 + Math.floor(combo / 5);
-      score += gain;
-      updateScoreUI();
-
-      spawnFloatText(cx - 20, cy - 30, '+' + gain);
-      spawnBurst(cx, cy);
-
-      if (combo >= 5) {
-        img.classList.add('shake');
-        img.classList.add('glow');
-        setTimeout(() => {
-          img.classList.remove('shake');
-          img.classList.remove('glow');
-        }, 500);
-      }
-
-      clearTimeout(comboTimer);
-      comboTimer = setTimeout(() => {
-        combo = 0;
-        updateScoreUI();
-      }, MAX_COMBO_TIME);
-
-      img.style.pointerEvents = 'none';
-      img.classList.remove('visible');
-      setTimeout(() => img.remove(), 320);
+    requestAnimationFrame(()=>img.classList.add('visible'));
+    if(Math.random()<.35) img.classList.add('glow');
+    img.addEventListener('pointerdown',function onHit(e){
+      e.preventDefault(); img.removeEventListener('pointerdown',onHit);
+      const rect=img.getBoundingClientRect(), cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+      combo++; const gain=1+Math.floor(combo/5); score+=gain; updateScoreUI();
+      spawnFloatText(cx-20,cy-30,'+'+gain); spawnBurst(cx,cy);
+      if(combo>=5){ img.classList.add('shake','glow'); setTimeout(()=>img.classList.remove('shake','glow'),500); }
+      clearTimeout(comboTimer); comboTimer=setTimeout(()=>{combo=0; updateScoreUI();},MAX_COMBO_TIME);
+      img.style.pointerEvents='none'; img.classList.remove('visible'); setTimeout(()=>img.remove(),320);
     });
-
-    img.addEventListener('error', function () {
-      img.remove();
-    });
-
-    const stayTime = randomBetween(2400, 4200);
-    setTimeout(() => {
-      if (!img.classList.contains('visible')) return;
-      img.classList.remove('visible');
-      img.style.pointerEvents = 'none';
-      setTimeout(() => img.remove(), 320);
-    }, stayTime);
+    img.addEventListener('error',()=>img.remove());
+    const stayTime=rand(2400,4200);
+    setTimeout(()=>{ if(!img.classList.contains('visible'))return; img.classList.remove('visible'); img.style.pointerEvents='none'; setTimeout(()=>img.remove(),320); },stayTime);
   }
-
   let spawnInterval;
-  function startSpawning() {
-    if (spawnInterval) return;
-    spawnInterval = setInterval(() => {
-      if (document.querySelectorAll('.char').length < 4) {
-        spawnCharacter();
-      }
-    }, 900);
-  }
-
-  window.addEventListener('load', startSpawning);
-  window.addEventListener('resize', function () {
-    document.querySelectorAll('.char').forEach(img => {
-      img.style.left = Math.min(
-        parseFloat(img.style.left),
-        window.innerWidth - parseFloat(img.style.width) - 10
-      ) + 'px';
-    });
-  });
+  function startSpawning(){ if(spawnInterval)return; spawnInterval=setInterval(()=>{ if(document.querySelectorAll('.char').length<4) spawnCharacter(); },900); setTimeout(spawnCharacter,300); }
+  window.addEventListener('load',startSpawning);
+  window.addEventListener('resize',()=>{ document.querySelectorAll('.char').forEach(img=>{ img.style.left=Math.min(parseFloat(img.style.left),window.innerWidth-parseFloat(img.style.width)-10)+'px'; }); });
 })();
 </script>
 </body>
