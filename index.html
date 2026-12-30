@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>幻域星靈錄：科芬協議</title>
 <script>
-/* GitHub Pages 大小寫與副檔名自動容錯，避免 404 破圖 */
 window.imgErr=function(el,id){
   if(!el) return;
   var step=Number(el.dataset.errStep||0);
@@ -22,7 +21,7 @@ window.imgErr=function(el,id){
 <style>
 :root{
   --gold:#ffd866;--cyan:#5ce1ff;--pink:#ff6b9d;--purple:#b388ff;
-  --red:#ff5277;--green:#4ce69e;--bg:#060913;--panel:rgba(12,18,35,.92);
+  --red:#ff5277;--green:#4ce69e;--bg:#060913;--panel:rgba(11,17,33,.92);
   --line:rgba(255,255,255,.15)
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -30,8 +29,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 img{-webkit-user-drag:none;pointer-events:none}
 #app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:var(--bg);box-shadow:0 0 60px rgba(0,0,0,.9)}
 
-/* 頂部資源欄（窄螢幕防擠壓優化） */
-#topBar{position:absolute;top:0;left:0;right:0;height:58px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:linear-gradient(to bottom,rgba(5,8,18,.98),rgba(5,8,18,.68));border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);gap:6px}
+/* 頂部資源欄 */
+#topBar{position:absolute;top:0;left:0;right:0;height:56px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:linear-gradient(to bottom,rgba(5,8,18,.98),rgba(5,8,18,.68));border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);gap:6px}
 .player-tag{display:flex;flex-direction:column;line-height:1.15;min-width:108px;flex:1;overflow:hidden;cursor:pointer}
 .player-tag b{font-size:11.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .player-tag small{font-size:9.5px;color:#a8b5d6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -41,59 +40,66 @@ img{-webkit-user-drag:none;pointer-events:none}
 .res-pill{display:flex;align-items:center;gap:2px;font-size:10px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:4px 6px;border-radius:999px;white-space:nowrap;cursor:pointer}
 .res-pill.gem{color:#ffe484}.res-pill.fate{color:#ff9ad5}.res-pill.acq{color:#8ee7ff}
 
-main{position:absolute;top:58px;bottom:calc(64px + env(safe-area-inset-bottom));left:0;right:0;overflow:hidden}
+main{position:absolute;top:56px;bottom:calc(62px + env(safe-area-inset-bottom));left:0;right:0;overflow:hidden}
 .view{position:absolute;inset:0;padding:8px 10px 14px;overflow-y:auto;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;-webkit-overflow-scrolling:touch}
 .view.active{opacity:1;pointer-events:auto;transform:none}
 
 /* 底部導覽列 */
-nav{position:absolute;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);z-index:45;display:flex;background:rgba(7,10,20,.98);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)}
-nav button{flex:1;background:none;border:none;color:#7f8db0;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;cursor:pointer}
+nav{position:absolute;bottom:0;left:0;right:0;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);z-index:45;display:flex;background:rgba(7,10,20,.98);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+nav button{flex:1;background:none;border:none;color:#7f8db0;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;cursor:pointer}
 nav button .ico{font-size:17px;line-height:1}
 nav button.active{color:var(--gold)}
 nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:0 0 10px var(--gold)}
-.red-dot{position:absolute;top:7px;right:calc(50% - 15px);width:8px;height:8px;border-radius:50%;background:#ff476f;box-shadow:0 0 8px #ff476f;display:none}
+.red-dot{position:absolute;top:6px;right:calc(50% - 15px);width:8px;height:8px;border-radius:50%;background:#ff476f;box-shadow:0 0 8px #ff476f;display:none}
 .red-dot.show{display:block}
 
-/* 大廳 */
+/* 大廳（清爽版＋純淨鑑賞模式） */
 #view-lobby{padding:0;overflow:hidden}
 .lobby-stage{position:relative;width:100%;height:100%;overflow:hidden;background:#090f20}
-#lobbyArt{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center top;transform:scale(1.03);transition:transform .2s;will-change:transform;pointer-events:auto;cursor:pointer}
-.lobby-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(5,8,18,.68) 0%,transparent 22%,transparent 52%,rgba(5,8,18,.97) 100%),radial-gradient(circle at 50% 40%,transparent 48%,rgba(5,8,18,.55) 100%)}
+#lobbyArt{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:center top;transform:scale(1.02);transition:transform .22s;will-change:transform;pointer-events:auto;cursor:pointer}
+.lobby-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(5,8,18,.52) 0%,transparent 20%,transparent 58%,rgba(5,8,18,.96) 100%);transition:opacity .25s}
 .lobby-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.fx-star{position:absolute;color:var(--cyan);opacity:.65;font-size:11px;animation:floatStar 4.2s ease-in-out infinite}
-@keyframes floatStar{0%,100%{transform:translateY(0) scale(.9);opacity:.2}50%{transform:translateY(-18px) scale(1.25);opacity:.9}}
-.spirit-orb{position:absolute;width:44px;height:44px;border-radius:50%;pointer-events:auto;cursor:pointer;z-index:14;background:radial-gradient(circle at 35% 35%,#fff9d6,#ffd866 45%,#5ce1ff 100%);box-shadow:0 0 24px #ffd866;display:flex;align-items:center;justify-content:center;font-size:18px;color:#2b1800;font-weight:900;animation:orbFloat 3.4s ease-in-out infinite}
-@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.1)}}
+.fx-star{position:absolute;color:var(--cyan);opacity:.5;font-size:10px;animation:floatStar 4.5s ease-in-out infinite}
+@keyframes floatStar{0%,100%{transform:translateY(0) scale(.85);opacity:.15}50%{transform:translateY(-16px) scale(1.2);opacity:.8}}
+.lobby-ui-layer{transition:opacity .25s}
+.lobby-stage.pure-mode .lobby-ui-layer,.lobby-stage.pure-mode .lobby-vignette{opacity:0;pointer-events:none}
+.pure-exit-btn{position:absolute;top:10px;right:10px;z-index:30;background:rgba(7,12,24,.8);border:1px solid rgba(255,216,102,.6);color:var(--gold);font-size:11px;font-weight:800;padding:6px 11px;border-radius:999px;backdrop-filter:blur(8px);cursor:pointer;display:none}
+.lobby-stage.pure-mode .pure-exit-btn{display:block}
+
 .lobby-top-chips{position:absolute;top:8px;left:8px;right:8px;z-index:16;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:5px}
-.chip-row{display:flex;gap:4px;pointer-events:auto;align-items:center;flex-wrap:wrap}
-.chip{pointer-events:auto;background:rgba(9,14,28,.86);border:1px solid rgba(92,225,255,.38);color:#e8f4ff;font-size:10px;font-weight:800;padding:5px 7px;border-radius:9px;backdrop-filter:blur(8px);cursor:pointer}
-.chip.gold{border-color:rgba(255,216,102,.55);color:var(--gold)}
-.chip.off{opacity:.42;text-decoration:line-through}
+.chip-row{display:flex;gap:4px;pointer-events:auto;align-items:center}
+.chip{pointer-events:auto;background:rgba(9,14,28,.82);border:1px solid rgba(92,225,255,.35);color:#e8f4ff;font-size:10.5px;font-weight:800;padding:5px 8px;border-radius:9px;backdrop-filter:blur(8px);cursor:pointer}
+.chip.ico-chip{padding:5px 7px;min-width:30px;text-align:center}
+.chip.gold{border-color:rgba(255,216,102,.52);color:var(--gold)}
+.chip.off{opacity:.38;filter:grayscale(1)}
 
-/* 新手目標導引條 */
-.guide-banner{position:absolute;top:46px;left:10px;right:70px;z-index:16;background:linear-gradient(90deg,rgba(12,24,48,.92),rgba(18,14,38,.86));border:1px solid rgba(92,225,255,.45);border-left:3px solid var(--cyan);border-radius:10px;padding:6px 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;backdrop-filter:blur(8px);cursor:pointer}
-.guide-banner b{display:block;font-size:10px;color:var(--cyan);letter-spacing:.5px}
-.guide-banner span{font-size:11px;color:#fff;font-weight:700}
-.guide-go{font-size:10px;font-weight:900;background:linear-gradient(135deg,#2f80ed,#5ce1ff);color:#041324;padding:4px 7px;border-radius:7px;white-space:nowrap}
+/* 精簡指令條（不遮擋臉部與主體） */
+.guide-banner{position:absolute;top:42px;left:8px;right:68px;z-index:16;background:linear-gradient(90deg,rgba(10,20,42,.86),rgba(18,14,38,.78));border:1px solid rgba(92,225,255,.38);border-left:3px solid var(--cyan);border-radius:9px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;backdrop-filter:blur(8px);cursor:pointer}
+.guide-banner span{font-size:10.5px;color:#edf5ff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guide-go{font-size:9.5px;font-weight:900;background:linear-gradient(135deg,#2f80ed,#5ce1ff);color:#041324;padding:3px 7px;border-radius:6px;white-space:nowrap;flex-shrink:0}
 
-.lobby-side-actions{position:absolute;right:8px;top:52px;z-index:16;display:flex;flex-direction:column;gap:7px}
-.side-btn{width:52px;height:50px;border-radius:13px;border:1px solid var(--line);background:rgba(9,13,26,.88);color:#e6ecff;font-size:9.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;backdrop-filter:blur(8px);cursor:pointer;position:relative}
-.side-btn .i{font-size:16px}
-.lobby-speech{position:absolute;left:12px;right:12px;bottom:172px;z-index:18;background:rgba(8,12,24,.95);border:1px solid rgba(255,216,102,.55);border-radius:14px;padding:9px 12px;font-size:12px;line-height:1.5;color:#f7f4ff;backdrop-filter:blur(8px);opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none}
+/* 右側功能列＋左下角不擋立繪星輝領取 */
+.lobby-side-actions{position:absolute;right:8px;top:44px;z-index:16;display:flex;flex-direction:column;gap:6px}
+.side-btn{width:50px;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(9,13,26,.84);color:#e6ecff;font-size:9.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;backdrop-filter:blur(8px);cursor:pointer;position:relative}
+.side-btn .i{font-size:15px}
+.lobby-crystal-btn{position:absolute;left:10px;bottom:164px;z-index:17;display:none;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(255,216,102,.94),rgba(92,225,255,.92));color:#1a1200;font-size:11px;font-weight:900;border:none;box-shadow:0 0 18px rgba(255,216,102,.65);cursor:pointer;animation:orbPulse 1.8s ease-in-out infinite}
+.lobby-crystal-btn.show{display:flex}
+@keyframes orbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.lobby-speech{position:absolute;left:10px;right:10px;bottom:162px;z-index:18;background:rgba(8,12,24,.94);border:1px solid rgba(255,216,102,.52);border-radius:13px;padding:8px 11px;font-size:12px;line-height:1.45;color:#f7f4ff;backdrop-filter:blur(8px);opacity:0;transform:translateY(8px);transition:all .22s;pointer-events:none}
 .lobby-speech.show{opacity:1;transform:none}
-.lobby-speech .cv-pill{display:inline-block;font-size:9.5px;color:#221600;background:var(--gold);padding:1px 6px;border-radius:999px;font-weight:900;margin-right:6px}
-.lobby-card{position:absolute;left:10px;right:10px;bottom:10px;z-index:19;background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:11px 13px;backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.6)}
-.lobby-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.lobby-name{font-size:17px;font-weight:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lobby-card{position:absolute;left:10px;right:10px;bottom:10px;z-index:19;background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.lobby-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.lobby-name{font-size:16.5px;font-weight:900;display:flex;align-items:center;gap:6px}
 .rarity-badge{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:rgba(255,216,102,.18);color:var(--gold);border:1px solid rgba(255,216,102,.5)}
-.cv-badge{font-size:9.5px;color:#a9d8ff;background:rgba(92,225,255,.12);border:1px solid rgba(92,225,255,.35);padding:2px 6px;border-radius:6px}
-.lobby-meta{font-size:10.5px;color:#b9c4e2;margin-bottom:7px}
-.aff-wrap{display:flex;align-items:center;gap:8px;font-size:11px;color:#d7dff5;margin-bottom:9px}
-.aff-bar{flex:1;height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.role-badge{font-size:9.5px;color:#a9d8ff;background:rgba(92,225,255,.12);border:1px solid rgba(92,225,255,.32);padding:2px 6px;border-radius:6px}
+.lobby-meta{font-size:10.5px;color:#b2bedc;margin-bottom:6px}
+.aff-wrap{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#d7dff5;margin-bottom:8px}
+.aff-bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
 .aff-fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .35s}
 .lobby-btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
-.btn{border:none;border-radius:12px;padding:9px 6px;font-size:12px;font-weight:800;color:#fff;cursor:pointer;transition:transform .1s,opacity .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.btn small{font-size:9.5px;font-weight:600;opacity:.88}
+.btn{border:none;border-radius:11px;padding:8px 5px;font-size:11.5px;font-weight:800;color:#fff;cursor:pointer;transition:transform .1s,opacity .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.btn small{font-size:9px;font-weight:600;opacity:.88}
 .btn:active{transform:scale(.96)}
 .btn:disabled{opacity:.42;cursor:not-allowed}
 .btn-cyan{background:linear-gradient(135deg,#2f80ed,#56ccf2);color:#041324}
@@ -104,53 +110,53 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .btn-purple{background:linear-gradient(135deg,#8e5bff,#c47dff)}
 .btn-red{background:linear-gradient(135deg,#ff476f,#ff7a59)}
 
-/* 祈願（新手30抽自選與四組限定UP切換） */
-.pool-tabs{display:flex;gap:5px;margin:2px 0 7px}
-.pool-tabs button{flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:11.5px;font-weight:800;padding:8px 4px;border-radius:11px;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px}
+/* 祈願（單屏精簡設計） */
+.pool-tabs{display:flex;gap:5px;margin:0 0 7px}
+.pool-tabs button{flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:11.5px;font-weight:800;padding:7px 4px;border-radius:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .pool-tabs button small{font-size:9px;font-weight:700;opacity:.85}
-.pool-tabs button.active{background:rgba(255,216,102,.2);color:var(--gold);border-color:var(--gold);box-shadow:0 0 12px rgba(255,216,102,.18)}
+.pool-tabs button.active{background:rgba(255,216,102,.2);color:var(--gold);border-color:var(--gold)}
 .pool-tabs button.novice-tab.active{background:rgba(92,225,255,.18);color:var(--cyan);border-color:var(--cyan)}
-.sub-pool-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
-.sub-pool-item{position:relative;border-radius:11px;padding:5px 4px;background:rgba(255,255,255,.06);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .15s}
-.sub-pool-item.active{border-color:var(--gold);background:rgba(255,216,102,.16);box-shadow:0 0 12px rgba(255,216,102,.25)}
-.sub-pool-item img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center top;border:1.5px solid rgba(255,255,255,.35)}
+.sub-pool-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px}
+.sub-pool-item{position:relative;border-radius:11px;padding:5px 4px;background:rgba(255,255,255,.06);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.sub-pool-item.active{border-color:var(--gold);background:rgba(255,216,102,.16)}
+.sub-pool-item img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:center top;border:1.5px solid rgba(255,255,255,.35)}
 .sub-pool-item.active img{border-color:var(--gold)}
 .sub-pool-item b{font-size:10px;color:#e6ecff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sub-pool-item.active b{color:var(--gold)}
-.sub-pool-item .up-dot{position:absolute;top:3px;right:3px;font-size:8px;font-weight:900;background:#ff476f;color:#fff;padding:1px 3px;border-radius:4px}
+.sub-pool-item .up-dot{position:absolute;top:2px;right:2px;font-size:8px;font-weight:900;background:#ff476f;color:#fff;padding:1px 3px;border-radius:4px}
 
-.novice-panel{background:linear-gradient(135deg,rgba(20,38,76,.94),rgba(28,16,52,.92));border:1px solid rgba(92,225,255,.45);border-radius:14px;padding:9px 11px;margin-bottom:8px}
+.novice-panel{background:linear-gradient(135deg,rgba(20,38,76,.94),rgba(28,16,52,.92));border:1px solid rgba(92,225,255,.45);border-radius:13px;padding:8px 10px;margin-bottom:7px}
 .novice-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .novice-target{display:flex;align-items:center;gap:8px}
-.novice-target img{width:42px;height:42px;border-radius:10px;object-fit:cover;object-position:center top;border:2px solid var(--gold)}
-.novice-target b{display:block;font-size:12.5px;color:var(--gold)}
-.novice-target small{display:block;font-size:10px;color:#b8d4ff;margin-top:2px}
-.novice-prog{margin-top:8px}
-.novice-prog-row{display:flex;justify-content:space-between;font-size:10.5px;color:#cfe2ff;margin-bottom:4px}
-.novice-claim-btn{width:100%;margin-top:8px;padding:10px;border-radius:11px;border:none;font-size:13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;box-shadow:0 0 18px rgba(255,216,102,.55);animation:nextBlink 1.1s infinite}
+.novice-target img{width:38px;height:38px;border-radius:9px;object-fit:cover;object-position:center top;border:2px solid var(--gold)}
+.novice-target b{display:block;font-size:12px;color:var(--gold)}
+.novice-target small{display:block;font-size:10px;color:#b8d4ff;margin-top:1px}
+.novice-prog{margin-top:6px}
+.novice-prog-row{display:flex;justify-content:space-between;font-size:10px;color:#cfe2ff;margin-bottom:3px}
+.novice-claim-btn{width:100%;margin-top:7px;padding:9px;border-radius:10px;border:none;font-size:12.5px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;box-shadow:0 0 18px rgba(255,216,102,.55);animation:nextBlink 1.1s infinite}
 
-.wish-banner{position:relative;height:27vh;min-height:172px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,216,102,.38);margin-bottom:8px;background:#0b1020}
-.wish-banner .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;filter:brightness(.66)}
+.wish-banner{position:relative;height:26vh;min-height:168px;max-height:220px;border-radius:15px;overflow:hidden;border:1px solid rgba(255,216,102,.38);margin-bottom:7px;background:#0b1020}
+.wish-banner .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;filter:brightness(.68)}
 .wish-banner .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,8,18,.97),transparent 65%)}
 .wish-banner .top-actions{position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:4}
 .wish-banner .badge-left{position:absolute;top:8px;left:8px;z-index:4;font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;background:rgba(5,12,26,.82);border:1px solid rgba(255,216,102,.55);color:var(--gold)}
-.wish-banner .txt{position:absolute;left:12px;right:12px;bottom:9px}
-.wish-banner h2{margin:0;font-size:16.5px;color:#fff;text-shadow:0 2px 8px #000}
-.wish-banner p{margin:3px 0 0;font-size:10.5px;color:#ffe484;line-height:1.4}
-.pity-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin-bottom:8px;font-size:11px;line-height:1.65;color:#cbd6f2}
+.wish-banner .txt{position:absolute;left:11px;right:11px;bottom:8px}
+.wish-banner h2{margin:0;font-size:16px;color:#fff;text-shadow:0 2px 8px #000}
+.wish-banner p{margin:3px 0 0;font-size:10.5px;color:#ffe484;line-height:1.35}
+.pity-box{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 11px;margin-bottom:7px;font-size:11px;line-height:1.6;color:#cbd6f2}
 .pity-box b{color:var(--gold)}
-.wish-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wish-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:8px}
 .wish-btns .btn{padding:11px 6px;font-size:13px}
-.exchange-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.wish-exchange-bar{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:11.5px;color:#c9d6f4}
 
 /* 星靈名冊 */
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 9px;gap:8px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;gap:8px}
 .filter-bar{display:flex;gap:5px}
 .filter-bar button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer}
 .filter-bar button.active{background:rgba(255,216,102,.2);color:var(--gold);border-color:var(--gold)}
-.dex-bar{background:linear-gradient(90deg,rgba(25,38,74,.9),rgba(18,16,42,.9));border:1px solid rgba(92,225,255,.35);border-radius:12px;padding:8px 11px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;font-size:11px}
-.char-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding-bottom:12px}
-.char-card{position:relative;border-radius:13px;overflow:hidden;aspect-ratio:2/3;background:#0e1426;border:2px solid rgba(255,255,255,.14);cursor:pointer}
+.dex-bar{background:linear-gradient(90deg,rgba(25,38,74,.9),rgba(18,16,42,.9));border:1px solid rgba(92,225,255,.35);border-radius:12px;padding:8px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.char-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:12px}
+.char-card{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:2/3;background:#0e1426;border:2px solid rgba(255,255,255,.14);cursor:pointer}
 .char-card .card-main{position:relative;width:100%;height:100%;object-fit:cover;object-position:center top;display:block;z-index:1}
 .char-card.locked .card-main{filter:brightness(.16) saturate(.3)}
 .char-card.locked::after{content:"未招募";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#8f9dbe;background:rgba(6,9,18,.42)}
@@ -158,26 +164,26 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .rarity-4{border-color:var(--purple);box-shadow:0 0 10px rgba(179,136,255,.26)}
 .c-tag{position:absolute;top:5px;left:5px;z-index:3;font-size:9px;font-weight:900;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.78)}
 .c-lv{position:absolute;top:5px;right:5px;z-index:3;font-size:9px;font-weight:800;background:rgba(0,0,0,.78);padding:2px 4px;border-radius:5px;color:#ffe484}
-.c-team{position:absolute;top:24px;right:5px;z-index:3;font-size:8.5px;font-weight:900;background:rgba(92,225,255,.9);color:#041324;padding:1px 4px;border-radius:4px}
+.c-team{position:absolute;top:24px;right:5px;z-index:3;font-size:8.5px;font-weight:900;background:rgba(92,225,255,.92);color:#041324;padding:1px 4px;border-radius:4px}
 .c-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 4px 5px;background:linear-gradient(to top,rgba(0,0,0,.94),transparent);text-align:center;font-size:11px;font-weight:700}
 .c-star{font-size:9px;color:var(--gold);margin-top:1px}
 
 /* 作戰與虛數深淵 */
-.battle-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:9px}
-.abyss-card{background:linear-gradient(155deg,rgba(46,16,74,.92),rgba(12,14,34,.95));border:1px solid rgba(179,136,255,.45);border-radius:16px;padding:13px;margin-bottom:9px;box-shadow:0 0 24px rgba(179,136,255,.15)}
+.battle-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:11px 12px;margin-bottom:9px}
+.abyss-card{background:linear-gradient(155deg,rgba(46,16,74,.92),rgba(12,14,34,.95));border:1px solid rgba(179,136,255,.45);border-radius:15px;padding:12px;margin-bottom:9px;box-shadow:0 0 24px rgba(179,136,255,.15)}
 .stage-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
-.stage-title{font-size:15.5px;font-weight:900;color:#fff}
+.stage-title{font-size:15px;font-weight:900;color:#fff}
 .power-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0}
-.pc-box{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;color:#b9c4e4}
+.pc-box{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:7px 10px;font-size:11px;color:#b9c4e4}
 .pc-box b{display:block;font-size:15px;color:#fff;margin-top:2px}
 .pc-box.enemy b{color:#ff8a8a}
 .synergy-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .syn-tag{font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;background:rgba(92,225,255,.14);border:1px solid rgba(92,225,255,.4);color:#9ceeff}
-.idle-box{background:linear-gradient(135deg,rgba(20,38,74,.92),rgba(14,18,40,.92));border:1px solid rgba(92,225,255,.38);border-radius:16px;padding:11px 12px;margin-bottom:9px}
-.idle-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0 2px;text-align:center;font-size:11px}
+.idle-box{background:linear-gradient(135deg,rgba(20,38,74,.92),rgba(14,18,40,.92));border:1px solid rgba(92,225,255,.38);border-radius:15px;padding:10px 12px;margin-bottom:9px}
+.idle-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 2px;text-align:center;font-size:11px}
 .idle-nums b{display:block;font-size:14px;color:var(--gold);margin-top:2px}
 .team-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0 7px}
-.team-slot{min-width:60px;flex:1;height:84px;border-radius:10px;border:1px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px;font-size:9.5px;color:#8e9bbe;overflow:hidden;position:relative;cursor:pointer}
+.team-slot{min-width:58px;flex:1;height:82px;border-radius:10px;border:1px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px;font-size:9.5px;color:#8e9bbe;overflow:hidden;position:relative;cursor:pointer}
 .team-slot.filled{border-style:solid;border-color:rgba(255,216,102,.55)}
 .team-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .team-slot span{position:relative;z-index:2;background:rgba(0,0,0,.72);padding:1px 4px;border-radius:4px;color:#fff;font-weight:700}
@@ -186,63 +192,63 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .sign-day.done{border-color:rgba(92,225,255,.45);opacity:.6}
 .sign-day.today{border-color:var(--gold);background:rgba(255,216,102,.18);box-shadow:0 0 10px rgba(255,216,102,.25)}
 .sign-day b{display:block;font-size:11px;color:var(--gold);margin-bottom:2px}
-.quest-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;font-size:12px}
+.quest-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:7px;font-size:12px}
 .quest-item small{display:block;color:#9aa8ca;font-size:10.5px;margin-top:2px}
 .mini-btn{border:none;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;cursor:pointer;white-space:nowrap}
 .mini-btn.cyan{background:linear-gradient(135deg,#2f80ed,#5ce1ff);color:#041324}
 .mini-btn.purple{background:linear-gradient(135deg,#8e5bff,#c47dff);color:#fff}
 .mini-btn.disabled{background:rgba(255,255,255,.12);color:#8b97b8}
-.tabs{display:flex;gap:6px;margin:2px 0 9px}
+.tabs{display:flex;gap:6px;margin:0 0 8px}
 .tabs button{flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:12px;font-weight:800;padding:8px 4px;border-radius:11px;cursor:pointer}
 .tabs button.active{background:rgba(255,216,102,.2);color:var(--gold);border-color:var(--gold)}
 .store-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.store-item{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px;cursor:pointer;overflow:hidden}
+.store-item{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px;cursor:pointer;overflow:hidden}
 .store-item .name{font-size:13px;font-weight:800}
-.store-item .price{font-size:15px;font-weight:900;color:var(--gold);margin-top:6px}
-.store-item .desc{font-size:10.5px;color:#aebbd9;margin-top:4px;line-height:1.35}
+.store-item .price{font-size:14.5px;font-weight:900;color:var(--gold);margin-top:5px}
+.store-item .desc{font-size:10.5px;color:#aebbd9;margin-top:3px;line-height:1.35}
 .store-item .tag{position:absolute;top:0;right:0;background:#ff3b6b;color:#fff;font-size:9px;font-weight:900;padding:3px 6px;border-radius:0 0 0 8px}
-.rank-row{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;font-size:12px}
-.rank-row .no{width:24px;font-weight:900;color:var(--gold);text-align:center}
+.rank-row{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:6px;font-size:12px}
+.rank-row .no{width:26px;font-weight:900;color:var(--gold);text-align:center}
 .rank-row.me{border-color:var(--gold);background:rgba(255,216,102,.12)}
 .rank-row .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-row .sc{color:#ffe484;font-weight:800}
 
-/* 彈窗層級修正：z-index 260，高於劇情層(230)避免對話紀錄被遮擋 */
-.modal{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.86);backdrop-filter:blur(8px);padding:14px}
+/* 彈窗與星靈詳情（免捲動比例優化） */
+.modal{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.86);backdrop-filter:blur(8px);padding:12px}
 .modal.show{display:flex}
-.modal-box{width:100%;max-width:430px;max-height:88vh;overflow-y:auto;background:linear-gradient(160deg,#182242,#0c1022);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:14px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.78)}
-.modal-close{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer;z-index:5}
-.detail-img-wrap{position:relative;width:100%;aspect-ratio:3/3.8;border-radius:14px;overflow:hidden;background:#0b1020;border:2px solid var(--gold)}
-.detail-img{position:relative;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.detail-body{margin-top:9px;font-size:12px;line-height:1.5}
-.detail-body h3{margin:0 0 4px;font-size:17px}
-.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
-.voice-line-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:7px;font-size:11.5px;cursor:pointer}
-.voice-line-item:active{transform:scale(.98)}
+.modal-box{width:100%;max-width:420px;max-height:89vh;overflow-y:auto;background:linear-gradient(160deg,#182242,#0c1022);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:13px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.78)}
+.modal-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:14px;cursor:pointer;z-index:5}
+.detail-img-wrap{position:relative;width:100%;height:31vh;min-height:200px;max-height:265px;border-radius:13px;overflow:hidden;background:#0b1020;border:2px solid var(--gold)}
+.detail-img{position:relative;width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+.detail-body{margin-top:8px;font-size:11.5px;line-height:1.45}
+.detail-body h3{margin:0 0 3px;font-size:16.5px}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.voice-line-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:7px;font-size:11.5px;cursor:pointer;transition:border-color .18s,background .18s}
+.voice-line-item.playing{border-color:var(--gold);background:rgba(255,216,102,.14)}
 .voice-line-item b{color:var(--gold);display:block;font-size:11px;margin-bottom:2px}
 .voice-line-item span{color:#dce5ff;line-height:1.4;display:block}
 .pick5-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);margin-bottom:7px;cursor:pointer}
-.pick5-card.selected{border-color:var(--gold);background:rgba(255,216,102,.15);box-shadow:0 0 12px rgba(255,216,102,.22)}
-.pick5-card img{width:48px;height:62px;border-radius:8px;object-fit:cover;object-position:center top;border:1.5px solid var(--gold);flex-shrink:0}
+.pick5-card.selected{border-color:var(--gold);background:rgba(255,216,102,.15)}
+.pick5-card img{width:46px;height:60px;border-radius:8px;object-fit:cover;object-position:center top;border:1.5px solid var(--gold);flex-shrink:0}
 .pick5-card .info{flex:1;min-width:0}
 .pick5-card .info b{font-size:13px;color:#fff;display:block}
 .pick5-card .info small{font-size:10.5px;color:#aebbd9;display:block;margin-top:2px}
 
-/* 祈願演出 */
+/* 祈願演出（自然星雲夜空＋圓角發光卡框＋3★武器圖示） */
 #wishOverlay{position:fixed;inset:0;z-index:200;display:none;overflow:hidden;background:#04060d}
 #wishOverlay.show{display:block}
 .wish-skip{position:absolute;top:14px;right:14px;z-index:250;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer}
-.wish-charge{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle,#101c3d,#04060d 72%)}
-.wish-star{width:146px;height:146px;border-radius:50%;border:3px solid rgba(92,225,255,.35);border-top-color:var(--gold);border-right-color:var(--pink);animation:spin .75s linear infinite;box-shadow:0 0 55px rgba(92,225,255,.55)}
+.wish-charge{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 45%,#152654,#050814 72%)}
+.wish-star{width:138px;height:138px;border-radius:50%;border:3px solid rgba(92,225,255,.35);border-top-color:var(--gold);border-right-color:var(--pink);animation:spin .72s linear infinite;box-shadow:0 0 55px rgba(92,225,255,.55)}
 .wish-charge-txt{font-size:14px;font-weight:800;letter-spacing:3px;color:#d8e4ff}
 @keyframes spin{to{transform:rotate(360deg)}}
-.wish-sky{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 68% 12%,#294182 0,#0a1024 45%,#03050c 100%)}
-.wish-sky::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:36px 36px;opacity:.22;animation:skyDrift 14s linear infinite}
-@keyframes skyDrift{from{background-position:0 0}to{background-position:120px 80px}}
+.wish-sky{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 72% 15%,rgba(68,108,214,.55),transparent 55%),radial-gradient(ellipse at 22% 78%,rgba(142,84,233,.32),transparent 52%),linear-gradient(180deg,#091128 0%,#03050c 100%)}
+.sky-twinkle{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:.95;transform:scale(1.2)}}
 .meteor-layer{position:absolute;inset:0;overflow:hidden}
-.meteor{position:absolute;width:230px;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,currentColor 68%,#fff);filter:drop-shadow(0 0 10px currentColor) drop-shadow(0 0 24px currentColor);transform-origin:right center;opacity:0;animation:meteorFly .95s cubic-bezier(.2,.65,.25,1) forwards}
-.meteor::after{content:"";position:absolute;right:-7px;top:50%;width:17px;height:17px;border-radius:50%;background:#fff;transform:translateY(-50%);box-shadow:0 0 18px #fff,0 0 46px currentColor}
-@keyframes meteorFly{0%{transform:translate(0,0) rotate(135deg) scaleX(.35);opacity:0}12%{opacity:1}70%{opacity:1}100%{transform:translate(-70vw,82vh) rotate(135deg) scaleX(1.15);opacity:0}}
+.meteor{position:absolute;width:240px;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,currentColor 68%,#fff);filter:drop-shadow(0 0 10px currentColor) drop-shadow(0 0 24px currentColor);transform-origin:right center;opacity:0;animation:meteorFly .92s cubic-bezier(.2,.65,.25,1) forwards}
+.meteor::after{content:"";position:absolute;right:-7px;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateY(-50%);box-shadow:0 0 18px #fff,0 0 46px currentColor}
+@keyframes meteorFly{0%{transform:translate(0,0) rotate(135deg) scaleX(.35);opacity:0}12%{opacity:1}70%{opacity:1}100%{transform:translate(-72vw,84vh) rotate(135deg) scaleX(1.15);opacity:0}}
 .wish-impact{position:absolute;left:50%;top:50%;width:22vmin;height:22vmin;border-radius:50%;transform:translate(-50%,-50%) scale(0);opacity:0;border:3px solid #fff;box-shadow:0 0 60px currentColor,inset 0 0 40px currentColor;animation:impactBurst .7s ease-out forwards}
 .wish-impact.gold{color:#ffd866;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,216,102,.45) 35%,transparent 70%)}
 .wish-impact.purple{color:#c47dff;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(196,125,255,.4) 35%,transparent 70%)}
@@ -250,59 +256,66 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 @keyframes impactBurst{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-50%) scale(9);opacity:0}}
 .wish-flashV2{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flashV2 .55s ease-out forwards}
 @keyframes flashV2{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
-.wish-cutin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:cutinShake .55s ease}
-.wish-cutin.rar5{background:radial-gradient(circle at 50% 42%,rgba(255,216,102,.28),#07060d 72%)}
-.wish-cutin.rar4{background:radial-gradient(circle at 50% 42%,rgba(179,136,255,.28),#050714 72%)}
-.wish-cutin .rays{position:absolute;width:170vmax;height:170vmax;background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,216,102,.32) 10%,transparent 12% 20%,rgba(255,216,102,.25) 22%,transparent 24% 35%,rgba(255,216,102,.3) 37%,transparent 39% 55%,rgba(255,216,102,.26) 57%,transparent 60%);animation:raysSpin 9s linear infinite;opacity:.9}
-.wish-cutin.rar4 .rays{background:conic-gradient(from 0deg,transparent 0 8%,rgba(179,136,255,.32) 10%,transparent 12% 20%,rgba(179,136,255,.25) 22%,transparent 24% 35%,rgba(179,136,255,.3) 37%,transparent 39% 55%,rgba(179,136,255,.26) 57%,transparent 60%)}
+.wish-cutin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding-bottom:130px;animation:cutinShake .5s ease}
+.wish-cutin.rar5{background:radial-gradient(circle at 50% 40%,rgba(255,216,102,.3),#07060d 72%)}
+.wish-cutin.rar4{background:radial-gradient(circle at 50% 40%,rgba(179,136,255,.28),#050714 72%)}
+.wish-cutin .rays{position:absolute;width:170vmax;height:170vmax;background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,216,102,.28) 10%,transparent 12% 20%,rgba(255,216,102,.22) 22%,transparent 24% 35%,rgba(255,216,102,.26) 37%,transparent 39% 55%,rgba(255,216,102,.22) 57%,transparent 60%);animation:raysSpin 10s linear infinite}
+.wish-cutin.rar4 .rays{background:conic-gradient(from 0deg,transparent 0 8%,rgba(179,136,255,.28) 10%,transparent 12% 20%,rgba(179,136,255,.22) 22%,transparent 24% 35%,rgba(179,136,255,.26) 37%,transparent 39% 55%,rgba(179,136,255,.22) 57%,transparent 60%)}
 @keyframes raysSpin{to{transform:rotate(360deg)}}
-.wish-cutin .shock{position:absolute;width:34vmax;height:34vmax;border-radius:50%;border:3px solid rgba(255,216,102,.9);animation:shockOut 1s ease-out forwards}
+.wish-cutin .shock{position:absolute;width:32vmax;height:32vmax;border-radius:50%;border:3px solid rgba(255,216,102,.9);animation:shockOut 1s ease-out forwards}
 .wish-cutin.rar4 .shock{border-color:rgba(179,136,255,.9)}
 @keyframes shockOut{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.2);opacity:0}}
-.wish-cutin .char-big{position:relative;z-index:2;width:88vw;max-width:430px;height:80vh;object-fit:contain;filter:drop-shadow(0 0 42px rgba(255,216,102,.9));animation:charZoomIn .7s cubic-bezier(.15,.9,.25,1.15)}
-.wish-cutin.rar4 .char-big{filter:drop-shadow(0 0 34px rgba(179,136,255,.9))}
-@keyframes charZoomIn{0%{transform:scale(1.8) translateY(50px);opacity:0;filter:blur(12px)}55%{opacity:1;filter:blur(0)}100%{transform:scale(1) translateY(0);opacity:1}}
-@keyframes cutinShake{0%,100%{transform:translate(0,0)}18%{transform:translate(-10px,6px)}36%{transform:translate(9px,-7px)}54%{transform:translate(-6px,5px)}72%{transform:translate(4px,-3px)}}
-.cutin-text{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:70px 16px 26px;text-align:center;background:linear-gradient(to top,rgba(0,0,0,.95),transparent)}
-.cutin-text .stars-big{font-size:24px;color:var(--gold);letter-spacing:4px;text-shadow:0 0 16px rgba(255,216,102,.9)}
-.cutin-text h2{margin:6px 0 4px;font-size:25px;color:#fff;text-shadow:0 2px 12px #000}
-.cutin-text p{margin:0;font-size:13px;color:#e2e9ff;line-height:1.45}
-.cutin-text small{display:block;margin-top:7px;font-size:12px;color:var(--gold);font-weight:800}
-.cutin-next{margin-top:9px;font-size:11px;color:#aebbd9;animation:nextBlink 1.2s infinite}
+.cutin-card-frame{position:relative;z-index:2;width:min(74vw,310px);aspect-ratio:2/3;border-radius:20px;overflow:hidden;border:2.5px solid var(--gold);box-shadow:0 0 44px rgba(255,216,102,.7),inset 0 0 20px rgba(255,255,255,.25);animation:charZoomIn .65s cubic-bezier(.15,.9,.25,1.12);background:#0c1124}
+.wish-cutin.rar4 .cutin-card-frame{border-color:var(--purple);box-shadow:0 0 38px rgba(179,136,255,.7)}
+.cutin-card-frame img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+@keyframes charZoomIn{0%{transform:scale(1.55) translateY(36px);opacity:0;filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{transform:scale(1) translateY(0);opacity:1}}
+@keyframes cutinShake{0%,100%{transform:translate(0,0)}18%{transform:translate(-9px,5px)}36%{transform:translate(8px,-6px)}54%{transform:translate(-5px,4px)}72%{transform:translate(3px,-2px)}}
+.cutin-text{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:54px 16px 22px;text-align:center;background:linear-gradient(to top,rgba(0,0,0,.97) 58%,transparent)}
+.cutin-text .stars-big{font-size:22px;color:var(--gold);letter-spacing:4px;text-shadow:0 0 14px rgba(255,216,102,.9)}
+.cutin-text h2{margin:4px 0;font-size:23px;color:#fff;text-shadow:0 2px 12px #000}
+.cutin-text p{margin:0;font-size:12.5px;color:#e2e9ff;line-height:1.45}
+.cutin-text small{display:block;margin-top:6px;font-size:11.5px;color:var(--gold);font-weight:800}
+.cutin-next{margin-top:8px;font-size:11px;color:#aebbd9;animation:nextBlink 1.2s infinite}
 @keyframes nextBlink{0%,100%{opacity:.35}50%{opacity:1}}
-.wish-summary{position:absolute;inset:0;padding:56px 12px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,#131d3c,#050812 80%)}
-.sum-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;max-width:460px}
+.wish-summary{position:absolute;inset:0;padding:52px 12px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,#131d3c,#050812 80%)}
+.sum-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;max-width:450px}
 .sum-grid.single{grid-template-columns:150px;justify-content:center}
-.sum-card{aspect-ratio:2/3;border-radius:10px;overflow:hidden;position:relative;border:2px solid #444;background:#10162a}
+.sum-card{aspect-ratio:2/3;border-radius:10px;overflow:hidden;position:relative;border:2px solid #444;background:linear-gradient(160deg,#122244,#0a1226)}
 .sum-card img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.sum-card .r{position:absolute;top:3px;left:3px;font-size:9px;font-weight:900;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.8)}
-.sum-card .new-tag{position:absolute;top:3px;right:3px;font-size:8.5px;font-weight:900;padding:1px 4px;border-radius:4px;background:#ff3b6b;color:#fff}
-.sum-card .nm{position:absolute;left:0;right:0;bottom:0;font-size:9px;font-weight:800;padding:10px 2px 3px;text-align:center;background:linear-gradient(to top,rgba(0,0,0,.92),transparent)}
-.sum-card .w{display:flex;align-items:center;justify-content:center;height:100%;font-size:10.5px;font-weight:800;color:#8ee7ff;padding:4px;text-align:center}
+.sum-card .r{position:absolute;top:3px;left:3px;font-size:8.5px;font-weight:900;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.82)}
+.sum-card .new-tag{position:absolute;top:3px;right:3px;font-size:8px;font-weight:900;padding:1px 4px;border-radius:4px;background:#ff3b6b;color:#fff}
+.sum-card .nm{position:absolute;left:0;right:0;bottom:0;font-size:8.5px;font-weight:800;padding:10px 2px 3px;text-align:center;background:linear-gradient(to top,rgba(0,0,0,.92),transparent)}
+.sum-card .w-box{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:5px;padding:6px 3px 16px}
+.sum-card .w-ico{width:34px;height:34px;color:#78e3ff;filter:drop-shadow(0 0 8px rgba(92,225,255,.7))}
 
-/* 未來戰風格劇情演出 */
-#storyOverlay{position:fixed;inset:0;z-index:230;display:none;background:#03050b}
+/* 未來戰劇情（消除雙重疊圖：科幻動態背景＋圓角全息立繪框） */
+#storyOverlay{position:fixed;inset:0;z-index:230;display:none;background:#03050b;overflow:hidden}
 #storyOverlay.show{display:block}
-.story-bg{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;filter:brightness(.48) saturate(1.1);transform:scale(1.04);animation:storyPan 18s ease-in-out infinite alternate}
-@keyframes storyPan{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
-.story-grid-fx{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(92,225,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(92,225,255,.06) 1px,transparent 1px);background-size:28px 28px}
-.story-shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(3,6,14,.62),transparent 26%,transparent 48%,rgba(3,6,14,.98) 100%)}
+.story-scene{position:absolute;inset:0;transition:background .5s}
+.story-scene::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(92,225,255,.03) 0 2px,transparent 2px 5px);pointer-events:none}
+.story-grid-fx{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(92,225,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(92,225,255,.07) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(circle at 50% 45%,#000 35%,transparent 90%)}
 .story-top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:7;gap:6px}
-.story-title{font-size:11.5px;font-weight:900;color:var(--cyan);background:rgba(5,12,26,.78);padding:6px 10px;border-radius:999px;border:1px solid rgba(92,225,255,.42)}
+.story-title{font-size:11.5px;font-weight:900;color:var(--cyan);background:rgba(5,12,26,.82);padding:6px 10px;border-radius:999px;border:1px solid rgba(92,225,255,.42)}
 .story-top-btns{display:flex;gap:5px}
 .story-skip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer}
 .story-skip.on{background:rgba(92,225,255,.25);border-color:var(--cyan);color:var(--cyan)}
-.story-portrait{position:absolute;bottom:164px;left:50%;transform:translateX(-50%);height:65vh;max-height:520px;object-fit:contain;filter:drop-shadow(0 0 30px rgba(0,0,0,.88));transition:opacity .25s,transform .25s}
-.story-portrait.narration{opacity:.25;filter:blur(2px) brightness(.6)}
-.story-choices{position:absolute;left:16px;right:16px;bottom:205px;z-index:9;display:flex;flex-direction:column;gap:8px}
+.story-stage{position:absolute;top:56px;bottom:192px;left:0;right:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
+.story-portrait-frame{position:relative;height:100%;max-height:430px;aspect-ratio:2/3;border-radius:20px;overflow:hidden;border:2px solid rgba(92,225,255,.55);box-shadow:0 16px 46px rgba(0,0,0,.75),0 0 28px rgba(92,225,255,.28);transition:opacity .28s,transform .28s;background:#0a1022}
+.story-portrait-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,9,20,.65) 0%,transparent 35%)}
+.story-portrait-frame img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.story-portrait-frame.narration{opacity:0;transform:scale(.92)}
+.story-sys-badge{position:absolute;display:none;flex-direction:column;align-items:center;gap:8px;padding:16px 24px;border-radius:16px;background:rgba(8,16,36,.85);border:1px solid rgba(255,82,119,.55);box-shadow:0 0 32px rgba(255,82,119,.25)}
+.story-sys-badge.show{display:flex}
+.story-sys-badge b{font-size:13px;letter-spacing:3px;color:#ff6b8a}
+.story-sys-badge span{font-size:11px;color:#cfe2ff}
+.story-choices{position:absolute;left:16px;right:16px;bottom:196px;z-index:9;display:flex;flex-direction:column;gap:8px}
 .story-choice-btn{background:linear-gradient(90deg,rgba(12,24,48,.96),rgba(24,18,52,.94));border:1px solid rgba(92,225,255,.65);border-left:4px solid var(--gold);color:#fff;padding:11px 14px;border-radius:12px;font-size:13px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.7)}
-.story-choice-btn:active{transform:scale(.98)}
 .story-box{position:absolute;left:10px;right:10px;bottom:14px;z-index:8;background:rgba(7,11,24,.95);border:1px solid rgba(92,225,255,.45);border-radius:16px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.8);backdrop-filter:blur(10px)}
 .story-speaker-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
 .story-speaker{display:inline-flex;align-items:center;font-size:12px;font-weight:900;color:#051426;background:linear-gradient(135deg,#5ce1ff,#ffd866);padding:3px 11px;border-radius:999px}
 .story-tag{font-size:10px;color:#9eb5df;font-weight:700}
-.story-text{min-height:66px;font-size:13.5px;line-height:1.65;color:#f4f1ff;letter-spacing:.3px}
-.story-controls{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:8px}
+.story-text{min-height:62px;font-size:13.5px;line-height:1.65;color:#f4f1ff;letter-spacing:.3px}
+.story-controls{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
 .story-voice{background:rgba(255,255,255,.1);border:1px solid var(--line);color:#ffe484;font-size:11px;font-weight:800;padding:7px 10px;border-radius:10px;cursor:pointer}
 .story-next{background:linear-gradient(135deg,#f7b731,#ffd866);border:none;color:#221600;font-size:12px;font-weight:900;padding:8px 16px;border-radius:10px;cursor:pointer}
 .story-wave{display:inline-flex;gap:2px;vertical-align:middle;margin-left:6px;opacity:0}
@@ -311,7 +324,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .story-wave i:nth-child(2){animation-delay:.12s}.story-wave i:nth-child(3){animation-delay:.24s}
 @keyframes waveBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 .story-shake{animation:cutinShake .45s ease}
-.story-list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;font-size:12px}
+.story-list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:7px;font-size:12px}
 .story-list-item small{display:block;color:#9aa8ca;font-size:10.5px;margin-top:2px}
 
 /* 實戰演出 */
@@ -320,7 +333,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .b-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;gap:6px}
 .b-ctrl-row{display:flex;gap:6px}
 .b-enemy{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-.b-enemy-orb{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9ab5,#8c1d4a 55%,#240816);border:3px solid #ff5c8a;box-shadow:0 0 45px rgba(255,92,138,.65);display:flex;align-items:center;justify-content:center;font-size:42px;transition:transform .12s}
+.b-enemy-orb{width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9ab5,#8c1d4a 55%,#240816);border:3px solid #ff5c8a;box-shadow:0 0 45px rgba(255,92,138,.65);display:flex;align-items:center;justify-content:center;font-size:40px;transition:transform .12s}
 .b-enemy-orb.abyss{background:radial-gradient(circle at 35% 30%,#e3b3ff,#5b1d8c 55%,#140824);border-color:#c47dff;box-shadow:0 0 48px rgba(179,136,255,.72)}
 .b-enemy-orb.hit{transform:scale(.92)}
 .hp-bar{width:86%;height:12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:10px;border:1px solid rgba(255,255,255,.15)}
@@ -344,7 +357,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .skill-banner{padding:11px 24px;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);background:linear-gradient(90deg,transparent,rgba(255,216,102,.25),transparent);font-size:20px;font-weight:900;letter-spacing:2px;color:var(--gold);text-shadow:0 0 16px rgba(255,216,102,.85);text-align:center}
 @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-64px) scale(1.25)}}
 .heart-pop{position:fixed;pointer-events:none;z-index:280;font-size:19px;animation:floatUp .85s forwards}
-#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:320;background:rgba(10,14,28,.96);border:1px solid var(--gold);color:var(--gold);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:320;background:rgba(10,14,28,.96);border:1px solid var(--gold);color:var(--gold);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
 </style>
 </head>
@@ -353,7 +366,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
   <div id="topBar">
     <div class="player-tag" id="topProfileBtn">
       <b id="topPower">Lv.1 ｜ 戰力 0</b>
-      <small id="topStage">主線 1-1 ｜ 科芬特遣隊</small>
+      <small id="topStage">主線 1-1 ｜ 深淵 0 層</small>
       <div class="lv-bar"><div class="lv-fill" id="lvFill"></div></div>
     </div>
     <div class="res-group">
@@ -365,49 +378,56 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 
   <main>
     <section id="view-lobby" class="view active">
-      <div class="lobby-stage">
+      <div class="lobby-stage" id="lobbyStage">
         <img id="lobbyArt" src="9.jpg" onerror="imgErr(this,9)" alt="星冠聖女">
         <div class="lobby-vignette"></div>
         <div class="lobby-fx" id="lobbyFx"></div>
-        <div class="lobby-top-chips">
-          <div class="chip-row">
-            <div class="chip gold" id="lobbyBgmBtn">🎵 音樂</div>
-            <div class="chip gold" id="lobbyMuteBtn">🔊 音效</div>
-            <div class="chip gold" id="lobbyVoiceBtn">🗣️ 語音</div>
-            <div class="chip" id="lobbySettingBtn">⚙ 設定</div>
-          </div>
-          <div class="chip" id="lobbySwitchTop">切換秘書</div>
-        </div>
-        <div class="guide-banner" id="guideBanner">
-          <div>
-            <b>科芬特遣指令</b>
-            <span id="guideText">閱讀 EP.1 劇情，啟動星域協議</span>
-          </div>
-          <div class="guide-go" id="guideBtnTxt">前往</div>
-        </div>
-        <div class="lobby-side-actions">
-          <button class="side-btn" id="sideStory"><span class="i">📖</span>劇情<span class="red-dot" id="dotStory"></span></button>
-          <button class="side-btn" id="sideWish"><span class="i">✦</span>祈願</button>
-          <button class="side-btn" id="sideBattle"><span class="i">⚔</span>作戰</button>
-          <button class="side-btn" id="sideTeam"><span class="i">👥</span>編隊</button>
-        </div>
-        <div class="lobby-speech" id="lobbySpeech"></div>
-        <div class="lobby-card">
-          <div class="lobby-card-top">
-            <div class="lobby-name">
-              <span id="secName">星冠聖女</span>
-              <span class="rarity-badge" id="secRarity">5★</span>
-              <span class="cv-badge" id="secCv">愛莉希雅風</span>
+        <button class="pure-exit-btn" id="pureExitBtn">✕ 返回介面</button>
+
+        <div class="lobby-ui-layer">
+          <div class="lobby-top-chips">
+            <div class="chip-row">
+              <div class="chip ico-chip gold" id="lobbyBgmBtn" title="音樂">🎵</div>
+              <div class="chip ico-chip gold" id="lobbyMuteBtn" title="音效">🔊</div>
+              <div class="chip ico-chip gold" id="lobbyVoiceBtn" title="語音">🗣️</div>
+              <div class="chip" id="lobbyPureBtn">👁 鑑賞</div>
+              <div class="chip ico-chip" id="lobbySettingBtn" title="設定">⚙</div>
             </div>
-            <span style="font-size:11px;color:var(--gold);font-weight:800" id="secStars">命座0</span>
+            <div class="chip" id="lobbySwitchTop">切換秘書</div>
           </div>
-          <div class="lobby-meta" id="secMeta">Lv.1 ｜ 爆裂 ｜ 點擊立繪互動觸發崩壞3rd性格語音</div>
-          <div class="aff-wrap"><span id="secAffLv">好感Lv.1</span><div class="aff-bar"><div class="aff-fill" id="secAffFill"></div></div><span id="secAffTxt">0/50</span></div>
-          <div class="lobby-btns">
-            <button class="btn btn-pink" id="btnLobbyInteract">互動 <small>+好感/語音</small></button>
-            <button class="btn btn-gold" id="btnLobbyStory">未來劇情 <small>EP主線</small></button>
-            <button class="btn btn-cyan" id="btnLobbyWish">祈願 <small>星靈招募</small></button>
-            <button class="btn btn-dark" id="btnLobbyVoiceLib">語音庫 <small>鑑賞</small></button>
+
+          <div class="guide-banner" id="guideBanner">
+            <span id="guideText">閱讀 EP.1 劇情，啟動星域協議</span>
+            <div class="guide-go" id="guideBtnTxt">前往</div>
+          </div>
+
+          <div class="lobby-side-actions">
+            <button class="side-btn" id="sideStory"><span class="i">📖</span>劇情<span class="red-dot" id="dotStory"></span></button>
+            <button class="side-btn" id="sideWish"><span class="i">✦</span>祈願</button>
+            <button class="side-btn" id="sideBattle"><span class="i">⚔</span>作戰</button>
+            <button class="side-btn" id="sideTeam"><span class="i">👥</span>編隊</button>
+          </div>
+
+          <button class="lobby-crystal-btn" id="lobbyCrystalBtn">✦ 星輝結晶 +<span id="crystalVal">35</span></button>
+          <div class="lobby-speech" id="lobbySpeech"></div>
+
+          <div class="lobby-card">
+            <div class="lobby-card-top">
+              <div class="lobby-name">
+                <span id="secName">星冠聖女</span>
+                <span class="rarity-badge" id="secRarity">5★</span>
+                <span class="role-badge" id="secRoleBadge">爆裂・閃耀聖女</span>
+              </div>
+              <span style="font-size:11px;color:var(--gold);font-weight:800" id="secStars">命座0</span>
+            </div>
+            <div class="lobby-meta" id="secMeta">Lv.1 ｜ 點擊立繪即可與秘書互動</div>
+            <div class="aff-wrap"><span id="secAffLv">好感Lv.1</span><div class="aff-bar"><div class="aff-fill" id="secAffFill"></div></div><span id="secAffTxt">0/50</span></div>
+            <div class="lobby-btns">
+              <button class="btn btn-pink" id="btnLobbyInteract">互動 <small>+好感</small></button>
+              <button class="btn btn-gold" id="btnLobbyStory">主線劇情 <small>科芬檔案</small></button>
+              <button class="btn btn-cyan" id="btnLobbyWish">星靈祈願 <small>特惠UP</small></button>
+              <button class="btn btn-dark" id="btnLobbyVoiceLib">語音鑑賞 <small>5段台詞</small></button>
+            </div>
           </div>
         </div>
       </div>
@@ -437,26 +457,13 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
       <div class="pity-box" id="pityBox"></div>
 
       <div class="wish-btns">
-        <button class="btn btn-cyan" id="btnWish1">祈願1次 <small id="wishCost1">1 糾纏 / 160 原石</small></button>
-        <button class="btn btn-gold" id="btnWish10">祈願10次 <small id="wishCost10">10 糾纏 / 1600 原石</small></button>
+        <button class="btn btn-cyan" id="btnWish1">祈願1次 <small id="wishCost1">消耗 1 糾纏</small></button>
+        <button class="btn btn-gold" id="btnWish10">祈願10次 <small id="wishCost10">消耗 10 糾纏</small></button>
       </div>
-      <div class="exchange-row">
-        <button class="btn btn-dark" id="btnBuyFate">160原石 → 1糾纏</button>
-        <button class="btn btn-dark" id="btnBuyAcq">160原石 → 1相遇</button>
-      </div>
-      <div class="exchange-row">
-        <button class="btn btn-purple" id="btnStarFate">5星輝 → 1糾纏</button>
-        <button class="btn btn-purple" id="btnStarAcq">5星輝 → 1相遇</button>
-      </div>
-      <div class="battle-card" style="margin-top:9px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong>星海餘輝資源</strong>
-          <span style="font-size:11px;color:#9fb0d8">星輝 <b id="resStar">0</b> ｜ 星塵 <b id="resDust">0</b></span>
-        </div>
-        <div style="margin-top:7px;font-size:11px;color:#9aa8ca;line-height:1.6">
-          • 支援<b>緣＋原石自動混合扣款</b>：抽數不足時自動以原石補齊差額。<br>
-          • 新手池限 30 抽、十連 8 折，滿 30 抽免費自選全圖鑑任一 5★ 星靈。
-        </div>
+
+      <div class="wish-exchange-bar">
+        <span>✨ 星輝 <b id="resStar" style="color:var(--gold)">0</b> ｜ ✧ 星塵 <b id="resDust" style="color:var(--cyan)">0</b></span>
+        <button class="mini-btn purple" id="btnOpenExchange">餘輝兌換商店</button>
       </div>
     </section>
 
@@ -503,7 +510,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
             <div class="stage-title" id="battleStageTitle">裂隙作戰 1-1</div>
             <div style="display:flex;align-items:center;gap:6px">
               <span style="font-size:11px;color:#9fb0d8" id="battleStageSub">已通關 0 關</span>
-              <button class="mini-btn cyan" id="btnAutoTeam">一鍵編隊</button>
+              <button class="mini-btn cyan" id="btnAutoTeam">一鍵最強</button>
             </div>
           </div>
           <div class="power-compare">
@@ -533,7 +540,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
             <span style="font-size:11px;color:#e2ccff" id="abyssBestTxt">最高通關：0 層</span>
           </div>
           <p style="margin:4px 0 8px;font-size:11.5px;color:#d2c5f7;line-height:1.5">
-            高壓裡世界侵蝕極限試煉！每通關 1 層皆可獲得豐厚首通原石與星輝，每逢 5 層（魔王層）額外贈送糾纏之緣！
+            高壓裡世界侵蝕極限試煉！每層首通贈送大量原石與星輝，每逢第 5 層魔王關額外加贈糾纏之緣。
           </p>
           <div class="power-compare">
             <div class="pc-box">我方編隊戰力 <b id="abyssTeamPower">0</b></div>
@@ -604,132 +611,123 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 (function(){
 "use strict";
 
-/* ========== 15位角色資料：崩壞3rd 性格對位語音設定 ========== */
+/* ========== 15位角色資料（校正男女聲線與世界觀稱號，無除錯字樣） ========== */
 const CHARS=[
 {
-  id:1,name:"蒼翼弓使",rarity:5,role:"狙擊",color:"#7ad7ff",
-  skill:"蒼穹貫星矢",
-  cvTag:"銀翼布洛妮婭風",cvArchetype:"理性冷靜・戰術觀測者",
-  desc:"銀髮如霜的星域狙擊制裁者，手持觀測星盤與光束長弓，能從數公里外鎖定侵蝕核心。",
-  pitch:.96,rate:.92,motif:[523.25,659.25,783.99],
+  id:1,name:"蒼翼弓使",rarity:5,role:"狙擊",gender:"F",color:"#7ad7ff",
+  skill:"蒼穹貫星矢",epithet:"蒼穹觀測者",
+  desc:"銀髮如霜的星域狙擊制裁者，手持觀測星盤與光束長弓，能從數公里外精準鎖定侵蝕核心。",
+  pitch:1.00,rate:.94,motif:[523.25,659.25,783.99],
   line:"目標距離三點二公里，風速修正完畢——老闆，要直接清除嗎？",
   voices:{
     summon:"蒼翼弓使已接入科芬通訊網。所有侵蝕座標，由我負責鎖定。",
     idle:"數據顯示你已經連續指揮三小時了。適當休息，才能維持最優決策效率。",
-    interact:"……這種距離的身體接觸並不在戰術手冊裡。不過，如果是你的話，可以破例三秒。",
+    interact:"……這種距離的接觸並不在戰術手冊裡。不過，如果是你的話，可以破例三秒。",
     ult:"星盤同步率百分百——蒼穹貫星矢，全數貫穿！",
     win:"作戰結束，零失誤。回去後請批准我的休假申請，老闆。"
   }
 },
 {
-  id:2,name:"暗影紫槍",rarity:4,role:"突擊",color:"#b388ff",
-  skill:"紫雷破軍",
-  cvTag:"雷電芽衣風",cvArchetype:"冷傲果斷・雷鳴御姐",
-  desc:"身披紫黑作戰服與雷電長槍的突擊制裁者，曾隸屬舊管理局特勤處，出手絕不留情。",
-  pitch:.88,rate:.93,motif:[440,554.37,659.25],
+  id:2,name:"暗影紫槍",rarity:4,role:"突擊",gender:"M",color:"#b388ff",
+  skill:"紫雷破軍",epithet:"雷鳴暗影",
+  desc:"身披紫黑作戰服、操縱雷電長槍的冷峻突擊者，曾隸屬舊管理局特勤處，出手果決無情。",
+  pitch:.78,rate:.94,motif:[329.63,415.30,493.88],
   line:"雷鳴所至之處，沒有任何侵蝕體能夠越雷池一步。",
   voices:{
-    summon:"暗影紫槍報到。既然與你簽訂了契約，這把槍就會斬斷你前方的一切阻礙。",
-    idle:"如果有人敢對特遣隊動歪腦筋……交給我處理就好，你不必弄髒雙手。",
-    interact:"別靠得這麼近，雷壓可是會傷到你的……真拿你沒辦法，只准這一次。",
-    ult:"於雷鳴中化為灰燼吧——紫雷破軍，斬！",
-    win:"這點程度的侵蝕波，連熱身都算不上。我們繼續推進吧。"
+    summon:"暗影紫槍報到。既然與你簽訂契約，這把長槍便會替你斬斷前方一切阻礙。",
+    idle:"若有人敢對特遣隊動歪腦筋……交給我處理就好，你不必親自動手。",
+    interact:"別靠太近，槍身還殘留著高壓雷弧。……真拿你沒辦法，小心點。",
+    ult:"於紫雷中化為灰燼吧——紫雷破軍，貫穿！",
+    win:"這種程度的侵蝕波，連熱身都算不上。我們繼續推進。"
   }
 },
 {
-  id:3,name:"森語藥師",rarity:4,role:"輔助",color:"#7ed957",
-  skill:"萬葉回春",
-  cvTag:"白希兒風",cvArchetype:"溫柔軟萌・細心治癒系",
-  desc:"披著綠葉斗篷、隨身攜帶抗侵蝕血清與草藥杖的治癒制裁者，是艦橋上最溫柔的後盾。",
-  pitch:1.16,rate:.92,motif:[587.33,739.99,880],
-  line:"老闆，那個……如果受傷了的話，一定要第一個告訴我喔！",
+  id:3,name:"森語藥師",rarity:4,role:"輔助",gender:"M",color:"#7ed957",
+  skill:"萬葉回春",epithet:"翡翠療癒師",
+  desc:"披著綠葉斗篷、隨身攜帶抗侵蝕血清與草藥杖的溫和少年藥師，是艦橋上最令人安心的後盾。",
+  pitch:.92,rate:.94,motif:[440,554.37,659.25],
+  line:"老闆，要是作戰中受了傷，不管多輕微都一定要第一個告訴我喔。",
   voices:{
-    summon:"早、早安，老闆！森語藥師已經準備好抗侵蝕藥劑了，我會努力保護大家的！",
-    idle:"我泡了安神的薄荷茶，工作累了的話，請喝一杯休息一下吧……",
-    interact:"呀！突、突然摸頭我會不好意思的……可是老闆的手好溫暖呢。",
-    ult:"願森靈與新芽治癒每一道傷痕——萬葉回春！",
-    win:"太好了，大家都平安無事！我也幫上老闆的忙了對吧？"
+    summon:"早安，老闆！森語藥師已經配好最新批次的抗侵蝕藥劑了，我會守護大家的。",
+    idle:"我剛泡了安神的薄荷草茶，批完這份報告就稍微歇一會吧。",
+    interact:"嗯？幫我整理斗篷嗎……謝謝老闆，這樣感覺精神都來了呢。",
+    ult:"願草木生機治癒每一道傷痕——萬葉回春！",
+    win:"太好了，全員平安歸隊！我也有幫上大家的忙對吧？"
   }
 },
 {
-  id:4,name:"聖金騎士",rarity:5,role:"守護",color:"#ffd966",
-  skill:"聖耀壁壘",
-  cvTag:"無量塔姬子風",cvArchetype:"豪爽大姊頭・可靠前輩",
-  desc:"金白重甲與皇家藍披風的重裝守護者，歷經舊管理局崩壞之夜的老練指揮級戰士。",
-  pitch:.84,rate:.92,motif:[392,493.88,587.33],
-  line:"挺起胸膛，小鬼。只要我這面盾還在，天塌下來都壓不到你。",
+  id:4,name:"聖金騎士",rarity:5,role:"守護",gender:"M",color:"#ffd966",
+  skill:"聖耀壁壘",epithet:"榮光壁壘",
+  desc:"身著金白重甲與皇家藍披風的鐵壁守護者，歷經舊管理局崩壞之夜的老練王牌戰士。",
+  pitch:.76,rate:.92,motif:[392,493.88,587.33],
+  line:"挺起胸膛，指揮官。只要我這面聖盾還在，天塌下來都壓不到你。",
   voices:{
-    summon:"哈哈，看來特遣隊還真缺個能扛住前線的人。聖金騎士，正式歸隊！",
-    idle:"今晚作戰結束後，要不要去艦長室喝一杯？當然，未成年人只能喝果汁喔。",
-    interact:"喂喂，戳鎧甲可沒用——想撒嬌的話，姐姐隨時借你靠一下倒是無所謂。",
+    summon:"哈哈，看來特遣隊確實需要一個能扛住前線的人。聖金騎士，正式歸隊！",
+    idle:"今晚收隊後一起去艦長室喝一杯吧？放心，我有準備無酒精的麥茶。",
+    interact:"敲我的鎧甲可沒用——不過，想靠著喘口氣的話，這副肩膀隨時借你。",
     ult:"以榮光為盾，寸步不讓——聖耀壁壘，展開！",
-    win:"漂亮的一仗！走吧，這場勝利值得好好慶祝一番。"
+    win:"漂亮的一仗！走吧，這場勝利值得全員好好慶祝。"
   }
 },
 {
-  id:5,name:"夜刃刺客",rarity:4,role:"刺殺",color:"#a67cff",
-  skill:"無聲瞬影",
-  cvTag:"符華風",cvArchetype:"清冷克制・古風武者",
-  desc:"黑紫蒙面、行動無聲的暗影刺客，擅長潛入裡世界裂隙進行斬首作戰。",
-  pitch:.90,rate:.98,motif:[440,523.25,659.25],
+  id:5,name:"夜刃刺客",rarity:4,role:"刺殺",gender:"M",color:"#a67cff",
+  skill:"無聲瞬影",epithet:"幽影暗刃",
+  desc:"黑紫蒙面、行動無聲的暗影刺客，擅長孤身潛入裡世界裂隙執行高危斬首任務。",
+  pitch:.74,rate:1.00,motif:[349.23,440,523.25],
   line:"心無雜念，刃方無形。你只需佇立明處，陰影皆由我肅清。",
   voices:{
-    summon:"夜刃刺客，聽候差遣。無論表界抑或裡界，任務必達。",
-    idle:"兵法有云，靜如處子，動如脫兔。特遣官，你的氣息尚需沉穩。",
-    interact:"……切莫分神。不過，你的信任，我已銘記於心。",
-    ult:"寸勁開天，影落無聲——無聲瞬影！",
+    summon:"夜刃刺客，聽候差遣。無論表界抑或裡界，目標必達。",
+    idle:"兵法有云，靜如處子，動如脫兔。老闆，保持呼吸沉穩才能看清局勢。",
+    interact:"……切莫分神。不過，你的這份信任，我已銘記於心。",
+    ult:"寸勁破空，影落無聲——無聲瞬影！",
     win:"威脅已除，不留餘患。請下達下一道指令。"
   }
 },
 {
-  id:6,name:"極冰法師",rarity:5,role:"控制",color:"#66ccff",
-  skill:"永恆霜獄",
-  cvTag:"理律布洛妮婭風",cvArchetype:"三無高冷・絕對理智",
-  desc:"白髮藍袍的極冰觀測者，能將高密度侵蝕粒子直接凍結於絕對零度之下。",
-  pitch:.94,rate:.87,motif:[523.25,622.25,783.99],
+  id:6,name:"極冰法師",rarity:5,role:"控制",gender:"M",color:"#66ccff",
+  skill:"永恆霜獄",epithet:"絕對零度",
+  desc:"白髮藍袍的高冷極冰術師，能精確解析虛數波動，將高密度侵蝕粒子凍結於絕對零度之下。",
+  pitch:.80,rate:.88,motif:[440,523.25,659.25],
   line:"侵蝕指數上升中。結論：在對方展開領域前，先全部凍結即可。",
   voices:{
-    summon:"極冰法師，系統啟動完成。請下達作戰指令，特遣隊負責人。",
-    idle:"艦橋室溫偏高，建議調低三度。另外，請不要在螢幕前打瞌睡。",
+    summon:"極冰法師，術式同步完成。請下達作戰指令，特遣隊負責人。",
+    idle:"艦橋室溫偏高，建議調低三度。另外，請不要在終端機前打瞌睡。",
     interact:"檢測到非必要接觸。心率……僅上升百分之二，屬於可忽略誤差。",
-    ult:"構造解析完成，絕對零度展開——永恆霜獄。",
-    win:"敵方活動信號歸零。效率符合預期。"
+    ult:"構造解析完畢，絕對零度展開——永恆霜獄。",
+    win:"敵方活動信號歸零。作戰效率符合預期。"
   }
 },
 {
-  id:7,name:"炎拳武尊",rarity:4,role:"火力",color:"#ff6b4a",
-  skill:"赤龍崩拳",
-  cvTag:"薪炎琪亞娜風",cvArchetype:"熱血元氣・直率衝鋒",
-  desc:"雙拳燃燒烈焰的近戰突擊手，相信沒有什麼侵蝕體是一記全力重拳解決不了的。",
-  pitch:1.06,rate:1.06,motif:[523.25,659.25,880],
-  line:"管它什麼四級侵蝕波！為了守護這個不完美的世界，我一定會把一切打飛！",
+  id:7,name:"炎拳武尊",rarity:4,role:"火力",gender:"M",color:"#ff6b4a",
+  skill:"赤龍崩拳",epithet:"烈焰拳豪",
+  desc:"雙拳纏繞烈焰的熱血近戰突擊手，堅信沒有什麼侵蝕體是一記全力重拳解決不了的。",
+  pitch:.86,rate:1.06,motif:[440,554.37,739.99],
+  line:"管它什麼四級侵蝕波！為了守護這個不完美的世界，我一拳把它們全轟飛！",
   voices:{
-    summon:"炎拳武尊參上！老闆，最危險的前線就全部交給我吧！",
-    idle:"喂喂，一直看戰報會變笨的啦！走嘛，去訓練室跟我對練幾回合！",
-    interact:"嘿嘿，被你這麼誇獎我可是會得意的喔！等著看我下次打出更帥的連擊吧！",
-    ult:"這份薪火，由我繼承——赤龍崩拳，燃燒殆盡吧！",
-    win:"耶！大獲全勝！老闆，今晚的食堂可以加菜嗎？"
+    summon:"炎拳武尊參上！老闆，最硬的前線就全部交給我來砸開吧！",
+    idle:"喂，一直盯著戰報看肩膀會僵掉的啦！走，去訓練室跟我對練幾回合！",
+    interact:"哈哈，被老闆這麼誇我可是會燃起來的！等著看我下次打出更猛的連擊！",
+    ult:"這份薪火由我點燃——赤龍崩拳，燃燒殆盡吧！",
+    win:"痛快！大獲全勝！老闆，今晚食堂可以加份雙倍牛排嗎？"
   }
 },
 {
-  id:8,name:"蒼藍劍士",rarity:4,role:"突擊",color:"#5fa8ff",
-  skill:"蒼嵐劍雨",
-  cvTag:"幽蘭黛爾風",cvArchetype:"正直嚴謹・王牌騎士",
-  desc:"立於天空聖城舊址的蒼藍劍客，以近乎嚴苛的自律鍛鍊劍術，是隊伍的中堅戰力。",
-  pitch:.92,rate:.96,motif:[493.88,587.33,739.99],
+  id:8,name:"蒼藍劍士",rarity:4,role:"突擊",gender:"M",color:"#5fa8ff",
+  skill:"蒼嵐劍雨",epithet:"天空劍客",
+  desc:"立於天空聖城舊址的蒼藍劍士，以嚴苛自律鍛鍊劍術，是科芬小隊最可靠的中堅先鋒。",
+  pitch:.84,rate:.96,motif:[392,493.88,659.25],
   line:"握緊劍柄，直視前方。只要信念不動搖，裂隙便無法吞噬我們。",
   voices:{
-    summon:"蒼藍劍士前來報到。我會以最嚴格的標準，執行你的每一項命令。",
+    summon:"蒼藍劍士前來報到。我會以最嚴格的標準，執行你的每一道命令。",
     idle:"每日三百次揮劍是基本功。老闆若是有空，我也建議你一同鍛鍊體能。",
-    interact:"請保持儀態……咳，如果是為了鼓舞士氣，這樣的鼓勵我收下了。",
-    ult:"貫徹吾之騎士道——蒼嵐劍雨，落！",
-    win:"勝利源於平日的積累。接下來也不能鬆懈。"
+    interact:"請保持儀態……咳，如果是為了鼓舞士氣，這份鼓勵我收下了。",
+    ult:"貫徹吾之劍道——蒼嵐劍雨，落！",
+    win:"勝利源於平日的積累。接下來也不能有絲毫鬆懈。"
   }
 },
 {
-  id:9,name:"星冠聖女",rarity:5,role:"爆裂",color:"#ffe680",
-  skill:"星河詠嘆",
-  cvTag:"愛莉希雅風",cvArchetype:"優雅浪漫・閃耀聖女",
+  id:9,name:"星冠聖女",rarity:5,role:"爆裂",gender:"F",color:"#ffe680",
+  skill:"星河詠嘆",epithet:"閃耀聖女",
   desc:"頭戴金耀星冠的謎之星靈，如水晶般純粹又自帶溫柔光芒，與「科芬協議」的核心緊密相連。",
   pitch:1.15,rate:.90,motif:[659.25,783.99,987.77,1318.5],
   line:"嗨♪ 終於見面了呢，親愛的老闆。願這場星海的邂逅，如水晶般無瑕喔♪",
@@ -742,10 +740,9 @@ const CHARS=[
   }
 },
 {
-  id:10,name:"熔岩鑄錘",rarity:4,role:"重裝",color:"#ff884d",
-  skill:"地核震擊",
-  cvTag:"蘿莎莉婭風",cvArchetype:"吵鬧元氣・爆走工匠",
-  desc:"戴著護目鏡、扛著巨型熔岩重錘的少女工匠，最喜歡把侵蝕體敲成碎晶。",
+  id:10,name:"熔岩鑄錘",rarity:4,role:"重裝",gender:"F",color:"#ff884d",
+  skill:"地核震擊",epithet:"爆走工匠",
+  desc:"戴著護目鏡、扛著巨型熔岩重錘的少女工匠，最喜歡把高防侵蝕體敲成碎晶。",
   pitch:1.22,rate:1.08,motif:[587.33,659.25,880],
   line:"閃開閃開！本大爺的超級熔岩大錘要登場啦，可別被震飛喔！",
   voices:{
@@ -757,9 +754,8 @@ const CHARS=[
   }
 },
 {
-  id:11,name:"碧水劍姬",rarity:4,role:"突擊",color:"#3fe0c5",
-  skill:"青蓮雙絕",
-  cvTag:"李素裳風",cvArchetype:"瀟灑快意・古風俠女",
+  id:11,name:"碧水劍姬",rarity:4,role:"突擊",gender:"F",color:"#3fe0c5",
+  skill:"青蓮雙絕",epithet:"青蓮俠女",
   desc:"衣袂翻飛如青蓮水袖的雙劍俠女，身法靈動如水，談笑間便能瓦解敵陣。",
   pitch:1.08,rate:.98,motif:[523.25,587.33,783.99],
   line:"劍如流水，心似清風！老闆，今天也要一起行俠仗義嗎？",
@@ -772,9 +768,8 @@ const CHARS=[
   }
 },
 {
-  id:12,name:"緋月魅魔",rarity:5,role:"爆裂",color:"#ff7ac8",
-  skill:"薔薇心蝕",
-  cvTag:"梅比烏斯×麗塔風",cvArchetype:"慵懶危險・優雅魅惑",
+  id:12,name:"緋月魅魔",rarity:5,role:"爆裂",gender:"F",color:"#ff7ac8",
+  skill:"薔薇心蝕",epithet:"深紅薔薇",
   desc:"遊走於表裡界黑市的緋月魔女，對「侵蝕進化」抱有危險興趣，卻唯獨對老闆百依百順。",
   pitch:1.00,rate:.86,motif:[440,523.25,622.25,783.99],
   line:"呵呵……小白鼠，你的心跳聲在寂靜的夜裡，聽起來可真是迷人呢。",
@@ -787,11 +782,10 @@ const CHARS=[
   }
 },
 {
-  id:13,name:"聖翼女武神",rarity:5,role:"守護",color:"#ffd966",
-  skill:"白鴿聖域",
-  cvTag:"天元幽蘭黛爾風",cvArchetype:"高潔威嚴・絕對守護",
+  id:13,name:"聖翼女武神",rarity:5,role:"守護",gender:"F",color:"#ffd966",
+  skill:"白鴿聖域",epithet:"天元統領",
   desc:"張開白金星翼的女武神統領，手持聖槍與羽翼壁壘，象徵著科芬特遣隊最高的榮耀。",
-  pitch:.95,rate:.91,motif:[523.25,659.25,783.99,1046.5],
+  pitch:.96,rate:.91,motif:[523.25,659.25,783.99,1046.5],
   line:"以聖翼立誓，無論黑潮多麼洶湧，此地絕不淪陷。",
   voices:{
     summon:"聖翼女武神降臨。只要你仍心懷守護之志，我便永遠是你最堅固的長城。",
@@ -802,9 +796,8 @@ const CHARS=[
   }
 },
 {
-  id:14,name:"花見風鈴",rarity:4,role:"輔助",color:"#8ecbff",
-  skill:"櫻風鈴語",
-  cvTag:"八重櫻風",cvArchetype:"溫婉清雅・和風巫女",
+  id:14,name:"花見風鈴",rarity:4,role:"輔助",gender:"F",color:"#8ecbff",
+  skill:"櫻風鈴語",epithet:"櫻花巫女",
   desc:"撐著紙傘漫步櫻花鳥居的和風星靈，她的風鈴能淨化低階侵蝕波動，撫平人心。",
   pitch:1.12,rate:.92,motif:[587.33,659.25,880,987.77],
   line:"風鈴輕響之時，迷途的靈魂也會找到歸途。願你今日一切安好。",
@@ -817,11 +810,10 @@ const CHARS=[
   }
 },
 {
-  id:15,name:"海韻人魚",rarity:5,role:"輔助",color:"#ff9ec7",
-  skill:"潮汐珍珠",
-  cvTag:"伊甸風",cvArchetype:"雍容華貴・溫潤歌姬",
+  id:15,name:"海韻人魚",rarity:5,role:"輔助",gender:"F",color:"#ff9ec7",
+  skill:"潮汐珍珠",epithet:"深海歌姬",
   desc:"來自深海共振帶的黃金歌姬型星靈，能以歌聲穩定表裡世界的頻率裂縫。",
-  pitch:.98,rate:.86,motif:[440,554.37,659.25,880],
+  pitch:.99,rate:.86,motif:[440,554.37,659.25,880],
   line:"別害怕黑夜，親愛的。讓我的歌聲伴隨潮汐，為你照亮歸航的星光。",
   voices:{
     summon:"這是一場多麼美妙的相遇。我是海韻人魚，願為你的時代獻上永恆的樂章。",
@@ -834,7 +826,14 @@ const CHARS=[
 ];
 const CMAP={}; CHARS.forEach(c=>CMAP[c.id]=c);
 const FIVE_STAR_IDS=CHARS.filter(c=>c.rarity===5).map(c=>c.id);
-const WEAPONS=[{name:"科芬制式步槍"},{name:"抗侵蝕戰刃"},{name:"星輝觀測鏡"},{name:"伊特尼姆長槍"},{name:"虛數法球"},{name:"強化複合弓"}];
+const WEAPONS=[
+  {name:"科芬制式步槍",ico:"M4 13h10l3-3h3v3h-2l-2 2v3h-2v-3H7l-2 2H3v-2l1-2z"},
+  {name:"抗侵蝕戰刃",ico:"M19 3l2 2-9 9 2 2-2 2-3-3-4 4-2-2 4-4-3-3 2-2 2 2 9-9z"},
+  {name:"星輝觀測鏡",ico:"M12 3a9 9 0 100 18 9 9 0 000-18zm0 4a5 5 0 110 10 5 5 0 010-10zm0 3a2 2 0 100 4 2 2 0 000-4z"},
+  {name:"伊特尼姆長槍",ico:"M20 4l-6 2 2 2-12 12 1.5 1.5L17.5 9.5l2 2L20 4z"},
+  {name:"虛數法球",ico:"M12 2l3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1 3-5z"},
+  {name:"強化複合弓",ico:"M5 19L19 5M7 5c6 1 11 6 12 12M6 6l12 12"}
+];
 
 /* ========== 四組限定UP池 + 新手30抽自選池 + 常駐池 ========== */
 const LIMITED_BANNERS=[
@@ -853,10 +852,11 @@ const DAILY_QUESTS=[
   {key:"upgrade",label:"強化任意星靈 1 次",target:1,reward:{gold:2500},claimedKey:"q_upgrade"}
 ];
 
-/* ========== 《未來戰 Counter:Side》風格主線劇情 ========== */
+/* ========== 《未來戰》風格主線劇情（獨立科幻場景，徹底消除雙重疊圖） ========== */
 const STORY_CHAPTERS=[
   {
-    id:1,ep:"EP.1",title:"EP.1 裂隙警報・科芬啟航",stage:1,charId:9,bg:"9.jpg",
+    id:1,ep:"EP.1",title:"EP.1 裂隙警報・科芬啟航",stage:1,charId:9,
+    sceneBg:"radial-gradient(circle at 50% 20%,rgba(66,135,245,.42),transparent 58%),radial-gradient(circle at 80% 75%,rgba(255,216,102,.2),transparent 50%),linear-gradient(180deg,#0b1936 0%,#050914 100%)",
     reward:{gems:320,fate:1,exp:100},
     lines:[
       {speaker:"系統廣播",tag:"表世界・第七商業區",charId:0,text:"【警告】觀測到四級虛數侵蝕波。表裡世界邊界正在剝離，請平民即刻撤離。"},
@@ -872,7 +872,8 @@ const STORY_CHAPTERS=[
     ]
   },
   {
-    id:2,ep:"EP.2",title:"EP.2 零度封鎖・舊管理局遺址",stage:4,charId:6,bg:"6.jpg",
+    id:2,ep:"EP.2",title:"EP.2 零度封鎖・舊管理局遺址",stage:4,charId:6,
+    sceneBg:"radial-gradient(circle at 50% 18%,rgba(102,217,255,.38),transparent 58%),radial-gradient(circle at 20% 80%,rgba(62,120,210,.26),transparent 50%),linear-gradient(180deg,#081c30 0%,#040812 100%)",
     reward:{gems:420,fate:1,exp:140},
     lines:[
       {speaker:"系統廣播",tag:"裡世界邊境・冷凍伺服器塔",charId:0,text:"【偵測】前方發現舊管理局殘留能源『伊特尼姆核心』，侵蝕濃度：危險。"},
@@ -888,7 +889,8 @@ const STORY_CHAPTERS=[
     ]
   },
   {
-    id:3,ep:"EP.3",title:"EP.3 熔爐協議・黑潮反擊",stage:8,charId:13,bg:"13.jpg",
+    id:3,ep:"EP.3",title:"EP.3 熔爐協議・黑潮反擊",stage:8,charId:13,
+    sceneBg:"radial-gradient(circle at 50% 22%,rgba(255,148,77,.36),transparent 58%),radial-gradient(circle at 80% 75%,rgba(255,216,102,.22),transparent 50%),linear-gradient(180deg,#26130c 0%,#070812 100%)",
     reward:{gems:520,fate:2,exp:180},
     lines:[
       {speaker:"系統廣播",tag:"第三工業港・能源樞紐",charId:0,text:"【警報】高階侵蝕體群登陸表世界，港區能源爐即將超載！"},
@@ -904,7 +906,8 @@ const STORY_CHAPTERS=[
     ]
   },
   {
-    id:4,ep:"EP.4",title:"EP.4 緋月假面・深淵交易",stage:14,charId:12,bg:"12.jpg",
+    id:4,ep:"EP.4",title:"EP.4 緋月假面・深淵交易",stage:14,charId:12,
+    sceneBg:"radial-gradient(circle at 50% 20%,rgba(255,94,158,.36),transparent 58%),radial-gradient(circle at 25% 75%,rgba(160,82,255,.28),transparent 52%),linear-gradient(180deg,#240a24 0%,#060611 100%)",
     reward:{gems:640,fate:2,exp:240},
     lines:[
       {speaker:"系統廣播",tag:"裡世界・紅月地下拍賣廳",charId:0,text:"【干擾】通訊訊號遭高階虛數結界遮蔽，偵測到未知五級星靈反應。"},
@@ -920,7 +923,8 @@ const STORY_CHAPTERS=[
     ]
   },
   {
-    id:5,ep:"EP.5",title:"EP.5 潮汐終焉・雙界共振",stage:20,charId:15,bg:"15.jpg",
+    id:5,ep:"EP.5",title:"EP.5 潮汐終焉・雙界共振",stage:20,charId:15,
+    sceneBg:"radial-gradient(circle at 50% 22%,rgba(70,196,255,.4),transparent 58%),radial-gradient(circle at 75% 78%,rgba(255,158,199,.28),transparent 50%),linear-gradient(180deg,#082038 0%,#040712 100%)",
     reward:{gems:900,fate:3,exp:340},
     lines:[
       {speaker:"系統廣播",tag:"太平洋近海・雙界重疊點",charId:0,text:"【最高緊急事態】災厄級侵蝕體『利維坦核心』浮出海面，表世界重力開始反轉！"},
@@ -943,7 +947,6 @@ const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMo
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const $=id=>document.getElementById(id);
 
-/* 圖片降級 SVG 與動態換圖重設工具 */
 const FALLBACK_CACHE={};
 function getFallbackArt(id){
   const c=CMAP[id]||{name:"星靈",color:"#5ce1ff",rarity:5};
@@ -959,7 +962,6 @@ function setImgSrc(el,id){
   el.src=id+".jpg";
 }
 
-/* UTF-8 安全 Base64 編解碼 */
 function encodeSave(obj){
   const bytes=new TextEncoder().encode(JSON.stringify(obj));
   let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
@@ -1011,11 +1013,7 @@ function normalize(s){
   Object.keys(o.owned).forEach(k=>{
     const id=Number(k),v=o.owned[k];
     if(!v||typeof v!=="object"||!CMAP[id]){ delete o.owned[k]; return; }
-    o.owned[k]={
-      level:Math.max(1,Math.min(200,Number(v.level)||1)),
-      con:Math.max(0,Math.min(6,Number(v.con)||0)),
-      aff:Math.max(0,Number(v.aff)||0)
-    };
+    o.owned[k]={level:Math.max(1,Math.min(200,Number(v.level)||1)),con:Math.max(0,Math.min(6,Number(v.con)||0)),aff:Math.max(0,Number(v.aff)||0)};
   });
   if(!Object.keys(o.owned).length) o.owned=d.owned;
   if(!Array.isArray(o.team)||o.team.length!==5) o.team=d.team;
@@ -1089,7 +1087,7 @@ function loadState(){
 }
 function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
 
-/* ========== 音效、BGM、MP3優先＋45ms防吞字語音引擎 ========== */
+/* ========== 音效、BGM、男女聲線自動匹配＋MP3優先語音引擎 ========== */
 let audioCtx=null,sfxGain=null,bgmGain=null,bgmTimer=null,bgmStep=0;
 function ensureAudio(){
   if(!audioCtx){
@@ -1161,9 +1159,9 @@ function playCharMotif(id){
     const o=ctx.createOscillator(),g=ctx.createGain();
     o.type=c.rarity===5?"triangle":"sine";
     o.frequency.setValueAtTime(f,t+i*.055);
-    g.gain.setValueAtTime(.038,t+i*.055);
-    g.gain.exponentialRampToValueAtTime(.0001,t+i*.055+.24);
-    o.connect(g); g.connect(sfxGain); o.start(t+i*.055); o.stop(t+i*.055+.26);
+    g.gain.setValueAtTime(.036,t+i*.055);
+    g.gain.exponentialRampToValueAtTime(.0001,t+i*.055+.22);
+    o.connect(g); g.connect(sfxGain); o.start(t+i*.055); o.stop(t+i*.055+.24);
   });
 }
 
@@ -1182,9 +1180,12 @@ function stopSpeak(){
   if(currentAudioEl){ try{ currentAudioEl.pause(); currentAudioEl.src=""; }catch(e){} currentAudioEl=null; }
   if(speechSupported){ try{ window.speechSynthesis.cancel(); }catch(e){} }
   const w=$("storyWave"); if(w) w.classList.remove("on");
+  document.querySelectorAll(".voice-line-item.playing").forEach(el=>el.classList.remove("playing"));
 }
 function pickVoiceForChar(id){
   if(!voiceCache.length) loadVoices();
+  const c=CMAP[id];
+  const isMale=c&&c.gender==="M";
   let pool=voiceCache.filter(v=>/zh[-_]?(TW|Hant)/i.test(v.lang||""));
   if(!pool.length) pool=voiceCache.filter(v=>/zh/i.test(v.lang||""));
   if(state.voiceLangPref==="cn"){
@@ -1192,15 +1193,16 @@ function pickVoiceForChar(id){
     if(cn.length) pool=cn;
   }
   if(!pool.length) return null;
-  const femalePreferred=pool.filter(v=>/female|hsiao|mei|yaoyao|xiaoxiao|yunxi|yating|ting|shu/i.test(v.name||""));
-  const list=femalePreferred.length?femalePreferred:pool;
+  const maleRe=/male|yunjian|yunxi|yunyang|kangkang|zhiwei|danny|han|ming/i;
+  const femaleRe=/female|hsiao|mei|yaoyao|xiaoxiao|yating|ting|shu|lili/i;
+  const matched=pool.filter(v=>(isMale?maleRe:femaleRe).test(v.name||""));
+  const list=matched.length?matched:pool;
   return list[(id||0)%list.length];
 }
 function runTts(id,text,hooks,seq){
   if(!speechSupported||seq!==speakSeq) return false;
   try{
     window.speechSynthesis.cancel();
-    /* 45ms 緩衝避免 Android Chrome / Safari 呼叫 cancel 後立即 speak 被吞音 */
     speakDelayT=setTimeout(()=>{
       if(seq!==speakSeq||!state.voiceOn) return;
       try{
@@ -1221,7 +1223,6 @@ function runTts(id,text,hooks,seq){
     return true;
   }catch(e){ return false; }
 }
-/* 優先嘗試播放 voices/{id}_{slot}.mp3，若無則無縫降級為崩壞3rd性格 TTS */
 function speakChar(id,text,hooks,slot){
   if(!state.voiceOn||!text) return false;
   stopSpeak();
@@ -1252,7 +1253,7 @@ let toastT=null;
 function toast(msg){
   const el=$("toast"); if(!el) return;
   el.textContent=msg; el.classList.add("show");
-  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2000);
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),1950);
 }
 function affLevel(aff){ return Math.min(10,1+Math.floor((Number(aff)||0)/50)); }
 function dexBonusPct(){ return Object.keys(state.owned).length * 2; }
@@ -1288,15 +1289,15 @@ function hasUnreadStory(){ return STORY_CHAPTERS.some(ch=>state.stage>=ch.stage&
 function canClaimNovice5(){ return state.pools.novice.total>=NOVICE_MAX_PULLS&&!state.pools.novice.claimed; }
 
 function getCurrentGuide(){
-  if(canClaimNovice5()) return {txt:"新手30抽已完成！立即領取自選 5★ 星靈",btn:"前往領取",act:()=>{ currentPool="novice"; switchView("wish"); }};
-  if(!state.storyDone[1]) return {txt:"閱讀 EP.1《科芬啟航》領取 ✦320 + 🎀1",btn:"前往劇情",act:()=>startStory(STORY_CHAPTERS[0])};
-  if(state.lastSigninDate!==todayStr()) return {txt:"領取今日七日特遣簽到獎勵",btn:"前往簽到",act:()=>switchView("welfare")};
-  if(!state.pools.novice.claimed&&state.pools.novice.total<NOVICE_MAX_PULLS) return {txt:`新手特惠池 8 折抽卡（${state.pools.novice.total}/30）滿30抽自選5★`,btn:"前往祈願",act:()=>{ currentPool="novice"; switchView("wish"); }};
-  if(state.clearedStage<1) return {txt:"通關 1-1 裂隙作戰，體驗手動必殺技",btn:"前往作戰",act:()=>switchView("battle")};
-  if(hasClaimableQuest()) return {txt:"有每日特遣任務獎勵待領取",btn:"立即領取",act:()=>switchView("welfare")};
+  if(canClaimNovice5()) return {txt:"新手30抽達成！立即領取自選 5★ 星靈",btn:"領取",act:()=>{ currentPool="novice"; switchView("wish"); }};
+  if(!state.storyDone[1]) return {txt:"閱讀 EP.1《科芬啟航》領 ✦320 + 🎀1",btn:"前往",act:()=>startStory(STORY_CHAPTERS[0])};
+  if(state.lastSigninDate!==todayStr()) return {txt:"領取今日七日特遣簽到獎勵",btn:"簽到",act:()=>switchView("welfare")};
+  if(!state.pools.novice.claimed&&state.pools.novice.total<NOVICE_MAX_PULLS) return {txt:`新手特惠 8 折（${state.pools.novice.total}/30）滿30抽自選5★`,btn:"祈願",act:()=>{ currentPool="novice"; switchView("wish"); }};
+  if(state.clearedStage<1) return {txt:"通關 1-1 裂隙作戰，解鎖更多獎勵",btn:"出擊",act:()=>switchView("battle")};
+  if(hasClaimableQuest()) return {txt:"有每日特遣任務獎勵待領取",btn:"領取",act:()=>switchView("welfare")};
   const nextStory=STORY_CHAPTERS.find(ch=>state.stage>=ch.stage&&!state.storyDone[ch.id]);
-  if(nextStory) return {txt:`解鎖新主線：${nextStory.title}`,btn:"閱讀劇情",act:()=>startStory(nextStory)};
-  return {txt:`推進裂隙 1-${state.stage} 或挑戰虛數深淵第 ${state.abyssBest+1} 層`,btn:"前往作戰",act:()=>switchView("battle")};
+  if(nextStory) return {txt:`新主線解鎖：${nextStory.title}`,btn:"閱讀",act:()=>startStory(nextStory)};
+  return {txt:`推進裂隙 1-${state.stage} 或挑戰深淵第 ${state.abyssBest+1} 層`,btn:"作戰",act:()=>switchView("battle")};
 }
 
 function updateTopBar(){
@@ -1316,6 +1317,8 @@ function updateTopBar(){
 }
 
 function switchView(name){
+  stopSpeak(); /* 切換頁面立即止音，避免殘留語音干擾 */
+  $("lobbyStage").classList.remove("pure-mode");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   if(name==="lobby") renderLobby();
@@ -1332,15 +1335,15 @@ $("topFateBtn").onclick=()=>{ sfx("click"); currentPool="limited"; switchView("w
 $("topAcqBtn").onclick=()=>{ sfx("click"); currentPool=state.pools.novice.claimed?"standard":"novice"; switchView("wish"); };
 $("topProfileBtn").onclick=()=>{ sfx("click"); openSettingsModal(); };
 
-/* ========== 大廳（含光球精準定位修復） ========== */
+/* ========== 大廳（純淨鑑賞模式＋角落星輝結晶，不擋立繪） ========== */
 function renderLobby(){
   const id=state.secretary,c=CMAP[id]||CMAP[9],own=state.owned[id]||{level:1,con:0,aff:0};
   setImgSrc($("lobbyArt"),id);
   $("secName").textContent=c.name;
   $("secRarity").textContent=c.rarity+"★";
-  $("secCv").textContent=c.cvTag;
+  $("secRoleBadge").textContent=`${c.role}・${c.epithet}`;
   $("secStars").textContent="命座"+own.con;
-  $("secMeta").textContent=`Lv.${own.level} ｜ ${c.role} ｜ ${c.cvArchetype}`;
+  $("secMeta").textContent=`Lv.${own.level} ｜ 點擊立繪即可與秘書互動`;
   const lv=affLevel(own.aff),curInLv=own.aff%50;
   $("secAffLv").textContent="好感Lv."+lv;
   $("secAffFill").style.width=(lv>=10?100:Math.round(curInLv/50*100))+"%";
@@ -1351,7 +1354,7 @@ function renderLobby(){
 }
 function initLobbyFx(){
   const fx=$("lobbyFx"); fx.innerHTML="";
-  for(let i=0;i<14;i++){
+  for(let i=0;i<12;i++){
     const s=document.createElement("span"); s.className="fx-star"; s.textContent=i%3===0?"✦":"✧";
     s.style.left=(6+Math.random()*88)+"%"; s.style.top=(12+Math.random()*64)+"%"; s.style.animationDelay=(Math.random()*4).toFixed(2)+"s";
     fx.appendChild(s);
@@ -1360,11 +1363,11 @@ function initLobbyFx(){
 function applyParallax(x,y){
   const app=$("app").getBoundingClientRect();
   const nx=Math.max(-.5,Math.min(.5,(x-app.left)/app.width-.5)),ny=Math.max(-.5,Math.min(.5,(y-app.top)/app.height-.5));
-  $("lobbyArt").style.transform=`scale(1.06) translate(${(-nx*12).toFixed(1)}px,${(-ny*9).toFixed(1)}px)`;
+  $("lobbyArt").style.transform=`scale(1.05) translate(${(-nx*10).toFixed(1)}px,${(-ny*8).toFixed(1)}px)`;
 }
 $("view-lobby").addEventListener("pointermove",e=>{ if(e.pointerType==="mouse") applyParallax(e.clientX,e.clientY); });
 $("view-lobby").addEventListener("pointerdown",e=>applyParallax(e.clientX,e.clientY));
-$("view-lobby").addEventListener("pointerup",()=>{ $("lobbyArt").style.transform="scale(1.03)"; });
+$("view-lobby").addEventListener("pointerup",()=>{ $("lobbyArt").style.transform="scale(1.02)"; });
 
 let lastSpeech=0,interactCycle=0;
 function interactSecretary(ev){
@@ -1373,15 +1376,17 @@ function interactSecretary(ev){
   own.aff+=6; state.daily.interact=(state.daily.interact||0)+1; addExp(8);
   const slots=[{t:c.line,k:"interact"},{t:c.voices.interact,k:"interact"},{t:c.voices.idle,k:"idle"}];
   const pick=slots[interactCycle++ % slots.length];
-  const sp=$("lobbySpeech");
-  sp.innerHTML=`<span class="cv-pill">${c.cvTag}</span>「${pick.t}」`;
-  sp.classList.add("show");
+  if(!$("lobbyStage").classList.contains("pure-mode")){
+    const sp=$("lobbySpeech");
+    sp.textContent=`「${pick.t}」`;
+    sp.classList.add("show");
+    clearTimeout(sp._t); sp._t=setTimeout(()=>sp.classList.remove("show"),3400);
+  }
   speakChar(id,pick.t,null,pick.k);
-  clearTimeout(sp._t); sp._t=setTimeout(()=>sp.classList.remove("show"),3400);
   const x=(ev&&ev.clientX)?ev.clientX:innerWidth/2,y=(ev&&ev.clientY)?ev.clientY:innerHeight/2;
   for(let i=0;i<5;i++){
     const h=document.createElement("div"); h.className="heart-pop"; h.textContent=i%2?"♥":"✦";
-    h.style.left=(x+rand(-42,42))+"px"; h.style.top=(y-10)+"px"; h.style.color=i%2?"#ff8ab5":"#ffd866";
+    h.style.left=(x+rand(-40,40))+"px"; h.style.top=(y-10)+"px"; h.style.color=i%2?"#ff8ab5":"#ffd866";
     document.body.appendChild(h); setTimeout(()=>h.remove(),850);
   }
   saveState(); renderLobby(); updateTopBar();
@@ -1397,48 +1402,71 @@ $("sideWish").onclick=()=>{ sfx("click"); switchView("wish"); };
 $("sideBattle").onclick=()=>{ sfx("click"); switchView("battle"); };
 $("sideTeam").onclick=()=>{ sfx("click"); openTeamModal(); };
 $("lobbySettingBtn").onclick=()=>{ sfx("click"); openSettingsModal(); };
+$("lobbyPureBtn").onclick=()=>{ sfx("click"); $("lobbyStage").classList.add("pure-mode"); toast("已進入純淨鑑賞模式，點擊立繪可互動"); };
+$("pureExitBtn").onclick=()=>{ sfx("click"); $("lobbyStage").classList.remove("pure-mode"); };
 $("lobbyMuteBtn").onclick=()=>{ state.mutedSfx=!state.mutedSfx; saveState(); renderLobby(); toast(state.mutedSfx?"音效已關閉":"音效已開啟"); };
 $("lobbyBgmBtn").onclick=()=>{ state.mutedBgm=!state.mutedBgm; saveState(); syncBgm(); renderLobby(); toast(state.mutedBgm?"背景音樂已關閉":"背景音樂已開啟"); };
 $("lobbyVoiceBtn").onclick=()=>{
   state.voiceOn=!state.voiceOn;
   if(!state.voiceOn) stopSpeak();
   saveState(); renderLobby();
-  toast(state.voiceOn?(speechSupported?"角色性格語音已開啟":"此瀏覽器無內建語音，將播放角色音色與字幕"):"語音已關閉");
+  toast(state.voiceOn?"語音已開啟":"語音已關閉");
 };
+
+/* 左下角不擋立繪的星輝結晶（取代中段飄浮光球） */
+let pendingCrystal=0;
+function spawnLobbyCrystal(){
+  if(!$("view-lobby").classList.contains("active")||pendingCrystal>0) return;
+  pendingCrystal=rand(30,60);
+  $("crystalVal").textContent=pendingCrystal;
+  $("lobbyCrystalBtn").classList.add("show");
+}
+$("lobbyCrystalBtn").onclick=e=>{
+  e.stopPropagation();
+  if(pendingCrystal<=0) return;
+  const gain=pendingCrystal; pendingCrystal=0;
+  $("lobbyCrystalBtn").classList.remove("show");
+  state.gems+=gain; sfx("up"); addExp(6);
+  const rect=e.currentTarget.getBoundingClientRect();
+  const p=document.createElement("div"); p.className="heart-pop"; p.textContent="+"+gain+" ✦";
+  p.style.left=(rect.left+20)+"px"; p.style.top=rect.top+"px"; p.style.color="#ffe07a"; p.style.fontSize="16px";
+  document.body.appendChild(p); setTimeout(()=>p.remove(),850);
+  saveState(); updateTopBar();
+};
+setInterval(spawnLobbyCrystal,12000);
 
 function openSettingsModal(){
   const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
-    <h3 style="margin:0 0 10px">⚙ 社長檔案與語音設定</h3>
+    <h3 style="margin:0 0 10px">⚙ 社長檔案與系統設定</h3>
     <div class="battle-card" style="margin-bottom:8px;font-size:12px;line-height:1.7">
-      <div>社長稱號：<b>${state.playerName}</b>（ID: ${state.playerId}）</div>
+      <div>社長稱號：<b>${state.playerName}</b>（編號 ${state.playerId}）</div>
       <div>等級：Lv.${state.playerLv} ｜ VIP ${state.vipLevel} ｜ 深淵：${state.abyssBest} 層</div>
       <div>持有資源：🪙 ${Math.floor(state.gold).toLocaleString()} ｜ ✨ ${Math.floor(state.dust).toLocaleString()}</div>
     </div>
     <div class="battle-card" style="margin-bottom:8px">
-      <div style="font-size:12px;font-weight:800;margin-bottom:6px">語音聲線偏好（MP3 優先 / 崩壞3rd性格 TTS）</div>
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px">語音聲線偏好</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <button class="btn ${state.voiceLangPref==="auto"?"btn-cyan":"btn-dark"}" id="setVoiceTw">繁中優先</button>
-        <button class="btn ${state.voiceLangPref==="cn"?"btn-cyan":"btn-dark"}" id="setVoiceCn">簡中優先</button>
+        <button class="btn ${state.voiceLangPref==="auto"?"btn-cyan":"btn-dark"}" id="setVoiceTw">繁中聲線</button>
+        <button class="btn ${state.voiceLangPref==="cn"?"btn-cyan":"btn-dark"}" id="setVoiceCn">標準中文</button>
       </div>
-      <small style="display:block;margin-top:6px;color:#9aa8ca">若於專案放置 voices/角色ID_summon.mp3 等音檔會優先播放，否則自動使用角色專屬聲線。</small>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button class="btn btn-gold" id="goSaveTab">存檔匯出/匯入</button>
+      <button class="btn btn-gold" id="goSaveTab">存檔管理</button>
       <button class="btn btn-purple" id="testSecVoice">試聽秘書語音</button>
     </div>
   </div>`;
   openModal(html);
-  $("setVoiceTw").onclick=()=>{ state.voiceLangPref="auto"; saveState(); openSettingsModal(); toast("已切換繁中聲線優先"); };
-  $("setVoiceCn").onclick=()=>{ state.voiceLangPref="cn"; saveState(); openSettingsModal(); toast("已切換簡中聲線優先"); };
+  $("setVoiceTw").onclick=()=>{ state.voiceLangPref="auto"; saveState(); openSettingsModal(); toast("已切換繁中聲線"); };
+  $("setVoiceCn").onclick=()=>{ state.voiceLangPref="cn"; saveState(); openSettingsModal(); toast("已切換標準中文聲線"); };
   $("goSaveTab").onclick=()=>{ closeModal(); shopTab="save"; switchView("shop"); };
-  $("testSecVoice").onclick=()=>{ const c=CMAP[state.secretary]; speakChar(c.id,c.voices.summon,null,"summon"); toast(`播放：${c.name}（${c.cvTag}）`); };
+  $("testSecVoice").onclick=()=>{ const c=CMAP[state.secretary]; speakChar(c.id,c.voices.summon,null,"summon"); toast(`播放：${c.name}`); };
 }
 
 function openSecretaryPicker(){
   const ids=Object.keys(state.owned).map(Number).filter(id=>CMAP[id]);
   const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 10px">選擇艦橋秘書</h3><div class="char-grid">${ids.map(id=>{
     const c=CMAP[id];
-    return `<div class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.cvTag}</div></div></div>`;
+    return `<div class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.epithet}</div></div></div>`;
   }).join("")}</div></div>`;
   openModal(html);
   document.querySelectorAll("[data-sec]").forEach(el=>{
@@ -1451,31 +1479,11 @@ function openSecretaryPicker(){
   });
 }
 
-setInterval(()=>{
-  const stage=document.querySelector(".lobby-stage");
-  if(!stage||!$("view-lobby").classList.contains("active")||document.querySelector(".spirit-orb")) return;
-  const orb=document.createElement("div"); orb.className="spirit-orb"; orb.textContent="✦";
-  /* 改用百分比定位防窄螢幕溢出，點擊時以 getBoundingClientRect 取得真實座標 */
-  orb.style.left=rand(12,72)+"%"; orb.style.top=rand(24,56)+"%";
-  orb.onclick=e=>{
-    e.stopPropagation();
-    const rect=orb.getBoundingClientRect();
-    const gain=rand(25,55); state.gems+=gain; sfx("up"); addExp(6);
-    const p=document.createElement("div"); p.className="heart-pop"; p.textContent="+"+gain+" ✦";
-    p.style.left=(rect.left+rect.width/2-18)+"px"; p.style.top=rect.top+"px";
-    p.style.color="#ffe07a"; p.style.fontSize="16px";
-    document.body.appendChild(p); setTimeout(()=>p.remove(),850);
-    orb.remove(); saveState(); updateTopBar();
-  };
-  stage.appendChild(orb); setTimeout(()=>{ if(orb.parentNode) orb.remove(); },6500);
-},8000);
-
-/* ========== 未來戰主線劇情系統（修正紀錄彈窗遮蔽與自動播放暫停） ========== */
+/* ========== 未來戰主線劇情（科幻場景＋圓角全息框，徹底解決雙重疊圖） ========== */
 let storyState={chapter:null,idx:0,typing:false,fullText:"",timer:null,auto:false,autoTimer:null,waitingChoice:false,log:[],tempReply:null};
 function openStoryMenu(){
-  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">📖 科芬檔案・未來戰主線</h3><p style="margin:0 0 10px;font-size:11px;color:#9eb5df">表世界與裡世界的邊界正在崩解。以「社長」身分指揮星靈，揭開舊管理局的真相。</p>${STORY_CHAPTERS.map(ch=>{
-    const done=!!state.storyDone[ch.id];
-    const stageOk=state.stage>=ch.stage;
+  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">📖 科芬檔案・主線劇情</h3><p style="margin:0 0 10px;font-size:11px;color:#9eb5df">表世界與裡世界的邊界正在崩解。以「社長」身分指揮星靈，揭開舊管理局的真相。</p>${STORY_CHAPTERS.map(ch=>{
+    const done=!!state.storyDone[ch.id],stageOk=state.stage>=ch.stage;
     return `<div class="story-list-item"><div><b>${ch.title}</b><small>進度 1-${ch.stage} 解鎖 ｜ 獎勵 ✦${ch.reward.gems} 🎀${ch.reward.fate} ｜ ${done?"已完成":"首通獎勵"}</small></div><button class="mini-btn ${stageOk?"":"disabled"}" data-story="${ch.id}">${done?"重溫":"開始"}</button></div>`;
   }).join("")}</div>`;
   openModal(html);
@@ -1497,9 +1505,8 @@ function startStory(ch){
   storyState={chapter:ch,idx:0,typing:false,fullText:"",timer:null,auto:false,autoTimer:null,waitingChoice:false,log:[],tempReply:null};
   const ov=$("storyOverlay"); ov.classList.add("show");
   ov.innerHTML=`
-    <img class="story-bg" id="storyBg" src="${ch.bg}" onerror="imgErr(this,${ch.charId})" alt="">
+    <div class="story-scene" style="background:${ch.sceneBg}"></div>
     <div class="story-grid-fx"></div>
-    <div class="story-shade"></div>
     <div class="story-top">
       <div class="story-title">${ch.title}</div>
       <div class="story-top-btns">
@@ -1508,7 +1515,12 @@ function startStory(ch){
         <button class="story-skip" id="storySkipBtn">跳過</button>
       </div>
     </div>
-    <img class="story-portrait" id="storyPortrait" src="${ch.charId}.jpg" onerror="imgErr(this,${ch.charId})" alt="">
+    <div class="story-stage">
+      <div class="story-sys-badge" id="storySysBadge"><b>COFFIN TACTICAL ALERT</b><span id="storySysSub">表世界通訊連線中</span></div>
+      <div class="story-portrait-frame" id="storyPortraitFrame">
+        <img id="storyPortrait" src="${ch.charId}.jpg" onerror="imgErr(this,${ch.charId})" alt="">
+      </div>
+    </div>
     <div class="story-choices" id="storyChoices" style="display:none"></div>
     <div class="story-box">
       <div class="story-speaker-row">
@@ -1533,7 +1545,6 @@ function startStory(ch){
     }
   };
   $("storyLogBtn").onclick=()=>{
-    /* 開啟對話紀錄時暫停自動推進 */
     if(storyState.autoTimer){ clearTimeout(storyState.autoTimer); storyState.autoTimer=null; }
     storyState.auto=false;
     const ab=$("storyAutoBtn"); if(ab) ab.classList.remove("on");
@@ -1545,23 +1556,26 @@ function startStory(ch){
     if(cur) playStoryVoice(cur);
   };
   ov.onclick=e=>{
-    if(e.target.id==="storyOverlay"||e.target.classList.contains("story-shade")||e.target.classList.contains("story-grid-fx")) nextStoryLine();
+    if(e.target.id==="storyOverlay"||e.target.classList.contains("story-scene")||e.target.classList.contains("story-grid-fx")) nextStoryLine();
   };
   showStoryLine();
 }
 function renderStoryEntry(entry){
   clearStoryTimers();
   const ov=$("storyOverlay");
-  const portrait=$("storyPortrait");
+  const frame=$("storyPortraitFrame"),portrait=$("storyPortrait"),sysBadge=$("storySysBadge");
   const cid=entry.charId||0;
   $("storySpeakerName").textContent=entry.speaker;
   $("storyTag").textContent=entry.tag||"";
   if(cid&&CMAP[cid]){
-    portrait.classList.remove("narration");
-    portrait.style.display="block";
+    sysBadge.classList.remove("show");
+    frame.classList.remove("narration");
+    frame.style.borderColor=CMAP[cid].color;
     setImgSrc(portrait,cid);
   }else{
-    portrait.classList.add("narration");
+    frame.classList.add("narration");
+    sysBadge.classList.add("show");
+    $("storySysSub").textContent=entry.tag||"科芬戰術廣播";
   }
   if(entry.fx==="shake"){ ov.classList.remove("story-shake"); void ov.offsetWidth; ov.classList.add("story-shake"); }
   if(entry.fx==="flash"){
@@ -1664,7 +1678,7 @@ function finishStory(){
   saveState(); updateTopBar(); renderLobby(); renderBattle();
 }
 
-/* ========== 祈願系統（新手30抽自選＋四組限定UP＋混合扣款） ========== */
+/* ========== 祈願系統（精簡單屏＋餘輝商店彈窗＋星雲演出＋3★武器SVG） ========== */
 let currentPool="novice";
 
 function getActiveLimitedBanner(){
@@ -1674,7 +1688,6 @@ document.querySelectorAll("#poolTabs button").forEach(b=>{
   b.onclick=()=>{ currentPool=b.dataset.pool; sfx("click"); renderWish(); };
 });
 
-/* 緣＋原石自動混合扣款精算 */
 function calcWishCost(poolKey,count){
   const isLim=poolKey==="limited";
   const ticketKey=isLim?"fate":"acq";
@@ -1724,17 +1737,14 @@ function renderWish(){
   const nv=state.pools.novice;
   $("tabNoviceSub").textContent=nv.claimed?"已完成":`${nv.total}/${NOVICE_MAX_PULLS}抽`;
 
-  const subBar=$("subPoolBar");
-  const nvPanel=$("novicePanel");
-  const bg=$("wishBannerBg");
+  const subBar=$("subPoolBar"),nvPanel=$("novicePanel"),bg=$("wishBannerBg");
   const btn1=$("btnWish1"),btn10=$("btnWish10");
   btn1.disabled=false; btn10.disabled=false;
 
   const c1=calcWishCost(currentPool,1),c10=calcWishCost(currentPool,10);
 
   if(currentPool==="limited"){
-    subBar.style.display="grid";
-    nvPanel.style.display="none";
+    subBar.style.display="grid"; nvPanel.style.display="none";
     subBar.innerHTML=LIMITED_BANNERS.map(b=>{
       const act=b.key===state.activeLimitedKey;
       return `<div class="sub-pool-item ${act?"active":""}" data-lim="${b.key}"><span class="up-dot">UP</span><img src="${b.up5}.jpg" onerror="imgErr(this,${b.up5})" alt=""><b>${b.short}</b></div>`;
@@ -1752,12 +1762,10 @@ function renderWish(){
     $("wishCost10").textContent=c10.txt;
     const p5=Math.max(1,90-ps.pity5),p4=Math.max(1,10-ps.pity4);
     $("pityBox").innerHTML=`
-      <div>5★保底（四組限定共享）：<b>再 ${p5} 抽</b>（已墊 ${ps.pity5} 抽）｜ 4★保底：<b>再 ${p4} 抽</b></div>
-      <div>本期 UP 5★：<b>${CMAP[b.up5].name}</b> ｜ 機制：<b>${ps.guar5?"已觸發大保底，下次5★必為當期UP":"小保底 50% 為當期UP"}</b></div>
-      <div>限定池累計祈願：<b>${ps.total}</b> 次</div>`;
+      <div>5★保底（四池共享）：<b>再 ${p5} 抽</b>（已墊 ${ps.pity5} 抽）｜ 4★保底：<b>再 ${p4} 抽</b></div>
+      <div>本期 UP：<b>${CMAP[b.up5].name}</b> ｜ <b>${ps.guar5?"已觸發大保底・下次5★必為UP":"小保底 50% 機率 UP"}</b></div>`;
   }else if(currentPool==="novice"){
-    subBar.style.display="none";
-    nvPanel.style.display="block";
+    subBar.style.display="none"; nvPanel.style.display="block";
     const target=CMAP[nv.targetId]||CMAP[12];
     const rem=Math.max(0,NOVICE_MAX_PULLS-nv.total);
     const pct=Math.min(100,Math.round(nv.total/NOVICE_MAX_PULLS*100));
@@ -1768,7 +1776,7 @@ function renderWish(){
           <img src="${target.id}.jpg" onerror="imgErr(this,${target.id})" alt="">
           <div>
             <b>自選 5★ 目標：${target.name}</b>
-            <small>${target.role} ｜ ${target.cvTag} ${state.owned[target.id]?`（已持有・命座${state.owned[target.id].con}）`:"（未持有）"}</small>
+            <small>${target.role}・${target.epithet} ${state.owned[target.id]?`（已持有・命座${state.owned[target.id].con}）`:"（未持有）"}</small>
           </div>
         </div>
         ${nv.claimed?'<span class="syn-tag" style="border-color:var(--green);color:var(--green)">已領取</span>':'<button class="mini-btn cyan" id="btnPickNoviceTarget">更換目標</button>'}
@@ -1778,7 +1786,7 @@ function renderWish(){
           <span>新手自選進度（十連 8 折・限 30 抽）</span>
           <b style="color:var(--gold)">${nv.total} / ${NOVICE_MAX_PULLS} 抽</b>
         </div>
-        <div class="aff-bar" style="height:8px"><div class="aff-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--cyan),var(--gold))"></div></div>
+        <div class="aff-bar" style="height:7px"><div class="aff-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--cyan),var(--gold))"></div></div>
       </div>
       ${canClaimNovice5()?`<button class="novice-claim-btn" id="btnClaimNovice5">🎁 已達 30 抽！立即領取自選 5★【${target.name}】</button>`:""}`;
 
@@ -1795,22 +1803,21 @@ function renderWish(){
     if(rem<=0){
       btn1.disabled=true; btn10.disabled=true;
       $("wishCost1").textContent="已抽滿 30 次";
-      $("wishCost10").textContent=nv.claimed?"新手池已圓滿完成":"請點擊上方領取自選5★";
+      $("wishCost10").textContent=nv.claimed?"新手池已圓滿完成":"請領取上方自選5★";
     }else if(rem<10){
       btn10.disabled=true;
       $("wishCost1").textContent=c1.txt+`（餘${rem}抽）`;
-      $("wishCost10").textContent=`剩餘不足10抽（餘${rem}抽）`;
+      $("wishCost10").textContent=`剩餘不足10抽`;
     }else{
       $("wishCost1").textContent=c1.txt;
       $("wishCost10").textContent=c10.txt;
     }
     const p4=Math.max(1,10-nv.pity4);
     $("pityBox").innerHTML=`
-      <div>本池剩餘可抽次數：<b>${rem} / ${NOVICE_MAX_PULLS} 抽</b> ｜ 4★保底：<b>再 ${p4} 抽</b></div>
-      <div>前 30 抽內提前出金<b>不影響滿 30 抽免費領取自選 5★</b>！</div>`;
+      <div>剩餘可抽：<b>${rem} / ${NOVICE_MAX_PULLS} 抽</b> ｜ 4★保底：<b>再 ${p4} 抽</b></div>
+      <div>前 30 抽提前出金<b>不影響滿 30 抽免費自選 5★</b></div>`;
   }else{
-    subBar.style.display="none";
-    nvPanel.style.display="none";
+    subBar.style.display="none"; nvPanel.style.display="none";
     const ps=state.pools.standard;
     setImgSrc(bg,6);
     $("wishBannerBadge").textContent=STANDARD_BANNER.badge;
@@ -1821,11 +1828,32 @@ function renderWish(){
     const p5=Math.max(1,90-ps.pity5),p4=Math.max(1,10-ps.pity4);
     $("pityBox").innerHTML=`
       <div>5★保底：<b>再 ${p5} 抽</b>（已墊 ${ps.pity5} 抽）｜ 4★保底：<b>再 ${p4} 抽</b></div>
-      <div>常駐池：全 7 位 5★ 星靈均分機率 ｜ 累計祈願：<b>${ps.total}</b> 次</div>`;
+      <div>全 7 位 5★ 均分機率 ｜ 累計祈願：<b>${ps.total}</b> 次</div>`;
   }
   $("resStar").textContent=state.starglitter;
   $("resDust").textContent=state.stardust;
 }
+
+/* 餘輝兌換商店彈窗（取代原本佔版面的4顆兌換鍵） */
+function openExchangeModal(){
+  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 style="margin:0 0 6px">✨ 餘輝兌換商店</h3>
+    <div style="font-size:11.5px;color:#b8c8eb;margin-bottom:10px">持有：✦原石 <b style="color:var(--gold)">${Math.floor(state.gems)}</b> ｜ ✨星輝 <b style="color:var(--gold)">${state.starglitter}</b> ｜ ✧星塵 <b style="color:var(--cyan)">${state.stardust}</b></div>
+    <div class="quest-item"><div><b>🎀 糾纏之緣 ×1</b><small>用於限定 UP 池祈願</small></div><button class="mini-btn" id="exGemFate">160 原石</button></div>
+    <div class="quest-item"><div><b>🔵 相遇之緣 ×1</b><small>用於新手特惠與常駐池</small></div><button class="mini-btn cyan" id="exGemAcq">160 原石</button></div>
+    <div class="quest-item"><div><b>🎀 糾纏之緣 ×1</b><small>星輝專屬回饋</small></div><button class="mini-btn purple" id="exStarFate">5 星輝</button></div>
+    <div class="quest-item"><div><b>🔵 相遇之緣 ×1</b><small>星輝專屬回饋</small></div><button class="mini-btn purple" id="exStarAcq">5 星輝</button></div>
+    <div class="quest-item"><div><b>🪙 金幣 ×5000 + ✨強化星塵 ×120</b><small>使用祈願星塵兌換養成資源</small></div><button class="mini-btn" id="exDustPack">45 星塵</button></div>
+  </div>`;
+  openModal(html);
+  const done=(msg)=>{ sfx("up"); saveState(); updateTopBar(); renderWish(); openExchangeModal(); toast(msg); };
+  $("exGemFate").onclick=()=>{ if(state.gems<160){ toast("原石不足"); return; } state.gems-=160; state.fate++; done("已兌換 1 糾纏之緣"); };
+  $("exGemAcq").onclick=()=>{ if(state.gems<160){ toast("原石不足"); return; } state.gems-=160; state.acq++; done("已兌換 1 相遇之緣"); };
+  $("exStarFate").onclick=()=>{ if(state.starglitter<5){ toast("星輝不足"); return; } state.starglitter-=5; state.fate++; done("已兌換 1 糾纏之緣"); };
+  $("exStarAcq").onclick=()=>{ if(state.starglitter<5){ toast("星輝不足"); return; } state.starglitter-=5; state.acq++; done("已兌換 1 相遇之緣"); };
+  $("exDustPack").onclick=()=>{ if(state.stardust<45){ toast("祈願星塵不足"); return; } state.stardust-=45; state.gold+=5000; state.dust+=120; done("已兌換養成資源禮包"); };
+}
+$("btnOpenExchange").onclick=()=>{ sfx("click"); openExchangeModal(); };
 
 function openNoviceSelectorModal(isClaimMode){
   const nv=state.pools.novice;
@@ -1836,9 +1864,8 @@ function openNoviceSelectorModal(isClaimMode){
       return `<div class="pick5-card ${sel?"selected":""}" data-p5="${id}">
         <img src="${id}.jpg" onerror="imgErr(this,${id})" alt="">
         <div class="info">
-          <b>${c.name} <span style="font-size:10px;color:${c.color}">${c.role}</span></b>
-          <small>${c.cvTag} ｜ ${own?`已持有（命座${own.con}）`:"尚未持有"}</small>
-          <small style="color:#ffe484">必殺：${c.skill}</small>
+          <b>${c.name} <span style="font-size:10px;color:${c.color}">${c.role}・${c.epithet}</span></b>
+          <small>${own?`已持有（命座${own.con}）`:"尚未持有"} ｜ 必殺：${c.skill}</small>
         </div>
         <span style="font-size:14px;color:${sel?"var(--gold)":"#647296"}">${sel?"✔":"○"}</span>
       </div>`;
@@ -1873,10 +1900,10 @@ $("btnPoolDetail").onclick=()=>{
     const b=getActiveLimitedBanner();
     const s5=CHARS.filter(c=>c.rarity===5).map(c=>`<span class="syn-tag" style="border-color:var(--gold);color:var(--gold)">${c.name}${b.up5===c.id?" (UP)":""}</span>`).join("");
     const s4=CHARS.filter(c=>c.rarity===4).map(c=>`<span class="syn-tag" style="border-color:var(--purple);color:#e2ccff">${c.name}${b.up4.includes(c.id)?" (UP)":""}</span>`).join("");
-    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">${b.name}・卡池詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.6;margin-bottom:8px">• 四組限定 UP 池共享 5★ 保底與大保底。<br>• 5★基礎 0.6%，第74抽起軟保底遞增，90抽必出；4★10抽必出且不因出金重置。</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">5★ 名單</div><div class="synergy-row">${s5}</div><div style="font-size:12px;font-weight:800;color:var(--purple);margin:8px 0 6px">4★ 名單</div><div class="synergy-row">${s4}</div></div>`);
+    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">${b.name}・卡池詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.6;margin-bottom:8px">• 四組限定 UP 池共享 5★ 保底與大保底。<br>• 5★基礎 0.6%，第74抽起軟保底遞增，90抽必出；4★10抽必出且不因出金重置。<br>• 重複5★轉命座+10星輝（滿命+25）；重複4★+2星輝（滿命+5）。</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">5★ 名單</div><div class="synergy-row">${s5}</div><div style="font-size:12px;font-weight:800;color:var(--purple);margin:8px 0 6px">4★ 名單</div><div class="synergy-row">${s4}</div></div>`);
   }else if(currentPool==="novice"){
     const s5=CHARS.filter(c=>c.rarity===5).map(c=>`<span class="syn-tag" style="border-color:var(--gold);color:var(--gold)">${c.name}</span>`).join("");
-    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">新手30抽自選5★池・規則詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.65;margin-bottom:8px">• 限抽 30 次，十連 8 折（8 相遇之緣），支援緣＋原石混合扣款。<br>• 5★ 基礎機率 2.0%（20抽軟保底），滿 30 抽再免費自選 1 位 5★！</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">可自選 5★ 名單</div><div class="synergy-row">${s5}</div></div>`);
+    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">新手30抽自選5★池・規則詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.65;margin-bottom:8px">• 限抽 30 次，十連 8 折（8 相遇之緣），支援緣＋原石自動混合扣款。<br>• 5★ 基礎機率 2.0%（20抽軟保底），滿 30 抽再免費自選 1 位 5★！</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">可自選 5★ 名單</div><div class="synergy-row">${s5}</div></div>`);
   }else{
     const s5=CHARS.filter(c=>c.rarity===5).map(c=>`<span class="syn-tag" style="border-color:var(--gold);color:var(--gold)">${c.name}</span>`).join("");
     const s4=CHARS.filter(c=>c.rarity===4).map(c=>`<span class="syn-tag" style="border-color:var(--purple);color:#e2ccff">${c.name}</span>`).join("");
@@ -1922,18 +1949,18 @@ function rollWish(poolKey,count){
     let item;
     if(rarity===5){
       ps.pity5=0;
-      let id;
+      let id,prefix="";
       if(poolKey==="limited"){
-        if(ps.guar5){ id=limBanner.up5; ps.guar5=false; }
-        else if(Math.random()<.5){ id=limBanner.up5; }
+        if(ps.guar5){ id=limBanner.up5; ps.guar5=false; prefix="大保底 UP 命中"; }
+        else if(Math.random()<.5){ id=limBanner.up5; prefix="當期 UP 命中"; }
         else{
           const others=CHARS.filter(c=>c.rarity===5&&c.id!==limBanner.up5);
-          id=others[rand(0,others.length-1)].id; ps.guar5=true;
+          id=others[rand(0,others.length-1)].id; ps.guar5=true; prefix="下次5★必為當期UP";
         }
       }else{
         id=FIVE_STAR_IDS[rand(0,FIVE_STAR_IDS.length-1)];
       }
-      item=grantCharacter(id,5);
+      item=grantCharacter(id,5,prefix);
     }else if(rarity===4){
       ps.pity4=0;
       let id;
@@ -1943,7 +1970,7 @@ function rollWish(poolKey,count){
     }else{
       const w=WEAPONS[rand(0,WEAPONS.length-1)];
       state.stardust+=15;
-      item={rarity:3,kind:"weapon",name:w.name,status:"星塵 +15"};
+      item={rarity:3,kind:"weapon",name:w.name,ico:w.ico,status:"星塵 +15"};
     }
     res.push(item);
     ps.history.unshift({
@@ -1974,6 +2001,14 @@ function startWish(count){
   saveState(); updateTopBar(); renderWish(); renderChars();
   playWishSequence(runId);
 }
+function skyStarsHtml(){
+  let h="";
+  for(let i=0;i<26;i++){
+    const sz=(1.5+Math.random()*2.2).toFixed(1);
+    h+=`<i class="sky-twinkle" style="left:${(Math.random()*98).toFixed(1)}%;top:${(Math.random()*92).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-delay:${(Math.random()*2.4).toFixed(2)}s"></i>`;
+  }
+  return h;
+}
 function playWishSequence(runId){
   clearWishTimer();
   const ov=$("wishOverlay");
@@ -1982,7 +2017,7 @@ function playWishSequence(runId){
   ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-charge"><div class="wish-star"></div><div class="wish-charge-txt">科芬星門展開中...</div></div>`;
   $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
   sfx("charge");
-  wishAutoTimer=setTimeout(()=>{ if(wishBusy&&runId===wishRunId) playMeteor(maxR,runId); },680);
+  wishAutoTimer=setTimeout(()=>{ if(wishBusy&&runId===wishRunId) playMeteor(maxR,runId); },620);
 }
 function meteorHtml(color,count,big){
   let html="";
@@ -1996,22 +2031,22 @@ function playMeteor(maxR,runId){
   const ov=$("wishOverlay");
   const gold=maxR===5,purple=maxR===4;
   if(gold){
-    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky"><div class="meteor-layer">${meteorHtml("#b388ff",3,false)}</div><div class="wish-impact purple" style="animation-delay:460ms"></div></div>`;
+    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml("#b388ff",3,false)}</div><div class="wish-impact purple" style="animation-delay:460ms"></div></div>`;
     $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
     sfx("beam");
     wishAutoTimer=setTimeout(()=>{
       if(!wishBusy||runId!==wishRunId) return;
-      ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky" style="background:radial-gradient(circle at 50% 45%,#5a3d10,#120d05 55%,#03050c 100%)"><div class="meteor-layer">${meteorHtml("#ffd866",6,true)}</div><div class="wish-impact gold" style="animation-delay:520ms"></div><div class="wish-flashV2" style="animation-delay:500ms"></div></div>`;
+      ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky" style="background:radial-gradient(circle at 50% 45%,#5a3d10,#120d05 55%,#03050c 100%)">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml("#ffd866",6,true)}</div><div class="wish-impact gold" style="animation-delay:500ms"></div><div class="wish-flashV2" style="animation-delay:480ms"></div></div>`;
       $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
       sfx("ssr");
-      wishAutoTimer=setTimeout(()=>{ if(wishBusy&&runId===wishRunId) showWishHighlights(runId); },1120);
+      wishAutoTimer=setTimeout(()=>{ if(wishBusy&&runId===wishRunId) showWishHighlights(runId); },1080);
     },520);
   }else{
     const color=purple?"#c47dff":"#66d9ff";
-    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky"><div class="meteor-layer">${meteorHtml(color,purple?4:3,false)}</div><div class="wish-impact ${purple?"purple":"blue"}" style="animation-delay:480ms"></div></div>`;
+    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml(color,purple?4:3,false)}</div><div class="wish-impact ${purple?"purple":"blue"}" style="animation-delay:480ms"></div></div>`;
     $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
     sfx("beam");
-    wishAutoTimer=setTimeout(()=>{ if(!wishBusy||runId!==wishRunId) return; sfx(purple?"sr":"click"); showWishHighlights(runId); },880);
+    wishAutoTimer=setTimeout(()=>{ if(!wishBusy||runId!==wishRunId) return; sfx(purple?"sr":"click"); showWishHighlights(runId); },860);
   }
 }
 function showWishHighlights(runId){
@@ -2030,10 +2065,10 @@ function showCutin(item,runId){
     <button class="wish-skip" id="wishSkipBtn">跳過</button>
     <div class="wish-cutin ${is5?"rar5":"rar4"}">
       <div class="rays"></div><div class="shock"></div>
-      <img class="char-big" src="${item.id}.jpg" onerror="imgErr(this,${item.id})" alt="${c.name}">
+      <div class="cutin-card-frame"><img src="${item.id}.jpg" onerror="imgErr(this,${item.id})" alt="${c.name}"></div>
       <div class="cutin-text">
         <div class="stars-big">${"★".repeat(item.rarity)}</div>
-        <h2>${c.name} <span style="font-size:12px;color:var(--cyan);font-weight:700">${c.cvTag}</span></h2>
+        <h2>${c.name} <span style="font-size:12px;color:var(--cyan);font-weight:700">${c.role}・${c.epithet}</span></h2>
         <p>「${c.voices.summon}」</p>
         <small>${item.status}</small>
         <div class="cutin-next">點擊螢幕繼續（${highlightIndex+1}/${wishHighlights.length}）</div>
@@ -2062,7 +2097,8 @@ function showWishSummary(runId){
       const border=it.rarity===5?"#ffd866":it.rarity===4?"#b388ff":"#66d9ff";
       return `<div class="sum-card" style="border-color:${border}"><img src="${it.id}.jpg" onerror="imgErr(this,${it.id})" alt=""><span class="r" style="color:${border}">${it.rarity}★</span>${it.isNew?'<span class="new-tag">NEW</span>':""}<div class="nm">${it.name}</div></div>`;
     }
-    return `<div class="sum-card" style="border-color:#66d9ff"><div class="w">${it.name}</div><span class="r" style="color:#66d9ff">3★</span></div>`;
+    const path=it.ico||WEAPONS[0].ico;
+    return `<div class="sum-card" style="border-color:#53c5ff"><span class="r" style="color:#66d9ff">3★</span><div class="w-box"><svg class="w-ico" viewBox="0 0 24 24" fill="currentColor"><path d="${path}"/></svg></div><div class="nm">${it.name}</div></div>`;
   }).join("");
   const got5=wishQueue.filter(x=>x.rarity===5).length,got4=wishQueue.filter(x=>x.rarity===4).length;
   ov.innerHTML=`
@@ -2084,13 +2120,9 @@ function closeWishOverlay(){
 }
 $("btnWish1").onclick=()=>{ sfx("click"); startWish(1); };
 $("btnWish10").onclick=()=>{ sfx("click"); startWish(10); };
-$("btnBuyFate").onclick=()=>{ if(state.gems<160){ toast("原石不足"); return; } state.gems-=160; state.fate++; sfx("up"); saveState(); updateTopBar(); renderWish(); toast("已兌換 1 糾纏之緣"); };
-$("btnBuyAcq").onclick=()=>{ if(state.gems<160){ toast("原石不足"); return; } state.gems-=160; state.acq++; sfx("up"); saveState(); updateTopBar(); renderWish(); toast("已兌換 1 相遇之緣"); };
-$("btnStarFate").onclick=()=>{ if(state.starglitter<5){ toast("星輝不足"); return; } state.starglitter-=5; state.fate++; sfx("up"); saveState(); updateTopBar(); renderWish(); toast("已兌換 1 糾纏之緣"); };
-$("btnStarAcq").onclick=()=>{ if(state.starglitter<5){ toast("星輝不足"); return; } state.starglitter-=5; state.acq++; sfx("up"); saveState(); updateTopBar(); renderWish(); toast("已兌換 1 相遇之緣"); };
 
 /* ===== 第 2 段結束，直接緊接第 3 段 ===== */
-/* ========== 星靈名冊、詳情養成與語音鑑賞 ========== */
+/* ========== 星靈名冊、免捲動詳情養成與語音鑑賞 ========== */
 let charFilter="ALL";
 document.querySelectorAll("#filterBar button").forEach(b=>{
   b.onclick=()=>{ charFilter=b.dataset.r; document.querySelectorAll("#filterBar button").forEach(x=>x.classList.toggle("active",x===b)); sfx("click"); renderChars(); };
@@ -2124,12 +2156,11 @@ function openCharDetail(id,tab){
   const infoPane=`
     <div class="detail-img-wrap" style="border-color:${c.color}"><img class="detail-img" src="${id}.jpg" onerror="imgErr(this,${id})" alt="${c.name}"></div>
     <div class="detail-body">
-      <h3>${c.name} <span style="font-size:11.5px;color:${c.color}">${c.rarity}★ ｜ ${c.role}</span></h3>
+      <h3>${c.name} <span style="font-size:11px;color:${c.color}">${c.rarity}★ ｜ ${c.role}・${c.epithet}</span></h3>
       <div style="color:var(--gold);font-weight:800">命座 ${own.con}/6 ｜ Lv.${own.level} ｜ 戰力 ${power.toLocaleString()}</div>
-      <div style="font-size:11px;color:var(--cyan);margin-top:3px">崩壞3rd性格配對：${c.cvTag}（${c.cvArchetype}）</div>
-      <p style="margin:6px 0;color:#cbd6f2">${c.desc}</p>
-      <p style="margin:0 0 6px;color:#ffe484">必殺技：<b>${c.skill}</b> ｜ 好感 Lv.${aLv}（戰力+${aLv*110}）</p>
-      <div style="font-size:11px;color:#9aa8ca">持有資源：🪙 ${Math.floor(state.gold).toLocaleString()} ｜ ✨ ${Math.floor(state.dust).toLocaleString()}</div>
+      <p style="margin:5px 0;color:#cbd6f2">${c.desc}</p>
+      <div style="color:#ffe484;margin-bottom:4px">必殺技：<b>${c.skill}</b> ｜ 好感 Lv.${aLv}（戰力+${aLv*110}）</div>
+      <div style="font-size:10.5px;color:#9aa8ca">持有資源：🪙 ${Math.floor(state.gold).toLocaleString()} ｜ ✨ ${Math.floor(state.dust).toLocaleString()}</div>
     </div>
     <div class="detail-actions">
       <button class="btn btn-cyan" id="btnLvUp">升級 +1 <small>🪙${lvGold} / ✨${lvDust}</small></button>
@@ -2139,16 +2170,16 @@ function openCharDetail(id,tab){
     </div>`;
 
   const voiceSlots=[
-    {k:"summon",t:"✦ 初次招募語音"},
-    {k:"idle",t:"🏠 艦橋待機語音"},
-    {k:"interact",t:"♥ 親密互動語音"},
-    {k:"ult",t:"⚡ 必殺技施放語音"},
-    {k:"win",t:"🏆 作戰勝利語音"}
+    {k:"summon",t:"✦ 初次招募"},
+    {k:"idle",t:"🏠 艦橋待機"},
+    {k:"interact",t:"♥ 親密互動"},
+    {k:"ult",t:"⚡ 必殺施放"},
+    {k:"win",t:"🏆 作戰勝利"}
   ];
   const voicePane=`
     <div style="margin-bottom:8px;font-size:11.5px;color:#a9d8ff;background:rgba(92,225,255,.1);border:1px solid rgba(92,225,255,.3);border-radius:10px;padding:8px 10px">
-      <b>${c.name}</b> ｜ 聲線定位：<span style="color:var(--gold)">${c.cvTag}</span><br>
-      <span style="font-size:10.5px;color:#cbd6f2">${c.cvArchetype}・優先播放 voices/${id}_類型.mp3，無檔時自動降級語音</span>
+      <b>${c.name}</b> ｜ <span style="color:var(--gold)">${c.role}・${c.epithet}</span><br>
+      <span style="font-size:10.5px;color:#cbd6f2">點擊任意語音條目即可播放角色專屬台詞</span>
     </div>
     ${voiceSlots.map(v=>`<div class="voice-line-item" data-vkey="${v.k}"><div><b>${v.t}</b><span>「${c.voices[v.k]}」</span></div><button class="mini-btn cyan">🔊</button></div>`).join("")}`;
 
@@ -2161,7 +2192,7 @@ function openCharDetail(id,tab){
   </div>`;
   openModal(html);
 
-  $("dtTabInfo").onclick=()=>{ sfx("click"); openCharDetail(id,"info"); };
+  $("dtTabInfo").onclick=()=>{ stopSpeak(); sfx("click"); openCharDetail(id,"info"); };
   $("dtTabVoice").onclick=()=>{ sfx("click"); openCharDetail(id,"voice"); };
 
   if(curTab==="info"){
@@ -2188,14 +2219,21 @@ function openCharDetail(id,tab){
     document.querySelectorAll("[data-vkey]").forEach(el=>{
       el.onclick=()=>{
         const vk=el.dataset.vkey;
-        speakChar(id,c.voices[vk],null,vk);
-        toast(`🔊 ${c.name}（${c.cvTag}）`);
+        const clearPlaying=()=>{ el.classList.remove("playing"); };
+        speakChar(id,c.voices[vk],{
+          onstart:()=>{ el.classList.add("playing"); },
+          onend:clearPlaying,
+          onerror:clearPlaying
+        },vk);
+        el.classList.add("playing");
+        clearTimeout(el._pt);
+        el._pt=setTimeout(clearPlaying,4800);
       };
     });
   }
 }
 
-/* ========== 一鍵最強編隊（兼顧單體戰力與職階共鳴最大值） ========== */
+/* ========== 一鍵最強編隊（兼顧單體戰力與職階共鳴） ========== */
 function calcComboPower(ids){
   const valid=ids.filter(id=>id&&state.owned[id]&&CMAP[id]);
   const base=valid.reduce((s,id)=>s+charPower(id),0);
@@ -2226,7 +2264,7 @@ function autoBestTeam(silent){
   while(best.length<5) best.push(0);
   state.team=best;
   saveState(); updateTopBar(); renderBattle(); renderChars();
-  if(!silent){ sfx("up"); toast("已一鍵配置最強共鳴編隊！戰力 "+teamPower().toLocaleString()); }
+  if(!silent){ sfx("up"); toast("已配置最強共鳴編隊！戰力 "+teamPower().toLocaleString()); }
 }
 
 function openTeamModal(){
@@ -2260,16 +2298,12 @@ function openTeamModal(){
   });
 }
 
-/* ========== 作戰系統與虛數深淵（修正必殺偷打與跳過真實模擬） ========== */
+/* ========== 作戰系統與虛數深淵爬塔 ========== */
 let battleTab="main",battleTimer=null,battleBusy=false;
 function clearBattle(){ if(battleTimer){ clearInterval(battleTimer); battleTimer=null; } battleBusy=false; }
 
 document.querySelectorAll("#battleTabs button").forEach(b=>{
-  b.onclick=()=>{
-    battleTab=b.dataset.btab;
-    sfx("click");
-    renderBattle();
-  };
+  b.onclick=()=>{ battleTab=b.dataset.btab; sfx("click"); renderBattle(); };
 });
 
 function abyssReward(floor){
@@ -2300,6 +2334,14 @@ function renderBattle(){
   const sweepLeft=Math.max(0,5-(state.daily.sweepUsed||0));
   $("sweepLeftTxt").textContent=`今日剩餘 ${sweepLeft} 次`;
 
+  /* 編隊有空位且有閒置星靈時，提示一鍵補滿 */
+  const filledCnt=state.team.filter(id=>id&&state.owned[id]).length;
+  const ownedCnt=Object.keys(state.owned).length;
+  const needFill=filledCnt<Math.min(5,ownedCnt);
+  const autoBtn=$("btnAutoTeam");
+  autoBtn.textContent=needFill?"一鍵補滿":"一鍵最強";
+  autoBtn.className=needFill?"mini-btn":"mini-btn cyan";
+
   const syn=getTeamSynergies();
   $("synergyRow").innerHTML=syn.syn.map(s=>`<span class="syn-tag">${s}</span>`).join("")||'<span class="syn-tag">點擊下方編隊配置職階共鳴</span>';
 
@@ -2329,7 +2371,6 @@ function renderBattle(){
     };
   });
 
-  /* 虛數深淵介面刷新 */
   const nextFloor=state.abyssBest+1;
   const rw=abyssReward(nextFloor);
   $("abyssFloorTitle").textContent=`🌀 虛數深淵・第 ${nextFloor} 層${nextFloor%5===0?"【魔王】":""}`;
@@ -2341,7 +2382,7 @@ function renderBattle(){
   const milestones=[5,10,15,20,30];
   $("abyssMilestoneList").innerHTML=milestones.map(f=>{
     const ok=state.abyssBest>=f;
-    return `<div class="quest-item" style="margin-bottom:6px"><div><b>深淵第 ${f} 層魔王獎勵</b><small>通關自動發放：✦${abyssReward(f).gems} + 🎀糾纏×1 + 星輝×3</small></div><span class="syn-tag" style="border-color:${ok?"var(--green)":"var(--purple)"};color:${ok?"var(--green)":"#e2ccff"}">${ok?"已通關":"未達成"}</span></div>`;
+    return `<div class="quest-item" style="margin-bottom:6px"><div><b>深淵第 ${f} 層魔王獎勵</b><small>通關發放：✦${abyssReward(f).gems} + 🎀糾纏×1 + 星輝×3</small></div><span class="syn-tag" style="border-color:${ok?"var(--green)":"var(--purple)"};color:${ok?"var(--green)":"#e2ccff"}">${ok?"已通關":"未達成"}</span></div>`;
   }).join("");
 }
 
@@ -2463,7 +2504,7 @@ function runBattle(mode){
   }
   function castUlt(){
     if(settled||ultPaused||energy<100) return;
-    ultPaused=true; /* 必殺演出期間鎖定回合推進，杜絕 Boss 偷打 */
+    ultPaused=true;
     energy=0;
     const c=CMAP[aceId];
     const ultDmg=Math.floor(power*1.24*syn.atkMul*(.95+Math.random()*.15));
@@ -2483,7 +2524,6 @@ function runBattle(mode){
   }
   ultBtn.onclick=castUlt;
 
-  /* 點擊「跳過」時依當前剩餘血量真實模擬完剩餘回合，不再失真 */
   function simulateSkip(){
     if(settled) return;
     while(round<18&&bossHp>0&&allyHp>0){
@@ -2543,7 +2583,7 @@ function runBattle(mode){
     }else{
       ov.innerHTML=`<div style="margin:auto;text-align:center;max-width:340px;width:100%">
         <div style="font-size:28px;font-weight:900;color:#ff6b8a">作戰失利</div>
-        <p style="font-size:13px;color:#dce5ff;line-height:1.6">侵蝕強度過高！建議強化星靈等級、點擊「一鍵編隊」啟動共鳴，或進行祈願提升戰力。</p>
+        <p style="font-size:13px;color:#dce5ff;line-height:1.6">侵蝕強度過高！建議強化星靈等級、點擊「一鍵最強」啟動共鳴，或進行祈願提升戰力。</p>
         <button class="btn btn-gold" id="battleCloseBtn" style="width:100%;margin-top:14px">返回整頓編隊</button>
       </div>`;
     }
@@ -2676,7 +2716,7 @@ $("btnRedeem").onclick=()=>{
   sfx("up"); saveState(); updateTopBar(); renderWelfare(); toast("兌換碼領取成功！");
 };
 
-/* ========== 商城 / 排行 / 存檔 ========== */
+/* ========== 商城（月卡置頂）／ 排行（金銀銅徽章）／ 正式版存檔 ========== */
 const STORE=[
   {id:"g60",name:"原石×60",price:6,gems:60,firstDouble:true},
   {id:"g300",name:"原石×300",price:30,gems:300,firstDouble:true},
@@ -2704,20 +2744,34 @@ function renderStore(){
   const isMaxVip=vip>=15;
   const curExp=isMaxVip?500:Math.max(0,state.vipExp-vip*500);
   const pct=isMaxVip?100:Math.min(100,Math.round(curExp/500*100));
-  box.innerHTML=`<div class="battle-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>VIP ${vip}</strong><span style="font-size:11px;color:#9fb0d8">模擬累計 ¥${state.rechargeTotal||0}</span></div><div class="aff-wrap" style="margin:8px 0 0"><span>進度</span><div class="aff-bar"><div class="aff-fill" style="width:${pct}%"></div></div><span>${isMaxVip?"MAX":curExp+"/500"}</span></div><small style="display:block;margin-top:6px;color:#9aa8ca">VIP 每級全隊單體戰力 +70（測試環境為模擬儲值）</small></div><div class="store-grid">${STORE.map(p=>{
-    let tag="";
-    if(p.firstDouble&&!state.firstBuy[p.id]) tag='<span class="tag">首儲雙倍</span>';
-    if(p.monthly&&state.monthlyUntil>Date.now()) tag='<span class="tag" style="background:#20bf6b">已開通</span>';
-    if(p.once&&state.firstBuy[p.id]) tag='<span class="tag" style="background:#666">已購買</span>';
-    const desc=p.desc||(p.gems?`${p.gems}原石${p.fate?` + ${p.fate}糾纏`:""}`:"");
-    return `<div class="store-item" data-pid="${p.id}">${tag}<div class="name">${p.name}</div><div class="desc">${desc}</div><div class="price">¥${p.price}</div></div>`;
-  }).join("")}</div><div class="battle-card" style="margin-top:9px"><div style="display:flex;justify-content:space-between;align-items:center"><strong>月卡每日領取</strong><button class="mini-btn" id="btnMonthlyClaim">領取100原石</button></div><small style="display:block;margin-top:6px;color:#9aa8ca">${state.monthlyUntil>Date.now()?`有效期至 ${new Date(state.monthlyUntil).toLocaleDateString()}`:"尚未開通"}</small></div>`;
+  const hasMonthly=state.monthlyUntil>Date.now();
+  const claimedMonthly=state.lastMonthlyClaim===todayStr();
+  box.innerHTML=`
+    <div class="battle-card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong>科芬貴賓 VIP ${vip}</strong><span style="font-size:11px;color:#9fb0d8">累計補給額度 ¥${state.rechargeTotal||0}</span></div>
+      <div class="aff-wrap" style="margin:7px 0 0"><span>進度</span><div class="aff-bar"><div class="aff-fill" style="width:${pct}%"></div></div><span>${isMaxVip?"MAX":curExp+"/500"}</span></div>
+      <small style="display:block;margin-top:5px;color:#9aa8ca">特權加成：每級為全體星靈提供單體戰力 +70</small>
+    </div>
+    <div class="battle-card" style="border-color:${hasMonthly?"rgba(76,230,158,.45)":"var(--line)"}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>📅 科芬月卡每日補給</strong><small style="display:block;margin-top:2px;color:#9aa8ca">${hasMonthly?`有效期至 ${new Date(state.monthlyUntil).toLocaleDateString()}`:"開通後每日領取 100 原石"}</small></div>
+        <button class="mini-btn ${(!hasMonthly||claimedMonthly)?"disabled":""}" id="btnMonthlyClaim">${claimedMonthly?"今日已領":"領取100✦"}</button>
+      </div>
+    </div>
+    <div class="store-grid">${STORE.map(p=>{
+      let tag="";
+      if(p.firstDouble&&!state.firstBuy[p.id]) tag='<span class="tag">首儲雙倍</span>';
+      if(p.monthly&&hasMonthly) tag='<span class="tag" style="background:#20bf6b">已開通</span>';
+      if(p.once&&state.firstBuy[p.id]) tag='<span class="tag" style="background:#666">已購買</span>';
+      const desc=p.desc||(p.gems?`${p.gems}原石${p.fate?` + ${p.fate}糾纏`:""}`:"");
+      return `<div class="store-item" data-pid="${p.id}">${tag}<div class="name">${p.name}</div><div class="desc">${desc}</div><div class="price">¥${p.price}</div></div>`;
+    }).join("")}</div>`;
   box.querySelectorAll("[data-pid]").forEach(el=>{ el.onclick=()=>buyStore(el.dataset.pid); });
   $("btnMonthlyClaim").onclick=claimMonthly;
 }
 function buyStore(pid){
   const p=STORE.find(x=>x.id===pid); if(!p) return;
-  if(p.once&&state.firstBuy[p.id]){ toast("此禮包已購買"); return; }
+  if(p.once&&state.firstBuy[p.id]){ toast("此特惠禮包已購買"); return; }
   let gems=p.gems||0,fate=p.fate||0;
   if(p.firstDouble&&!state.firstBuy[p.id]) gems*=2;
   if(p.monthly) state.monthlyUntil=Math.max(state.monthlyUntil||0,Date.now())+30*864e5;
@@ -2727,16 +2781,16 @@ function buyStore(pid){
   state.vipLevel=Math.min(15,Math.floor(state.vipExp/500));
   state.rechargeTotal=(state.rechargeTotal||0)+p.price;
   addExp(12);
-  sfx("up"); saveState(); updateTopBar(); renderStore(); toast(`模擬補給成功：${p.name}`);
+  sfx("up"); saveState(); updateTopBar(); renderStore(); toast(`補給領取成功：${p.name}`);
 }
 function claimMonthly(){
-  if(!state.monthlyUntil||Date.now()>state.monthlyUntil){ toast("月卡未開通或已到期"); return; }
-  if(state.lastMonthlyClaim===todayStr()){ toast("今日已領取"); return; }
+  if(!state.monthlyUntil||Date.now()>state.monthlyUntil){ toast("尚未開通月卡或已到期"); return; }
+  if(state.lastMonthlyClaim===todayStr()){ toast("今日月卡補給已領取"); return; }
   state.lastMonthlyClaim=todayStr(); state.gems+=100;
   sfx("up"); saveState(); updateTopBar(); renderStore(); toast("已領取月卡 100 原石");
 }
 
-const AI_NAMES=["希爾德・科芬","柳美娜","周時雲","李秀妍","愛莉希雅・星域","布洛妮婭・銀翼","雷電芽衣","琪亞娜・薪炎","幽蘭黛爾","梅比烏斯","伊甸","符華","八重櫻","麗塔","芙莉蓮","菲倫","早坂愛","蕾姆"];
+const AI_NAMES=["希爾德・科芬","柳美娜","周時雲","李秀妍","星河觀測官","銀翼指揮官","紫雷特勤","薪炎先鋒","天元騎士","深淵學者","黃金歌姬","青蓮劍客","櫻落巫女","芙莉蓮","菲倫","早坂愛","蕾姆"];
 function myScore(){ return Math.floor(teamPower()*2+state.clearedStage*2400+state.abyssBest*3200+state.vipLevel*4500+Object.keys(state.owned).length*1800); }
 async function sbFetch(path,opts){
   if(!SUPABASE_URL||!SUPABASE_KEY) throw new Error("no supabase");
@@ -2746,15 +2800,15 @@ async function sbFetch(path,opts){
 }
 async function renderRank(){
   const box=$("shopTabRank");
-  box.innerHTML=`<div class="battle-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>星域特遣排行榜</strong><button class="mini-btn" id="btnUploadScore">更新分數</button></div><div class="aff-wrap" style="margin-top:8px"><span>稱號</span><input id="rankNameInput" value="${(state.playerName||"科芬社長").replace(/"/g,"&quot;")}" style="flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:7px;color:#fff;font-size:12px;outline:none"></div><small style="display:block;color:#9aa8ca">${SUPABASE_URL?"已連接雲端排行榜":"本地模擬排行榜"}</small></div><div id="rankList"></div>`;
+  box.innerHTML=`<div class="battle-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>🏆 星域特遣排行榜</strong><button class="mini-btn" id="btnUploadScore">刷新戰績</button></div><div class="aff-wrap" style="margin-top:8px"><span>稱號</span><input id="rankNameInput" value="${(state.playerName||"科芬社長").replace(/"/g,"&quot;")}" style="flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:7px;color:#fff;font-size:12px;outline:none"></div><small style="display:block;color:#9aa8ca">依編隊戰力、主線進度、深淵層數與圖鑑綜合評分</small></div><div id="rankList"></div>`;
   $("rankNameInput").oninput=e=>{ state.playerName=e.target.value.trim()||"科芬社長"; saveState(); };
   $("btnUploadScore").onclick=async()=>{
     state.bestScore=Math.max(state.bestScore||0,myScore());
     state.playerName=($("rankNameInput").value||"").trim()||"科芬社長"; saveState();
     if(SUPABASE_URL&&SUPABASE_KEY){
-      try{ await sbFetch("/rest/v1/leaderboard",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({player_id:state.playerId,name:state.playerName,score:state.bestScore,updated_at:new Date().toISOString()})}); toast("已上傳雲端"); }
-      catch(e){ toast("雲端失敗，已更新本地"); }
-    }else toast("已刷新本地排行");
+      try{ await sbFetch("/rest/v1/leaderboard",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({player_id:state.playerId,name:state.playerName,score:state.bestScore,updated_at:new Date().toISOString()})}); toast("已同步星域榜單"); }
+      catch(e){ toast("已更新目前榜單"); }
+    }else toast("已刷新特遣戰績");
     loadRankList();
   };
   await loadRankList();
@@ -2771,41 +2825,46 @@ async function loadRankList(){
     rows.push({name:state.playerName||"科芬社長",score:Math.max(state.bestScore||0,base),me:true});
     rows.sort((a,b)=>b.score-a.score);
   }
-  el.innerHTML=rows.map((r,i)=>`<div class="rank-row ${r.me?"me":""}"><div class="no">${i+1}</div><div class="nm">${r.me?"★ ":""}${String(r.name||"未知").replace(/</g,"&lt;")}</div><div class="sc">${Number(r.score||0).toLocaleString()}</div></div>`).join("");
+  const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+  el.innerHTML=rows.map((r,i)=>`<div class="rank-row ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${String(r.name||"未知").replace(/</g,"&lt;")}</div><div class="sc">${Number(r.score||0).toLocaleString()}</div></div>`).join("");
 }
 
 function renderSave(){
   const box=$("shopTabSave");
-  box.innerHTML=`<div class="battle-card"><strong>存檔資訊</strong><div style="margin-top:8px;font-size:12px;color:#cbd6f2;line-height:1.7">玩家ID：${state.playerId}<br>稱號：${state.playerName}<br>等級：Lv.${state.playerLv} ｜ 主線通關：${state.clearedStage} 關 ｜ 深淵：${state.abyssBest} 層<br>擁有星靈：${Object.keys(state.owned).length}/15<br>本地存檔鍵值：${KEY}</div></div><div class="battle-card"><strong>匯出 / 匯入存檔碼</strong><textarea id="saveCodeArea" rows="4" placeholder="點擊匯出生成存檔碼，或貼上存檔碼後點擊匯入" style="width:100%;margin-top:8px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px;color:#fff;font-size:11px;outline:none;resize:vertical"></textarea><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn btn-cyan" id="btnExportSave">匯出存檔碼</button><button class="btn btn-gold" id="btnImportSave">匯入存檔碼</button></div></div><div class="battle-card"><strong>重置進度</strong><button class="btn btn-red" id="btnResetSave" style="width:100%;margin-top:8px">清除本地存檔並重新開始</button></div>`;
+  box.innerHTML=`<div class="battle-card"><strong>科芬檔案資訊</strong><div style="margin-top:8px;font-size:12px;color:#cbd6f2;line-height:1.7">社長編號：${state.playerId}<br>稱號：${state.playerName}<br>等級：Lv.${state.playerLv} ｜ 主線通關：${state.clearedStage} 關 ｜ 深淵：${state.abyssBest} 層<br>星靈圖鑑：${Object.keys(state.owned).length}/15<br>保存狀態：本機自動儲存</div></div><div class="battle-card"><strong>跨裝置存檔繼承碼</strong><textarea id="saveCodeArea" rows="4" placeholder="點擊匯出產生繼承碼，或貼上繼承碼後點擊匯入" style="width:100%;margin-top:8px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px;color:#fff;font-size:11px;outline:none;resize:vertical"></textarea><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn btn-cyan" id="btnExportSave">匯出繼承碼</button><button class="btn btn-gold" id="btnImportSave">匯入繼承碼</button></div></div><div class="battle-card"><strong>重置檔案</strong><button class="btn btn-red" id="btnResetSave" style="width:100%;margin-top:8px">清除進度並重新開始</button></div>`;
   $("btnExportSave").onclick=()=>{
     try{
       const code=encodeSave(state);
       $("saveCodeArea").value=code;
       if(navigator.clipboard) navigator.clipboard.writeText(code).catch(()=>{});
-      toast("已匯出存檔碼");
+      toast("已匯出並複製繼承碼");
     }catch(e){ toast("匯出失敗"); }
   };
   $("btnImportSave").onclick=()=>{
-    const raw=($("saveCodeArea").value||"").trim(); if(!raw){ toast("請貼上存檔碼"); return; }
+    const raw=($("saveCodeArea").value||"").trim(); if(!raw){ toast("請貼上繼承碼"); return; }
     try{
       state=normalize(decodeSave(raw));
       saveState(); updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderSave();
-      toast("存檔匯入成功");
-    }catch(e){ toast("存檔碼格式錯誤"); }
+      toast("存檔繼承成功");
+    }catch(e){ toast("繼承碼格式錯誤"); }
   };
   $("btnResetSave").onclick=()=>{
-    if(!confirm("確定清除本地存檔並重新開始？")) return;
+    if(!confirm("確定清除本機進度並重新開始？")) return;
     try{ localStorage.removeItem(KEY); }catch(e){}
     state=defState(); currentPool="novice";
     saveState(); updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderShop();
-    toast("已重置存檔");
+    toast("已重置檔案");
   };
 }
 
-/* ========== 通用彈窗與初始化 ========== */
+/* ========== 通用彈窗與系統初始化 ========== */
 const modal=$("modal");
 function openModal(html){ modal.innerHTML=html; modal.classList.add("show"); }
-window.closeModal=function(){ modal.classList.remove("show"); modal.innerHTML=""; };
+window.closeModal=function(){
+  if(!$("storyOverlay").classList.contains("show")) stopSpeak();
+  modal.classList.remove("show");
+  modal.innerHTML="";
+};
 modal.addEventListener("click",e=>{ if(e.target===modal) closeModal(); });
 document.addEventListener("contextmenu",e=>e.preventDefault());
 
