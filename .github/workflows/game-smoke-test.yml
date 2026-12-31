@@ -184,14 +184,21 @@ jobs:
             await page.waitForSelector('#battleActionAttack', {timeout:5000});
             await page.screenshot({path:'artifacts/battle-desktop.png'});
             await page.setViewportSize({width:390,height:844});
+            await page.waitForTimeout(120);
             await page.screenshot({path:'artifacts/battle-mobile.png'});
             const mobileLayout = await page.evaluate(() => {
               const shell=document.querySelector('#battleOverlay .battle-shell');
               const panel=document.querySelector('#battleOverlay .b-enemy');
               const actions=document.querySelector('#battleOverlay .battle-actions');
-              return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,shellWidth:shell?.getBoundingClientRect().width,panelHeight:panel?.getBoundingClientRect().height,actionWidth:actions?.getBoundingClientRect().width};
+              const caption=document.querySelector('#battleOverlay .break-caption');
+              const autoButton=document.querySelector('#battleOverlay .battle-auto-btn');
+              const captionRect=caption?.getBoundingClientRect();
+              const panelRect=panel?.getBoundingClientRect();
+              return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,shellWidth:shell?.getBoundingClientRect().width,panelHeight:panelRect?.height,actionWidth:actions?.getBoundingClientRect().width,breakCaptionVisible:!!captionRect&&captionRect.height>0&&captionRect.bottom<=panelRect.bottom+1,autoButtonHeight:autoButton?.getBoundingClientRect().height,autoButtonTextHeight:autoButton?.scrollHeight};
             });
             if (mobileLayout.documentWidth > mobileLayout.viewport + 1) throw new Error('Battle layout overflows mobile viewport: '+JSON.stringify(mobileLayout));
+            if (!mobileLayout.breakCaptionVisible) throw new Error('Mobile boss toughness caption is clipped: '+JSON.stringify(mobileLayout));
+            if (mobileLayout.autoButtonTextHeight > mobileLayout.autoButtonHeight + 2) throw new Error('Mobile auto-battle button text wraps/clips: '+JSON.stringify(mobileLayout));
             await page.setViewportSize({width:1280,height:900});
             for (const id of ['battleActionAttack','battleActionSkill','battleActionUlt','battleActionDefend']) {
               if (await page.locator('#'+id).count() !== 1) throw new Error('Missing tactical action: '+id);
