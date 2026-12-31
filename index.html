@@ -408,6 +408,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .b-ult-bar{display:flex;gap:8px;align-items:center;margin-bottom:7px}
 .b-ult-btn{flex:1;min-height:44px;padding:10px;border-radius:12px;border:1px solid rgba(255,216,102,.45);background:rgba(255,255,255,.08);color:#9fb0d8;font-size:12.5px;font-weight:900;cursor:pointer}
 .b-ult-btn.ready{background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;box-shadow:0 0 22px rgba(255,216,102,.7);animation:nextBlink 1s infinite}
+.battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}.battle-action-btn{min-height:44px;border-radius:10px;border:1px solid var(--line);font-size:12px;font-weight:900;color:#f3f6ff;background:rgba(255,255,255,.08);cursor:pointer}.battle-action-btn:disabled{opacity:.36;cursor:not-allowed}.b-unit{width:74px;height:112px;flex:1;max-width:88px}.b-unit.fallen{opacity:.35;filter:grayscale(1)}.b-unit-meta{position:absolute;left:0;right:0;bottom:0;padding:10px 3px 3px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:1px;text-align:center}.b-unit-meta b{font-size:9px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-unit-meta small{font-size:8px;color:#bfefff}.turn-chip{font-size:9px;padding:3px 6px;border-radius:999px;background:rgba(92,225,255,.12);border:1px solid rgba(92,225,255,.4);color:#c8f6ff}.turn-chip.boss{background:rgba(255,71,126,.12);border-color:rgba(255,71,126,.45);color:#ffc0d1}
 .b-log{height:66px;overflow:hidden;font-size:11px;line-height:1.45;background:rgba(0,0,0,.48);border:1px solid var(--line);border-radius:10px;padding:7px 9px;color:#d8e2fb}
 .mvp-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid var(--gold);box-shadow:0 0 28px rgba(255,216,102,.7);margin:0 auto 10px;display:block}
 .reward-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 14px}
@@ -946,7 +947,7 @@ const BACKUP_KEY=KEY+"_backup_1";
 const BACKUP_PREV_KEY=KEY+"_backup_2";
 const LEGACY_KEY="huanYuRPG_v9";
 const SAVE_MAX_CHARS=2*1024*1024;
-const SCHEMA_VERSION=2;
+const SCHEMA_VERSION=3;
 let lastBackupAt=0,lastSaveWarningAt=0;
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -1018,7 +1019,7 @@ function validateSavePayload(payload){
     const n=Number(id),entry=payload.owned[id];
     if(!Number.isInteger(n)||!CMAP[n]||!entry||typeof entry!=="object"||Array.isArray(entry)) throw new Error("存檔包含無效角色資料");
   }
-  if(payload.team!==undefined&&(!Array.isArray(payload.team)||payload.team.length!==5)) throw new Error("隊伍資料格式錯誤");
+  if(payload.team!==undefined&&(!Array.isArray(payload.team)||![4,5].includes(payload.team.length))) throw new Error("隊伍資料格式錯誤");
   if(payload.pools!==undefined&&(!payload.pools||typeof payload.pools!=="object"||Array.isArray(payload.pools))) throw new Error("祈願資料格式錯誤");
   if(payload.ownedWeapons!==undefined&&(!payload.ownedWeapons||typeof payload.ownedWeapons!=="object"||Array.isArray(payload.ownedWeapons))) throw new Error("武器資料格式錯誤");
   return payload;
@@ -1033,7 +1034,7 @@ function defState(){
     owned:{9:{level:1,con:0,aff:10},8:{level:1,con:0,aff:0},11:{level:1,con:0,aff:0},6:{level:1,con:0,aff:0}},
     ownedWeapons:{w1:{level:1,refine:1}},
     equipped:{9:"w1"},
-    team:[9,8,11,6,0],secretary:9,
+    team:[9,8,11,6],secretary:9,
     activeLimitedKey:"lim_9",
     pools:{
       novice:{pity5:0,pity4:0,total:0,targetId:12,claimed:false,history:[]},
@@ -1110,8 +1111,11 @@ function normalize(s){
   }
   o.equipped=cleanEq;
 
-  if(!Array.isArray(o.team)||o.team.length!==5) o.team=d.team;
-  o.team=o.team.map(id=>{const n=Number(id);return (n&&o.owned[n])?n:0;});
+  const legacyTeam=Array.isArray(o.team)?o.team.slice(0,4):d.team.slice();
+  o.team=legacyTeam.map(id=>{const n=Number(id);return (n&&o.owned[n])?n:0;});
+  while(o.team.length<4)o.team.push(0);
+  const seenTeam=new Set();
+  o.team=o.team.map(id=>{if(!id||seenTeam.has(id))return 0;seenTeam.add(id);return id;});
   const sec=Number(o.secretary);
   o.secretary=(CMAP[sec]&&o.owned[sec])?sec:(Number(Object.keys(o.owned)[0])||9);
 
@@ -2887,7 +2891,7 @@ function openCharDetail(id,tab){
     $("btnSetTeam").onclick=()=>{
       const idx=state.team.indexOf(id);
       if(idx>=0){ state.team[idx]=0; toast("已移出編隊"); }
-      else{ const empty=state.team.indexOf(0); if(empty>=0){ state.team[empty]=id; toast("已加入出戰編隊"); } else{ state.team[4]=id; toast("已替換第5位隊員"); } }
+      else{ const empty=state.team.indexOf(0); if(empty>=0){ state.team[empty]=id; toast("已加入出戰編隊"); } else{ state.team[3]=id; toast("已替換第4位隊員"); } }
       sfx("click"); saveState(); updateTopBar(); renderBattle(); renderChars(); closeModal();
     };
   }else if(curTab==="story"){
@@ -2924,10 +2928,10 @@ function calcComboPower(ids){
 function autoBestTeam(silent){
   const owned=Object.keys(state.owned).map(Number).filter(id=>CMAP[id]).sort((a,b)=>charPower(b)-charPower(a));
   if(!owned.length) return;
-  let best=owned.slice(0,5);
+  let best=owned.slice(0,4);
   let bestPow=calcComboPower(best);
-  if(owned.length>5){
-    const rest=owned.slice(5);
+  if(owned.length>4){
+    const rest=owned.slice(4);
     const guard=rest.find(id=>CMAP[id].role==="守護"||CMAP[id].role==="重裝");
     const healer=rest.find(id=>CMAP[id].role==="輔助");
     const ctrl=rest.find(id=>CMAP[id].role==="控制");
@@ -2938,7 +2942,7 @@ function autoBestTeam(silent){
       if(p>bestPow){ best=trial; bestPow=p; }
     });
   }
-  while(best.length<5) best.push(0);
+  while(best.length<4) best.push(0);
   state.team=best;
   saveState(); updateTopBar(); renderBattle(); renderChars();
   if(!silent){ sfx("up"); toast("已配置最強共鳴編隊！戰力 "+fmtNum(teamPower())); }
@@ -2949,7 +2953,7 @@ function openTeamModal(){
   const syn=getTeamSynergies();
   const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:0 38px 6px 0">
-      <h3 style="margin:0">出戰編隊（最多5人）</h3>
+      <h3 style="margin:0">出戰編隊（最多4人）</h3>
       <button type="button" class="mini-btn cyan" id="modalAutoTeamBtn">一鍵最強</button>
     </div>
     <div class="synergy-row">${syn.syn.map(s=>`<span class="syn-tag">${s}</span>`).join("")||'<span class="syn-tag">搭配多職階可啟動共鳴</span>'}</div>
@@ -2969,7 +2973,7 @@ function openTeamModal(){
     el.onclick=()=>{
       const id=Number(el.dataset.pick),idx=state.team.indexOf(id);
       if(idx>=0) state.team[idx]=0;
-      else{ const empty=state.team.indexOf(0); if(empty>=0) state.team[empty]=id; else state.team[4]=id; }
+      else{ const empty=state.team.indexOf(0); if(empty>=0) state.team[empty]=id; else state.team[3]=id; }
       sfx("click"); saveState(); updateTopBar(); renderBattle(); renderChars(); openTeamModal();
     };
   });
@@ -3240,250 +3244,172 @@ $("btnQuickSweep").onclick=()=>{
 };
 
 function runBattle(mode){
-  if(battleBusy) return;
-  clearBattle(); clearToast(); battleBusy=true;
-  const isAbyss=mode==="abyss";
-  const ov=$("battleOverlay"); ov.classList.add("show");
-  const curLv=isAbyss?(state.abyssBest+1):state.stage;
-  const teamIds=state.team.filter(id=>id&&state.owned[id]&&CMAP[id]);
-  if(!teamIds.length){ clearBattle(); ov.classList.remove("show"); toast("請先編排出戰星靈"); return; }
-
-  const syn=getTeamSynergies();
-  const power=teamPower();
-  const enemyPow=isAbyss?abyssEnemyPower(curLv):enemyPower(curLv);
-  const bossMaxHp=Math.floor(enemyPow*(isAbyss?3.4:3.2));
-  const allyMaxHp=Math.floor(power*2.8*syn.hpMul);
-  const critRate=Math.min(0.75, 0.24 + (syn.critBonus||0));
-  const turnEnergy=24 + (syn.energyAdd||0);
-  let bossHp=bossMaxHp,allyHp=allyMaxHp,energy=35,round=0,settled=false,ultPaused=false;
-  const aceId=teamIds.find(id=>CMAP[id].rarity===5)||teamIds[0];
-
-  ov.innerHTML=`
-    <div class="b-top">
-      <span>${isAbyss?`🌀 虛數深淵・第 ${curLv} 層`:`⚔ 裂隙作戰 1-${curLv}`}</span>
-      <div class="b-ctrl-row">
-        <button type="button" class="story-skip ${state.battleSpeed===2?"on":""}" id="bSpeedBtn">${state.battleSpeed}x 倍速</button>
-        <button type="button" class="story-skip ${state.autoUlt?"on":""}" id="bAutoBtn">自動大招</button>
-        <button type="button" class="story-skip" id="battleSkip">跳過</button>
-      </div>
-    </div>
-    <div class="b-enemy" id="bEnemyWrap">
-      <div class="boss-core-wrap" id="bossOrb">${bossSvgHtml(isAbyss)}</div>
-      <div style="margin-top:6px;font-size:12px;color:#ffd0dc;font-weight:800">${isAbyss?`深淵侵蝕領主・第 ${curLv} 層`:`四級侵蝕體・星淵晶核`} ｜ 戰力 ${fmtNum(enemyPow)}</div>
-      <div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div>
-      <div style="font-size:10.5px;color:#ffb4c7;margin-top:3px" id="bossHpTxt">${fmtNum(bossHp)} / ${fmtNum(bossMaxHp)}</div>
-    </div>
-    <div>
-      <div class="b-hud-bars">
-        <div style="display:flex;justify-content:space-between"><span>特遣小隊生命</span><b id="allyHpTxt" style="color:var(--green)">100%</b></div>
-        <div class="hp-bar" style="width:100%;height:8px;margin:4px 0 6px"><div class="hp-fill ally" id="allyHpFill"></div></div>
-        <div style="display:flex;justify-content:space-between"><span>星域必殺能量（${CMAP[aceId].name}）</span><b id="ultPctTxt" style="color:var(--gold)">35%</b></div>
-        <div class="hp-bar" style="width:100%;height:7px;margin-top:4px"><div class="hp-fill energy" id="ultFill" style="width:35%"></div></div>
-      </div>
-      <div class="b-ult-bar">
-        <button type="button" class="b-ult-btn" id="btnCastUlt">⚡ 星能充能中 (35%)</button>
-      </div>
-      <div class="b-team-row">${teamIds.map(id=>`<div class="b-unit" id="bunit_${id}"><img loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""></div>`).join("")}</div>
-      <div class="b-log" id="battleLog">科芬艦隊部署完畢！${syn.syn.length?"共鳴："+syn.syn.join("、"):""}</div>
-    </div>`;
-
-  const logEl=$("battleLog"),bossFill=$("enemyHpFill"),allyFill=$("allyHpFill"),ultFill=$("ultFill"),enemyWrap=$("bEnemyWrap"),ultBtn=$("btnCastUlt");
-
-  function popNum(txt,cls){
-    const pop=document.createElement("div");
-    pop.className="dmg-pop"+(cls?" "+cls:"");
-    pop.textContent=txt;
-    pop.style.left=rand(42,66)+"%"; pop.style.top=rand(22,40)+"%";
-    enemyWrap.appendChild(pop);
-    setTimeout(()=>pop.remove(),740);
+  if(battleBusy)return;
+  clearBattle();clearToast();battleBusy=true;
+  const isAbyss=mode==="abyss",ov=$("battleOverlay");
+  ov.classList.add("show");
+  const curLv=isAbyss?state.abyssBest+1:state.stage;
+  const teamIds=state.team.filter(id=>id&&state.owned[id]&&CMAP[id]).slice(0,4);
+  if(!teamIds.length){clearBattle();ov.classList.remove("show");toast("請先編排出戰星靈");return;}
+  const syn=getTeamSynergies(),power=teamPower(),enemyPow=isAbyss?abyssEnemyPower(curLv):enemyPower(curLv);
+  const bossMaxHp=Math.floor(enemyPow*(isAbyss?3.4:3.0));
+  const roleSpeed={"刺殺":122,"突擊":116,"狙擊":112,"爆裂":108,"火力":106,"控制":102,"輔助":96,"守護":90,"重裝":86};
+  const party=teamIds.map(id=>{
+    const c=CMAP[id],own=state.owned[id],maxHp=Math.max(1000,Math.floor(charPower(id)*1.55*syn.hpMul));
+    return {id:id,name:c.name,role:c.role,power:charPower(id),speed:(roleSpeed[c.role]||100)+Math.floor((own.level||1)/20)+(c.rarity===5?2:0),maxHp:maxHp,hp:maxHp,shield:0,energy:35,defending:false};
+  });
+  const allyMaxHp=party.reduce((n,u)=>n+u.maxHp,0);
+  const aceId=teamIds.slice().sort((a,b)=>charPower(b)-charPower(a))[0];
+  const boss={speed:94,damageScale:1,phase:1,weakTurns:0};
+  let bossHp=bossMaxHp,round=1,turnIndex=0,turnQueue=[],activeId=0,sp=3,settled=false,guardFocusId=0;
+  const maxSp=5;
+  let logRows=["四人特遣隊部署完成。依 SPD 排定行動順序。"];
+  const pct=(v,m)=>Math.max(0,Math.min(100,Math.round(v/m*100)));
+  const alive=()=>party.filter(u=>u.hp>0);
+  const partyHp=()=>party.reduce((n,u)=>n+u.hp,0);
+  const actor=()=>party.find(u=>u.id===activeId&&u.hp>0);
+  function log(msg){logRows.unshift(msg);logRows=logRows.slice(0,5);const el=$("battleLog");if(el)el.innerHTML=logRows.join("<br>");}
+  function renderQueue(){
+    const el=$("battleQueue");if(!el)return;
+    el.innerHTML=turnQueue.slice(turnIndex).map(t=>{
+      if(t.type==="boss")return '<span class="turn-chip boss">BOSS</span>';
+      const u=party.find(x=>x.id===t.id);
+      return u&&u.hp>0?'<span class="turn-chip">'+escapeHtml(u.name)+'</span>':"";
+    }).join("");
   }
-  function updateHud(){
-    bossFill.style.width=Math.max(0,bossHp/bossMaxHp*100)+"%";
-    $("bossHpTxt").textContent=`${fmtNum(Math.max(0,bossHp))} / ${fmtNum(bossMaxHp)}`;
-    allyFill.style.width=Math.max(0,allyHp/allyMaxHp*100)+"%";
-    $("allyHpTxt").textContent=Math.max(0,Math.round(allyHp/allyMaxHp*100))+"%";
-    ultFill.style.width=Math.min(100,energy)+"%";
-    $("ultPctTxt").textContent=Math.min(100,Math.floor(energy))+"%";
-    if(energy>=100){
-      ultBtn.classList.add("ready");
-      ultBtn.textContent=`⚡ 釋放必殺：${CMAP[aceId].skill}！`;
-    }else{
-      ultBtn.classList.remove("ready");
-      ultBtn.textContent=`⚡ 星能充能中 (${Math.floor(energy)}%)`;
-    }
+  function setQueue(){
+    turnQueue=party.filter(u=>u.hp>0).map(u=>({type:"ally",id:u.id,speed:u.speed}));
+    turnQueue.push({type:"boss",id:0,speed:boss.speed});
+    turnQueue.sort((a,b)=>b.speed-a.speed||(a.type==="ally"?-1:1));turnIndex=0;
   }
-  function castUlt(){
-    if(settled||ultPaused||energy<100) return;
-    ultPaused=true; energy=0;
-    const c=CMAP[aceId];
-    const ultDmg=Math.floor(power*1.24*syn.atkMul*(.95+Math.random()*.15));
-    bossHp=Math.max(0,bossHp-ultDmg);
-    const cut=document.createElement("div"); cut.className="skill-cutin";
-    cut.innerHTML=`<img loading="lazy" decoding="async" src="${charThumbImage(aceId)}" onerror="imgErr(this,${aceId})" alt=""><div class="skill-banner">${c.name} ｜ ${c.skill}</div><div style="font-size:12px;color:#e4ecff;padding:0 18px;text-align:center">「${c.voices.ult}」</div>`;
-    ov.appendChild(cut);
-    sfx("ult"); speakChar(aceId,c.voices.ult,null,"ult");
-    popNum("-"+fmtNum(ultDmg)+" 暴擊！","crit");
-    logEl.innerHTML=`<span style="color:var(--gold)">★ ${c.name} 施放必殺【${c.skill}】，造成 ${fmtNum(ultDmg)} 巨額傷害！</span><br>${logEl.innerHTML}`;
-    updateHud();
-    setTimeout(()=>{
-      cut.remove(); ultPaused=false;
-      if(!settled&&bossHp<=0) finish(true);
-    },820);
+  function update(){
+    const hp=partyHp(),fill=$("enemyHpFill"),ally=$("allyHpFill");
+    if(fill)fill.style.width=pct(bossHp,bossMaxHp)+"%";
+    if($("bossHpTxt"))$("bossHpTxt").textContent=fmtNum(Math.max(0,bossHp))+" / "+fmtNum(bossMaxHp);
+    if(ally)ally.style.width=pct(hp,allyMaxHp)+"%";
+    if($("allyHpTxt"))$("allyHpTxt").textContent=pct(hp,allyMaxHp)+"%"+(party.some(u=>u.shield)?"（含護盾）":"");
+    if($("battleSpTxt"))$("battleSpTxt").textContent=sp+"/"+maxSp;
+    if($("battleRoundTxt"))$("battleRoundTxt").textContent="第 "+round+" 回合";
+    if($("battleBossPhase"))$("battleBossPhase").textContent="BOSS Phase "+boss.phase;
+    party.forEach(u=>{
+      const hpEl=$("bhp_"+u.id),enEl=$("benergy_"+u.id),card=$("bunit_"+u.id);
+      if(hpEl)hpEl.textContent="HP "+pct(u.hp,u.maxHp)+"%";
+      if(enEl)enEl.textContent="能量 "+Math.floor(u.energy)+"%";
+      if(card){card.classList.toggle("acting",u.id===activeId);card.classList.toggle("fallen",u.hp<=0);}
+    });
+    const a=actor(),active=!!a&&!settled;
+    if($("battleTurnTxt"))$("battleTurnTxt").textContent=a?"現在行動："+a.name+"（SPD "+a.speed+"）":"敵方行動中";
+    ["battleActionAttack","battleActionSkill","battleActionUlt","battleActionDefend"].forEach(id=>{const el=$(id);if(el)el.disabled=!active;});
+    if($("battleActionSkill"))$("battleActionSkill").disabled=!active||sp<1;
+    if($("battleActionUlt"))$("battleActionUlt").disabled=!active||a.energy<100;
+    renderQueue();
   }
-  ultBtn.onclick=castUlt;
-
-  function simulateSkip(){
-    if(settled) return;
-    while(round<18&&bossHp>0&&allyHp>0){
-      round++;
-      const isCrit=Math.random()<critRate;
-      bossHp=Math.max(0,bossHp-Math.floor(power*.28*syn.atkMul*(isCrit?1.45:1)));
-      energy=Math.min(100,energy+turnEnergy);
-      if(energy>=100&&bossHp>0){
-        energy=0;
-        bossHp=Math.max(0,bossHp-Math.floor(power*1.24*syn.atkMul));
-      }
-      if(bossHp<=0) break;
-      allyHp=Math.max(0,allyHp-Math.floor(enemyPow*.26*(1-syn.dmgReduce)));
-      if(syn.healTurn>0&&round%2===0&&allyHp>0) allyHp=Math.min(allyMaxHp,allyHp+Math.floor(allyMaxHp*syn.healTurn));
-    }
-    const win=bossHp<=0||(allyHp>0&&(bossHp/bossMaxHp<allyHp/allyMaxHp));
-    finish(win);
+  function pop(txt,cls){
+    const wrap=$("bEnemyWrap");if(!wrap)return;
+    const el=document.createElement("div");el.className="dmg-pop"+(cls?" "+cls:"");el.textContent=txt;
+    el.style.left=rand(42,66)+"%";el.style.top=rand(22,40)+"%";wrap.appendChild(el);setTimeout(()=>el.remove(),740);
   }
-
-  function closeBattleOverlay(){
-    stopSpeak(); ov.classList.remove("show"); ov.innerHTML=""; clearBattle(); renderBattle();
-  }
-
-  function finish(winFlag){
-    if(settled) return; settled=true; ultPaused=false; clearBattle();
-    const isWin=!!winFlag;
-    sfx(isWin?"ssr":"hit");
-    if(isWin){
+  function finish(win){
+    if(settled)return;
+    settled=true;activeId=0;clearBattle();sfx(win?"ssr":"hit");
+    if(win){
       const chips=[];
       if(isAbyss){
-        const rw=abyssReward(curLv);
-        state.gems+=rw.gems; state.starglitter+=rw.starglitter; state.fate+=rw.fate;
-        state.dust+=rw.dust; state.gold+=rw.gold;
-        state.abyssBest=Math.max(state.abyssBest,curLv);
-        state.daily.battle=(state.daily.battle||0)+1;
-        addExp(rw.exp);
-        chips.push(`✦ 原石 +${rw.gems}`,`✨ 星輝 +${rw.starglitter}`);
-        if(rw.fate) chips.push(`🎀 糾纏 +${rw.fate}`);
-        if(rw.weaponId){
-          const gW=grantWeapon(rw.weaponId,false);
-          chips.push(`⚔ ${gW.name} (${gW.isNew?"新獲得":`R${gW.refineLv}`})`);
-        }
-        chips.push(`✧ 星塵 +${fmtNum(rw.dust)}`,`🪙 金幣 +${fmtNum(rw.gold)}`);
+        const rw=abyssReward(curLv);state.gems+=rw.gems;state.starglitter+=rw.starglitter;state.fate+=rw.fate;state.dust+=rw.dust;state.gold+=rw.gold;
+        state.abyssBest=Math.max(state.abyssBest,curLv);state.daily.battle=(state.daily.battle||0)+1;addExp(rw.exp);
+        chips.push("✦ 原石 +"+rw.gems,"✨ 星輝 +"+rw.starglitter);if(rw.fate)chips.push("🎀 糾纏 +"+rw.fate);
+        if(rw.weaponId){const got=grantWeapon(rw.weaponId,false);chips.push("⚔ "+got.name+" ("+(got.isNew?"新獲得":"R"+got.refineLv)+")");}
+        chips.push("✧ 星塵 +"+fmtNum(rw.dust),"🪙 金幣 +"+fmtNum(rw.gold));
       }else{
-        const rg=340+curLv*85,rd=85+curLv*22,rm=45+curLv*6;
-        state.gold+=rg; state.dust+=rd; state.gems+=rm;
-        state.clearedStage=Math.max(state.clearedStage,curLv);
-        if(state.stage<50) state.stage++;
-        state.daily.battle=(state.daily.battle||0)+1;
-        addExp(65);
-        chips.push(`✦ 原石 +${rm}`,`🪙 金幣 +${fmtNum(rg)}`,`✨ 星塵 +${fmtNum(rd)}`,`經驗 +65`);
+        const gold=340+curLv*85,dust=85+curLv*22,gems=45+curLv*6;
+        state.gold+=gold;state.dust+=dust;state.gems+=gems;state.clearedStage=Math.max(state.clearedStage,curLv);if(state.stage<50)state.stage++;
+        state.daily.battle=(state.daily.battle||0)+1;addExp(65);
+        chips.push("✦ 原石 +"+gems,"🪙 金幣 +"+fmtNum(gold),"✨ 星塵 +"+fmtNum(dust),"經驗 +65");
       }
-      saveState(); updateTopBar(); renderWelfare(); renderChars();
-      speakChar(aceId,CMAP[aceId].voices.win,null,"win");
-      const canContinue=isAbyss||(curLv<50);
-      const nextLabel=isAbyss?`連戰第 ${curLv+1} 層`:`繼續 1-${state.stage}`;
-      ov.innerHTML=`<div style="margin:auto;text-align:center;max-width:340px;width:100%">
-        <img class="mvp-avatar" src="${charThumbImage(aceId)}" onerror="imgErr(this,${aceId})" alt="">
-        <div style="font-size:30px;font-weight:900;color:var(--gold);letter-spacing:2px">VICTORY</div>
-        <p style="font-size:13px;color:#dce5ff;margin:4px 0">${isAbyss?`成功突破虛數深淵第 ${curLv} 層！`:`成功淨化裂隙作戰 1-${curLv}`}</p>
-        <p style="font-size:11.5px;color:#ffe484;margin:4px 0 8px">MVP ${CMAP[aceId].name}：「${CMAP[aceId].voices.win}」</p>
-        <div class="reward-chips">${chips.map(c=>`<span class="reward-chip">${c}</span>`).join("")}</div>
-        <div style="display:grid;grid-template-columns:${canContinue?"1fr 1fr":"1fr"};gap:8px">
-          ${canContinue?`<button type="button" class="btn ${isAbyss?"btn-purple":"btn-cyan"}" id="battleNextBtn">${nextLabel}</button>`:""}
-          <button type="button" class="btn btn-gold" id="battleCloseBtn">返回指揮部</button>
-        </div>
-      </div>`;
-      const nxt=$("battleNextBtn");
-      if(nxt) nxt.onclick=()=>{ stopSpeak(); clearBattle(); runBattle(mode); };
-      $("battleCloseBtn").onclick=closeBattleOverlay;
+      saveState();updateTopBar();renderWelfare();renderChars();speakChar(aceId,CMAP[aceId].voices.win,null,"win");
+      const nextLabel=isAbyss?"連戰第 "+(curLv+1)+" 層":"繼續 1-"+state.stage,canNext=isAbyss||curLv<50;
+      ov.innerHTML='<div style="margin:auto;text-align:center;max-width:340px;width:100%"><img class="mvp-avatar" src="'+charThumbImage(aceId)+'" onerror="imgErr(this,'+aceId+')" alt=""><div style="font-size:30px;font-weight:900;color:var(--gold)">VICTORY</div><p style="font-size:13px;color:#dce5ff">成功完成作戰 '+(isAbyss?"深淵第 "+curLv+" 層":"1-"+curLv)+'</p><p style="font-size:11px;color:#ffe484">MVP '+escapeHtml(CMAP[aceId].name)+'：「'+escapeHtml(CMAP[aceId].voices.win)+'」</p><div class="reward-chips">'+chips.map(x=>'<span class="reward-chip">'+x+'</span>').join("")+'</div><div style="display:grid;grid-template-columns:'+(canNext?"1fr 1fr":"1fr")+';gap:8px">'+(canNext?'<button type="button" class="btn btn-cyan" id="battleNextBtn">'+nextLabel+'</button>':'')+'<button type="button" class="btn btn-gold" id="battleCloseBtn">返回指揮部</button></div></div>';
+      const next=$("battleNextBtn");if(next)next.onclick=()=>{stopSpeak();clearBattle();runBattle(mode);};$("battleCloseBtn").onclick=closeOverlay;
     }else{
-      /* 由目前大廳秘書給出動態情境診斷與快捷跳轉 */
       const diag=buildDefeatDiagnosis(enemyPow);
-      ov.innerHTML=`<div style="margin:auto;text-align:center;max-width:370px;width:100%">
-        <div style="font-size:26px;font-weight:900;color:#ff6b8a;letter-spacing:1px">作戰受挫</div>
-        <div style="font-size:11.5px;color:#b8c8eb;margin-top:3px">我方戰力 ${fmtNum(power)} ｜ 敵方戰力 ${fmtNum(enemyPow)}</div>
-        <div class="diag-card">
-          <div class="diag-head">
-            <img loading="lazy" decoding="async" src="${charThumbImage(diag.sec.id)}" onerror="imgErr(this,${diag.sec.id})" alt="${diag.sec.name}">
-            <div>
-              <b>秘書 ${diag.sec.name} 的戰術建議</b>
-              <p>「${diag.opener}」</p>
-            </div>
-          </div>
-          <div class="diag-list">
-            ${diag.items.map((it,idx)=>`<div class="diag-item"><div><b>${it.title}</b><small>${it.desc}</small></div><button type="button" class="mini-btn ${it.btnCls||""}" data-diag="${idx}">${it.btn}</button></div>`).join("")}
-          </div>
-        </div>
-        <button type="button" class="btn btn-dark" id="battleCloseBtn" style="width:100%">返回指揮部</button>
-      </div>`;
-      ov.querySelectorAll("[data-diag]").forEach(btn=>{
-        btn.onclick=()=>{
-          const it=diag.items[Number(btn.dataset.diag)];
-          closeBattleOverlay();
-          if(it&&typeof it.act==="function") it.act();
-        };
-      });
-      $("battleCloseBtn").onclick=closeBattleOverlay;
+      ov.innerHTML='<div style="margin:auto;text-align:center;max-width:370px;width:100%"><div style="font-size:26px;font-weight:900;color:#ff6b8a">作戰受挫</div><div style="font-size:11.5px;color:#b8c8eb">我方戰力 '+fmtNum(power)+' ｜ 敵方戰力 '+fmtNum(enemyPow)+'</div><div class="diag-card"><div class="diag-head"><img src="'+charThumbImage(diag.sec.id)+'" alt="'+escapeHtml(diag.sec.name)+'"><div><b>秘書 '+escapeHtml(diag.sec.name)+' 的戰術建議</b><p>「'+escapeHtml(diag.opener)+'」</p></div></div></div><button type="button" class="btn btn-dark" id="battleCloseBtn" style="width:100%">返回指揮部</button></div>';
+      $("battleCloseBtn").onclick=closeOverlay;
     }
   }
-
-  function step(){
-    if(settled||ultPaused) return;
-    round++;
-    const unitId=teamIds[(round-1)%teamIds.length],c=CMAP[unitId];
-    document.querySelectorAll(".b-unit").forEach(u=>u.classList.remove("acting"));
-    const uEl=$("bunit_"+unitId); if(uEl) uEl.classList.add("acting");
-
-    const isCrit=Math.random()<critRate;
-    const dmg=Math.floor(power*.28*syn.atkMul*(isCrit?1.45:1)*(.9+Math.random()*.2));
-    bossHp=Math.max(0,bossHp-dmg);
-    energy=Math.min(100,energy+turnEnergy);
-    const orb=$("bossOrb");
-    if(orb){ orb.classList.add("hit"); setTimeout(()=>orb.classList.remove("hit"),120); }
-    sfx("hit");
-    popNum("-"+fmtNum(dmg)+(isCrit?"!":""),isCrit?"crit":"");
-    logEl.innerHTML=`回合 ${round}：${c.name} 攻擊造成 ${fmtNum(dmg)} 傷害。<br>${logEl.innerHTML}`;
-
-    if(bossHp<=0){ updateHud(); finish(true); return; }
-
-    const bossDmg=Math.floor(enemyPow*.26*(1-syn.dmgReduce)*(.9+Math.random()*.2));
-    allyHp=Math.max(0,allyHp-bossDmg);
-    if(syn.healTurn>0&&round%2===0&&allyHp>0){
-      const heal=Math.floor(allyMaxHp*syn.healTurn);
-      allyHp=Math.min(allyMaxHp,allyHp+heal);
-      popNum("+"+fmtNum(heal),"heal");
-      logEl.innerHTML=`<span style="color:var(--green)">生機共振觸發，全隊回復 ${fmtNum(heal)} 生命。</span><br>${logEl.innerHTML}`;
+  function closeOverlay(){stopSpeak();ov.classList.remove("show");ov.innerHTML="";clearBattle();renderBattle();}
+  function hurtBoss(u,mult,label){
+    const crit=Math.random()<Math.min(.7,.08+getTeamWeaponBonuses().critPct/100);
+    const dmg=Math.max(1,Math.floor(u.power*mult*syn.atkMul*(crit?1.45:1)*(.94+Math.random()*.12)));
+    bossHp=Math.max(0,bossHp-dmg);log(u.name+" "+label+"，造成 "+fmtNum(dmg)+" 傷害"+(crit?"（暴擊）":"")+"。");pop("-"+fmtNum(dmg),crit?"crit":"");
+    if(boss.phase===1&&bossHp<=bossMaxHp*.5){boss.phase=2;boss.damageScale=1.35;log("BOSS 進入第二階段！攻勢提升。");}
+    update();if(bossHp<=0)finish(true);
+  }
+  function enemyTurn(){
+    const live=alive();if(!live.length){finish(false);return;}
+    let target=null;
+    if(guardFocusId){target=party.find(u=>u.id===guardFocusId&&u.hp>0)||null;guardFocusId=0;}
+    if(!target){const guards=live.filter(u=>["守護","重裝"].includes(u.role));target=guards.length&&Math.random()<.45?guards[rand(0,guards.length-1)]:live[rand(0,live.length-1)];}
+    const controlled=boss.weakTurns>0;
+    const raw=Math.max(1,Math.floor(enemyPow*.22*boss.damageScale*(1-(syn.dmgReduce||0))*(controlled?.7:1)*(.92+Math.random()*.16)));
+    if(controlled)boss.weakTurns--;
+    const incoming=target.defending?Math.floor(raw*.45):raw;target.defending=false;
+    const absorbed=Math.min(target.shield,incoming);target.shield-=absorbed;
+    const taken=incoming-absorbed;target.hp=Math.max(0,target.hp-taken);
+    log("BOSS 攻擊 "+target.name+"，造成 "+fmtNum(taken)+" 傷害"+(absorbed?"（護盾吸收 "+fmtNum(absorbed)+"）":"")+"。");
+    pop("-"+fmtNum(taken));sfx("hit");update();if(!alive().length)finish(false);
+  }
+  function takeAction(kind,u){
+    const c=CMAP[u.id];
+    if(kind==="skill"&&sp<1){toast("戰技點不足");return false;}
+    if(kind==="ult"&&u.energy<100){toast("終結技能量尚未充滿");return false;}
+    if(kind==="attack"){hurtBoss(u,.28,"普通攻擊");sp=Math.min(maxSp,sp+1);u.energy=Math.min(100,u.energy+28);}
+    else if(kind==="skill"){
+      sp--;u.energy=Math.min(100,u.energy+18);
+      if(u.role==="輔助"){
+        let healed=0;party.filter(x=>x.hp>0).forEach(x=>{const before=x.hp;x.hp=Math.min(x.maxHp,x.hp+Math.floor(x.maxHp*.22));healed+=x.hp-before;});
+        log(u.name+" 施放【"+c.skill+"】，全隊回復 "+fmtNum(healed)+" 生命。");pop("全隊回復","heal");
+      }else if(["守護","重裝"].includes(u.role)){
+        let shield=0;party.filter(x=>x.hp>0).forEach(x=>{const amount=Math.floor(x.maxHp*.2);x.shield+=amount;shield+=amount;});guardFocusId=u.id;
+        log(u.name+" 施放【"+c.skill+"】，建立總量 "+fmtNum(shield)+" 的護盾。");
+      }else if(u.role==="控制"){hurtBoss(u,.42,"戰技【"+c.skill+"】");boss.weakTurns=1;log("控制效果生效：BOSS 下次攻擊傷害降低。");}
+      else hurtBoss(u,.58,"戰技【"+c.skill+"】");
+      sfx("up");
+    }else if(kind==="ult"){u.energy=0;hurtBoss(u,.92,"終結技【"+c.skill+"】");sfx("ult");speakChar(u.id,c.voices.ult,null,"ult");}
+    else if(kind==="defend"){u.defending=true;u.energy=Math.min(100,u.energy+16);log(u.name+" 防禦，下次受到傷害降低55%。");}
+    return true;
+  }
+  function advance(){
+    if(settled)return;
+    while(turnIndex>=turnQueue.length){round++;if(round>12){finish(bossHp<=0);return;}setQueue();}
+    const entry=turnQueue[turnIndex];if(!entry){finish(false);return;}
+    if(entry.type==="boss"){activeId=0;update();enemyTurn();if(!settled){turnIndex++;advance();}return;}
+    const u=party.find(x=>x.id===entry.id&&x.hp>0);if(!u){turnIndex++;advance();return;}
+    activeId=u.id;update();
+  }
+  function autoChoice(u){return u.energy>=100?"ult":(sp>0&&["輔助","守護","重裝","控制"].includes(u.role)?"skill":(sp>0&&bossHp>bossMaxHp*.35?"skill":"attack"));}
+  function skipBattle(){
+    if(settled)return;let guard=0;
+    while(!settled&&guard<160){
+      guard++;
+      if(turnIndex>=turnQueue.length){round++;if(round>12){finish(bossHp<=0);break;}setQueue();}
+      const entry=turnQueue[turnIndex];if(!entry){finish(false);break;}
+      if(entry.type==="boss"){activeId=0;enemyTurn();turnIndex++;}
+      else{const u=party.find(x=>x.id===entry.id&&x.hp>0);if(!u){turnIndex++;continue;}activeId=u.id;takeAction(autoChoice(u),u);turnIndex++;}
     }
-    updateHud();
-    if(allyHp<=0){ finish(false); return; }
-    if(energy>=100&&state.autoUlt){ setTimeout(()=>{ if(!settled&&!ultPaused) castUlt(); },140); }
-    if(round>=18){ finish(bossHp/bossMaxHp < allyHp/allyMaxHp); }
+    if(!settled&&guard>=160)finish(false);
   }
-
-  function restartLoop(){
-    if(battleTimer) clearInterval(battleTimer);
-    battleTimer=setInterval(step,state.battleSpeed===2?340:640);
+  const actionBar='<div class="battle-actions"><button type="button" class="battle-action-btn attack" id="battleActionAttack">⚔ 普通攻擊</button><button type="button" class="battle-action-btn skill" id="battleActionSkill">✦ 戰技（消耗1 SP）</button><button type="button" class="battle-action-btn ult" id="battleActionUlt" disabled>✧ 終結技（100能量）</button><button type="button" class="battle-action-btn defend" id="battleActionDefend">🛡 防禦</button></div>';
+  ov.innerHTML='<div class="b-top"><span>'+(isAbyss?"🌀 虛數深淵・第 "+curLv+" 層":"⚔ 裂隙作戰 1-"+curLv)+'</span><div class="b-ctrl-row"><span class="story-skip" id="battleBossPhase">BOSS Phase 1</span><button type="button" class="story-skip" id="battleSkip">自動結算</button></div></div><div class="b-enemy" id="bEnemyWrap"><div class="boss-core-wrap" id="bossOrb">'+bossSvgHtml(isAbyss)+'</div><div style="margin-top:6px;font-size:12px;color:#ffd0dc;font-weight:800">'+(isAbyss?"深淵侵蝕領主":"四級侵蝕體・星淵晶核")+' ｜ 戰力 '+fmtNum(enemyPow)+'</div><div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div><div style="font-size:10.5px;color:#ffb4c7" id="bossHpTxt">'+fmtNum(bossHp)+' / '+fmtNum(bossMaxHp)+'</div></div><div><div class="b-hud-bars"><div style="display:flex;justify-content:space-between"><span>特遣小隊生命</span><b id="allyHpTxt" style="color:var(--green)">100%</b></div><div class="hp-bar" style="width:100%;height:8px;margin:4px 0 6px"><div class="hp-fill ally" id="allyHpFill"></div></div><div style="display:flex;justify-content:space-between"><span id="battleTurnTxt">等待行動</span><b><span id="battleRoundTxt">第1回合</span> ｜ SP <span id="battleSpTxt">3/5</span></b></div><div id="battleQueue" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"></div></div><div class="b-team-row">'+party.map(u=>'<div class="b-unit" id="bunit_'+u.id+'"><img loading="lazy" decoding="async" src="'+charThumbImage(u.id)+'" onerror="imgErr(this,'+u.id+')" alt=""><div class="b-unit-meta"><b>'+escapeHtml(u.name)+'</b><small id="bhp_'+u.id+'">HP 100%</small><small id="benergy_'+u.id+'">能量 35%</small></div></div>').join("")+'</div>'+actionBar+'<div class="b-log" id="battleLog">'+logRows[0]+'</div></div>';
+  function act(kind){
+    const u=actor();if(!u||settled)return;
+    if(takeAction(kind,u)&&!settled){turnIndex++;update();advance();}
   }
-  $("bSpeedBtn").onclick=()=>{
-    state.battleSpeed=state.battleSpeed===2?1:2;
-    $("bSpeedBtn").textContent=state.battleSpeed+"x 倍速";
-    $("bSpeedBtn").classList.toggle("on",state.battleSpeed===2);
-    saveState(); restartLoop();
-  };
-  $("bAutoBtn").onclick=()=>{
-    state.autoUlt=!state.autoUlt;
-    $("bAutoBtn").classList.toggle("on",state.autoUlt);
-    saveState();
-    if(state.autoUlt&&energy>=100&&!ultPaused) castUlt();
-  };
-  $("battleSkip").onclick=simulateSkip;
-  restartLoop();
+  $("battleActionAttack").onclick=()=>act("attack");
+  $("battleActionSkill").onclick=()=>act("skill");
+  $("battleActionUlt").onclick=()=>act("ult");
+  $("battleActionDefend").onclick=()=>act("defend");
+  $("battleSkip").onclick=skipBattle;
+  setQueue();update();advance();
 }
 
 /* ========== 福利（七日簽到＋每日任務一鍵領取全部＋免費兌換所） ========== */
