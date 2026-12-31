@@ -66,14 +66,24 @@ jobs:
               localStorage.setItem('huanYuRPG_v10', JSON.stringify({
                 schemaVersion: 2,
                 playerLv: 1,
-                owned: {9: {level: 1, con: 0, aff: 10}},
+                owned: {
+                  9: {level: 1, con: 0, aff: 10},
+                  8: {level: 1, con: 0, aff: 0},
+                  11: {level: 1, con: 0, aff: 0},
+                  6: {level: 1, con: 0, aff: 0},
+                  5: {level: 1, con: 0, aff: 0}
+                },
+                team: [9, 8, 11, 6, 5],
                 voiceMode: 'local',
                 voiceOn: false
               }));
             });
             await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
             await page.waitForSelector('#view-lobby', {state:'visible',timeout:20000});
-            await page.waitForFunction(() => window.CHARS?.length === 15, {timeout:20000}).catch(()=>{});
+            const migratedSave = await page.evaluate(() => JSON.parse(localStorage.getItem('huanYuRPG_v10') || '{}'));
+            if (migratedSave.schemaVersion !== 3) throw new Error('Save schema did not migrate to v3');
+            if (!Array.isArray(migratedSave.team) || migratedSave.team.length !== 4) throw new Error('Legacy five-member save did not migrate to four slots');
+            if (!migratedSave.owned || !migratedSave.owned[5]) throw new Error('Migration deleted the fifth owned character');
             const dataCount = await page.evaluate(() => document.querySelectorAll('img').length);
             for (const view of ['wish','char','battle','welfare','rank']) {
               const button = page.locator('[data-view="'+view+'"]').first();
@@ -100,7 +110,7 @@ jobs:
             if (await page.locator('#teamStrip .team-slot').count() !== 4) throw new Error('Main formation must show exactly four slots');
             await page.locator('#teamStrip .team-slot').first().click();
             await page.locator('#modalAutoTeamBtn').click();
-            if (await page.locator('.team-strip .team-slot').count() !== 4) throw new Error('Team editor must keep exactly four slots');
+            if (await page.locator('#modal .team-strip .team-slot').count() !== 4) throw new Error('Team editor must keep exactly four slots');
             await page.locator('.modal-close').first().click();
             // Main-story branch rewards must be granted only once, including on replay.
             await page.locator('#storyList [data-bstory="1"]').click();
