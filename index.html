@@ -424,6 +424,314 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .skill-cutin{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(8,12,28,.86);backdrop-filter:blur(5px);pointer-events:none}
 .skill-cutin img{width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid var(--gold);box-shadow:0 0 30px rgba(255,216,102,.8)}
 .skill-banner{padding:11px 24px;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);background:linear-gradient(90deg,transparent,rgba(255,216,102,.25),transparent);font-size:20px;font-weight:900;letter-spacing:2px;color:var(--gold);text-shadow:0 0 16px rgba(255,216,102,.85);text-align:center}
+
+/* Premium tactical battle presentation */
+#battleOverlay{
+  --combat-cyan:#74e7ff;
+  --combat-gold:#ffe19a;
+  --combat-violet:#c5a2ff;
+  --combat-panel:rgba(8,18,36,.88);
+  --combat-line:rgba(142,205,255,.2);
+  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  justify-content:center;
+  gap:0;
+  background:
+    radial-gradient(ellipse at 50% 28%,rgba(22,74,127,.52),transparent 44%),
+    radial-gradient(ellipse at 12% 78%,rgba(91,48,143,.22),transparent 42%),
+    radial-gradient(ellipse at 92% 66%,rgba(20,119,151,.16),transparent 38%),
+    linear-gradient(180deg,#071426 0%,#040914 58%,#02050c 100%);
+}
+#battleOverlay::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.22;
+  background-image:
+    linear-gradient(rgba(114,213,255,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(114,213,255,.08) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent);
+}
+#battleOverlay .battle-shell{
+  position:relative;
+  isolation:isolate;
+  width:min(100%,640px);
+  min-height:0;
+  max-height:100%;
+  margin:auto;
+  display:grid;
+  grid-template-rows:auto minmax(250px,1fr) auto auto auto;
+  gap:10px;
+}
+#battleOverlay .b-top{
+  min-height:48px;
+  padding:8px 11px;
+  border:1px solid rgba(129,209,255,.23);
+  border-radius:14px;
+  background:linear-gradient(110deg,rgba(10,30,57,.96),rgba(12,19,43,.9));
+  box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06);
+}
+.b-title-stack{display:flex;flex-direction:column;gap:3px;min-width:0}
+.b-title-stack small{font-size:8px;letter-spacing:1.6px;color:#8dbbd4;font-weight:900}
+.b-title-stack strong{font-size:13px;letter-spacing:.35px;color:#f0f7ff;white-space:nowrap}
+#battleOverlay .b-ctrl-row{align-items:center;gap:6px}
+#battleOverlay .b-ctrl-row .story-skip{
+  min-height:34px;
+  padding:6px 9px;
+  border-radius:9px;
+  border:1px solid rgba(140,213,255,.2);
+  background:rgba(115,186,226,.08);
+  color:#c3e5f5;
+  font-size:9px;
+  font-weight:800;
+}
+#battleOverlay .b-ctrl-row .battle-auto-btn{color:var(--combat-gold);border-color:rgba(255,225,154,.27);background:rgba(255,197,102,.08)}
+#battleOverlay .b-enemy{
+  min-height:250px;
+  overflow:hidden;
+  isolation:isolate;
+  border-radius:20px;
+  border:1px solid rgba(132,202,255,.27);
+  padding:12px 14px 13px;
+  justify-content:flex-start;
+  gap:3px;
+  background:
+    radial-gradient(ellipse at 50% 40%,rgba(54,128,187,.23),transparent 48%),
+    linear-gradient(160deg,rgba(14,35,67,.9),rgba(5,13,28,.96) 70%);
+  box-shadow:0 18px 46px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.08);
+}
+#battleOverlay .b-enemy::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:min(74vw,410px);
+  aspect-ratio:1;
+  left:50%;
+  top:42%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:1px solid rgba(111,211,255,.12);
+  box-shadow:0 0 0 18px rgba(111,211,255,.025),0 0 0 44px rgba(111,211,255,.02),0 0 90px rgba(54,164,226,.16);
+}
+#battleOverlay .b-enemy::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  opacity:.32;
+  pointer-events:none;
+  background:linear-gradient(115deg,transparent 28%,rgba(119,215,255,.08) 48%,transparent 68%);
+}
+.boss-scene-orbit{
+  position:absolute;
+  z-index:-1;
+  width:214px;height:214px;
+  left:50%;top:41%;
+  border:1px dashed rgba(123,221,255,.22);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  animation:spin 32s linear infinite;
+}
+.boss-scene-orbit::before,.boss-scene-orbit::after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  border:1px solid rgba(204,168,255,.18);
+}
+.boss-scene-orbit::before{inset:17px;transform:rotate(45deg) scaleX(.72)}
+.boss-scene-orbit::after{inset:35px;border-style:dotted;transform:rotate(-35deg) scaleX(1.2)}
+.boss-scene-label{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:8px;
+  letter-spacing:1.45px;
+  color:#83afca;
+  font-weight:900;
+}
+.boss-scene-label span:last-child{color:#ffb8ca}
+#battleOverlay .boss-core-wrap{
+  width:clamp(150px,28vw,205px);
+  height:clamp(150px,28vw,205px);
+  margin:-2px auto -1px;
+  filter:drop-shadow(0 0 18px rgba(77,197,255,.45)) drop-shadow(0 0 40px rgba(108,111,255,.2));
+}
+#battleOverlay .boss-svg{width:100%;height:100%;overflow:visible}
+#battleOverlay .boss-ring-a{animation-duration:18s}
+#battleOverlay .boss-ring-b{animation-duration:12s}
+.b-boss-heading{
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  margin-top:-2px;
+}
+.b-boss-heading small{font-size:8px;letter-spacing:1.8px;color:#87aac7;font-weight:900}
+.b-boss-heading strong{font-size:16px;letter-spacing:1.2px;color:#f1f7ff;text-shadow:0 2px 16px rgba(107,197,255,.26)}
+.b-boss-heading span{font-size:9px;color:#9cb6ce}
+.boss-health-block{width:100%;max-width:430px;margin:6px auto 0}
+.boss-health-row{display:flex;justify-content:space-between;align-items:center;color:#a9c7dd;font-size:9px;font-weight:800}
+.boss-health-row b{color:#ffb5c8;font-size:10px;font-variant-numeric:tabular-nums}
+#battleOverlay .boss-health-block .hp-bar{width:100%;height:9px;margin-top:5px;background:rgba(0,0,0,.42);border-color:rgba(255,140,170,.28)}
+#battleOverlay .boss-health-block .hp-fill{background:linear-gradient(90deg,#b92e67,#ff6c91 62%,#ffd0a5);box-shadow:0 0 12px rgba(255,96,143,.45)}
+#battleOverlay .boss-weakness{
+  margin-top:6px;
+  text-align:center;
+  font-size:9px;
+  line-height:1.4;
+  color:#d3edfa;
+  letter-spacing:.35px;
+}
+#battleOverlay .break-track{height:6px;max-width:430px;width:100%;margin:5px auto 1px;background:rgba(0,0,0,.45);border-color:rgba(184,156,255,.22)}
+#battleOverlay .break-fill{background:linear-gradient(90deg,#74d8ff,#a79aff,#ffca92);box-shadow:0 0 10px rgba(165,153,255,.36)}
+#battleOverlay .break-caption{text-align:center;font-size:8px;color:#b7c4ed;letter-spacing:.45px}
+#battleOverlay .b-command-panel{
+  padding:9px 10px 10px;
+  border-radius:17px;
+  border:1px solid rgba(131,202,255,.2);
+  background:linear-gradient(145deg,rgba(12,26,49,.94),rgba(7,13,28,.96));
+  box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.045);
+}
+.b-squad-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.b-squad-heading div:first-child{display:flex;flex-direction:column;gap:2px}
+.b-squad-heading small{font-size:7px;letter-spacing:1.6px;color:#7da8c3;font-weight:900}
+.b-squad-heading strong{font-size:12px;color:#edf6ff;letter-spacing:.5px}
+.b-squad-heading #allyHpTxt{font-size:10px;color:#83e9cf;font-weight:900;font-variant-numeric:tabular-nums}
+#battleOverlay .b-squad-hp .hp-bar{width:100%;height:5px;margin:0 0 8px;border:0;background:rgba(0,0,0,.42)}
+#battleOverlay .b-squad-hp .hp-fill.ally{background:linear-gradient(90deg,#2cbf9d,#79e5cf);box-shadow:0 0 10px rgba(65,219,185,.3)}
+.b-round-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.b-round-strip .b-turn-text{font-size:10px;font-weight:800;color:#d9eafa}
+.b-round-strip .b-round-meta{font-size:9px;color:#a8c7dd;font-weight:800;white-space:nowrap}
+#battleOverlay #battleQueue{min-height:18px;gap:4px!important;margin:0 0 7px!important;align-items:center}
+#battleOverlay .turn-chip{font-size:8px;padding:3px 7px;border-radius:6px;background:rgba(104,208,255,.1);border-color:rgba(104,208,255,.24);color:#c3edff}
+#battleOverlay .turn-chip.boss{background:rgba(255,93,137,.1);border-color:rgba(255,93,137,.3);color:#ffc2d2}
+#battleOverlay .b-team-row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+  justify-content:stretch;
+  margin:0;
+}
+#battleOverlay .b-unit{
+  width:100%;
+  height:clamp(122px,17vh,150px);
+  max-width:none;
+  min-width:0;
+  flex:none;
+  position:relative;
+  border-radius:12px;
+  border:1px solid rgba(125,183,220,.28);
+  background:linear-gradient(150deg,#172b46,#081224);
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 7px 14px rgba(0,0,0,.2);
+  transition:transform .18s,border-color .18s,box-shadow .18s,filter .18s;
+}
+#battleOverlay .b-unit img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;object-position:center 16%;
+  filter:saturate(.9) contrast(1.04);
+}
+#battleOverlay .b-unit::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,10,22,.58) 0%,transparent 34%,rgba(3,9,19,.15) 50%,rgba(3,8,17,.96) 100%);
+}
+#battleOverlay .b-unit-top{
+  position:absolute;z-index:2;top:5px;left:5px;right:5px;
+  display:flex;justify-content:space-between;align-items:center;gap:3px;
+}
+#battleOverlay .b-unit-top span{
+  max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:3px 5px;border-radius:5px;
+  background:rgba(4,12,25,.78);border:1px solid rgba(255,255,255,.13);
+  color:#e8f5ff;font-size:7px;font-weight:900;
+}
+#battleOverlay .b-unit-top .b-element-tag{color:#ffe5a6}
+#battleOverlay .b-unit-meta{
+  z-index:2;position:absolute;left:5px;right:5px;bottom:6px;
+  padding:0;background:none;display:flex;flex-direction:column;gap:3px;text-align:left;
+}
+#battleOverlay .b-unit-meta b{
+  font-size:9px;color:#fff;font-weight:900;text-shadow:0 1px 6px #000;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#battleOverlay .b-unit-meta small{font-size:7px;color:#c5dfef;line-height:1.2}
+#battleOverlay .b-unit-meta .b-element-tag{display:none}
+#battleOverlay .b-unit.acting{
+  transform:translateY(-4px);
+  border:1px solid #9af0ff;
+  box-shadow:0 0 0 1px rgba(116,231,255,.28),0 0 20px rgba(82,204,255,.32),inset 0 0 20px rgba(93,210,255,.13);
+}
+#battleOverlay .b-unit.acting::before{
+  content:"行動中";position:absolute;z-index:4;left:50%;top:-1px;transform:translate(-50%,-50%);
+  padding:3px 7px;border-radius:999px;background:#a4f0ff;color:#062033;
+  font-size:7px;font-weight:1000;white-space:nowrap;box-shadow:0 0 12px rgba(116,231,255,.45);
+}
+#battleOverlay .b-unit.fallen{opacity:.42;filter:grayscale(1);border-color:rgba(255,255,255,.12)}
+#battleOverlay .b-unit.fallen::before{
+  content:"戰鬥不能";position:absolute;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);
+  white-space:nowrap;color:#ffc0cf;font-size:8px;font-weight:900;text-shadow:0 1px 6px #000;
+}
+#battleOverlay .battle-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#battleOverlay .battle-action-btn{
+  display:flex;align-items:center;justify-content:flex-start;gap:9px;
+  min-width:0;min-height:56px;padding:8px 11px;
+  border-radius:13px;border:1px solid rgba(151,203,233,.2);
+  color:#edf8ff;background:linear-gradient(145deg,rgba(25,45,72,.96),rgba(8,18,34,.96));
+  box-shadow:0 6px 16px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);
+  text-align:left;transition:transform .12s,filter .12s,border-color .12s;
+}
+#battleOverlay .battle-action-btn:active:not(:disabled){transform:translateY(1px) scale(.985);filter:brightness(1.2)}
+#battleOverlay .battle-action-btn:disabled{opacity:.3;filter:grayscale(.7);box-shadow:none}
+.battle-action-glyph{
+  flex:0 0 34px;height:34px;display:grid;place-items:center;
+  border-radius:10px;background:rgba(115,205,255,.12);
+  color:#a9eeff;font-size:18px;box-shadow:inset 0 0 0 1px rgba(148,220,255,.15);
+}
+.battle-action-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.battle-action-copy b{font-size:11px;line-height:1.1;color:#f4f8ff}
+.battle-action-copy small{font-size:8px;color:#9ebad0;white-space:nowrap}
+#battleOverlay .battle-action-btn.attack{border-color:rgba(116,220,255,.35)}
+#battleOverlay .battle-action-btn.skill{border-color:rgba(180,143,255,.4)}
+#battleOverlay .battle-action-btn.skill .battle-action-glyph{color:#d0b1ff;background:rgba(166,121,255,.14)}
+#battleOverlay .battle-action-btn.ult{border-color:rgba(255,210,127,.42);background:linear-gradient(145deg,rgba(78,53,38,.96),rgba(25,18,28,.98))}
+#battleOverlay .battle-action-btn.ult .battle-action-glyph{color:#ffe5a7;background:rgba(255,193,92,.15)}
+#battleOverlay .battle-action-btn.defend{border-color:rgba(105,216,190,.32)}
+#battleOverlay .battle-action-btn.defend .battle-action-glyph{color:#9bf0d3;background:rgba(74,205,170,.13)}
+.b-log-frame{
+  overflow:hidden;border:1px solid rgba(127,186,224,.17);border-radius:12px;
+  background:rgba(4,10,21,.82);box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.b-log-head{
+  display:flex;justify-content:space-between;padding:6px 9px 0;
+  font-size:7px;letter-spacing:1.45px;color:#82abc3;font-weight:900;
+}
+.b-log-head span{color:#577890}
+#battleOverlay .b-log{
+  height:42px;min-height:42px;padding:5px 9px 7px;
+  border:0;border-radius:0;background:transparent;
+  color:#c3d8e9;font-size:9px;line-height:1.45;
+}
+@media (min-width:560px){
+  #battleOverlay .battle-shell{grid-template-rows:auto minmax(300px,1fr) auto auto auto}
+  #battleOverlay .b-enemy{min-height:300px}
+  #battleOverlay .battle-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #battleOverlay .battle-action-btn{min-height:64px;padding:9px}
+}
+@media (max-height:740px){
+  #battleOverlay{padding-top:8px;padding-bottom:8px}
+  #battleOverlay .battle-shell{gap:7px}
+  #battleOverlay .b-enemy{min-height:220px;padding:8px 12px}
+  #battleOverlay .boss-core-wrap{width:clamp(132px,24vw,165px);height:clamp(132px,24vw,165px)}
+  #battleOverlay .b-unit{height:clamp(104px,15vh,122px)}
+  #battleOverlay .battle-action-btn{min-height:48px}
+  #battleOverlay .b-command-panel{padding:7px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  #battleOverlay .boss-scene-orbit,#battleOverlay .boss-ring-a,#battleOverlay .boss-ring-b,#battleOverlay .boss-eye{animation:none!important}
+}
+
 @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-64px) scale(1.25)}}
 .heart-pop{position:fixed;pointer-events:none;z-index:280;font-size:19px;animation:floatUp .85s forwards}
 #toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:320;background:rgba(10,14,28,.96);border:1px solid var(--gold);color:var(--gold);padding:6px 15px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
@@ -3488,8 +3796,8 @@ function runBattle(mode){
     }
     if(!settled&&guard>=160)finish(false);
   }
-  const actionBar='<div class="battle-actions"><button type="button" class="battle-action-btn attack" id="battleActionAttack">⚔ 普通攻擊</button><button type="button" class="battle-action-btn skill" id="battleActionSkill">✦ 戰技（消耗1 SP）</button><button type="button" class="battle-action-btn ult" id="battleActionUlt" disabled>✧ 終結技（100能量）</button><button type="button" class="battle-action-btn defend" id="battleActionDefend">🛡 防禦</button></div>';
-  ov.innerHTML='<div class="b-top"><span>'+(isAbyss?"🌀 虛數深淵・第 "+curLv+" 層":"⚔ 裂隙作戰 1-"+curLv)+'</span><div class="b-ctrl-row"><span class="story-skip" id="battleBossPhase">BOSS Phase 1</span><button type="button" class="story-skip" id="battleSkip">自動結算</button></div></div><div class="b-enemy" id="bEnemyWrap"><div class="boss-core-wrap" id="bossOrb">'+bossSvgHtml(isAbyss)+'</div><div style="margin-top:6px;font-size:12px;color:#ffd0dc;font-weight:800">'+(isAbyss?"深淵侵蝕領主":"四級侵蝕體・星淵晶核")+' ｜ 戰力 '+fmtNum(enemyPow)+'</div><div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div><div style="font-size:10.5px;color:#ffb4c7" id="bossHpTxt">'+fmtNum(bossHp)+' / '+fmtNum(bossMaxHp)+'</div><div class="boss-weakness" id="bossWeaknessTxt">BOSS屬性：'+ELEMENTS[bossElement].icon+elementLabel(bossElement)+' ｜ 弱點：'+bossWeaknesses.map(e=>ELEMENTS[e].icon+elementLabel(e)).join("／")+'</div><div class="break-track"><div class="break-fill" id="bossBreakFill"></div></div><div class="break-caption" id="bossBreakTxt">韌性 100/100</div></div><div><div class="b-hud-bars"><div style="display:flex;justify-content:space-between"><span>特遣小隊生命</span><b id="allyHpTxt" style="color:var(--green)">100%</b></div><div class="hp-bar" style="width:100%;height:8px;margin:4px 0 6px"><div class="hp-fill ally" id="allyHpFill"></div></div><div style="display:flex;justify-content:space-between"><span id="battleTurnTxt">等待行動</span><b><span id="battleRoundTxt">第1回合</span> ｜ SP <span id="battleSpTxt">3/5</span></b></div><div id="battleQueue" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"></div></div><div class="b-team-row">'+party.map(u=>'<div class="b-unit" id="bunit_'+u.id+'"><img loading="lazy" decoding="async" src="'+charThumbImage(u.id)+'" onerror="imgErr(this,'+u.id+')" alt=""><div class="b-unit-meta"><b>'+escapeHtml(u.name)+'</b><small class="b-element-tag">'+ELEMENTS[CMAP[u.id].element].icon+elementLabel(CMAP[u.id].element)+'</small><small id="bhp_'+u.id+'">HP 100%</small><small id="benergy_'+u.id+'">能量 35%</small></div></div>').join("")+'</div>'+actionBar+'<div class="b-log" id="battleLog">'+logRows[0]+'</div></div>';
+  const actionBar='<div class="battle-actions"><button type="button" class="battle-action-btn attack" id="battleActionAttack"><span class="battle-action-glyph">⚔</span><span class="battle-action-copy"><b>普通攻擊</b><small>回復 1 SP・回能</small></span></button><button type="button" class="battle-action-btn skill" id="battleActionSkill"><span class="battle-action-glyph">✦</span><span class="battle-action-copy"><b>角色戰技</b><small>消耗 1 SP</small></span></button><button type="button" class="battle-action-btn ult" id="battleActionUlt" disabled><span class="battle-action-glyph">✧</span><span class="battle-action-copy"><b>終結技</b><small>需要 100 能量</small></span></button><button type="button" class="battle-action-btn defend" id="battleActionDefend"><span class="battle-action-glyph">◈</span><span class="battle-action-copy"><b>戰術防禦</b><small>下次傷害降低 55%</small></span></button></div>';
+  ov.innerHTML='<div class="battle-shell"><header class="b-top"><div class="b-title-stack"><small>COFFIN PROTOCOL / TACTICAL LINK</small><strong>'+(isAbyss?"🌀 虛數深淵・第 "+curLv+" 層":"⚔ 裂隙作戰 1-"+curLv)+'</strong></div><div class="b-ctrl-row"><span class="story-skip" id="battleBossPhase">BOSS Phase 1</span><button type="button" class="story-skip battle-auto-btn" id="battleSkip">Ⅱ 自動結算</button></div></header><section class="b-enemy" id="bEnemyWrap"><div class="boss-scene-label"><span>HOSTILE ENTITY / CLASS IV</span><span>THREAT LEVEL : CRITICAL</span></div><div class="boss-scene-orbit"></div><div class="boss-core-wrap" id="bossOrb">'+bossSvgHtml(isAbyss)+'</div><div class="b-boss-heading"><small>ABYSSAL CORE SIGNATURE</small><strong>'+(isAbyss?"深淵侵蝕領主":"四級侵蝕體・星淵晶核")+'</strong><span>威脅指數 '+fmtNum(enemyPow)+' ／ 戰場同步正常</span></div><div class="boss-health-block"><div class="boss-health-row"><span>核心耐久</span><b id="bossHpTxt">'+fmtNum(bossHp)+' / '+fmtNum(bossMaxHp)+'</b></div><div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div><div class="boss-weakness" id="bossWeaknessTxt">BOSS屬性：'+ELEMENTS[bossElement].icon+elementLabel(bossElement)+' ｜ 弱點：'+bossWeaknesses.map(e=>ELEMENTS[e].icon+elementLabel(e)).join("／")+'</div><div class="break-track"><div class="break-fill" id="bossBreakFill"></div></div><div class="break-caption" id="bossBreakTxt">韌性 100/100</div></div></section><section class="b-command-panel"><div class="b-squad-heading"><div><small>COFFIN UNIT / FOUR OPERATORS</small><strong>特遣小隊</strong></div><b id="allyHpTxt">100%</b></div><div class="b-squad-hp"><div class="hp-bar"><div class="hp-fill ally" id="allyHpFill"></div></div></div><div class="b-round-strip"><span class="b-turn-text" id="battleTurnTxt">等待行動</span><span class="b-round-meta"><span id="battleRoundTxt">第1回合</span> ｜ SP <span id="battleSpTxt">3/5</span></span></div><div id="battleQueue"></div><div class="b-team-row">'+party.map(u=>'<article class="b-unit" id="bunit_'+u.id+'"><div class="b-unit-top"><span class="b-element-tag">'+ELEMENTS[CMAP[u.id].element].icon+elementLabel(CMAP[u.id].element)+'</span><span>'+escapeHtml(u.role)+'</span></div><img loading="lazy" decoding="async" src="'+charThumbImage(u.id)+'" onerror="imgErr(this,'+u.id+')" alt="'+escapeHtml(u.name)+'"><div class="b-unit-meta"><b>'+escapeHtml(u.name)+'</b><small id="bhp_'+u.id+'">HP 100%</small><small id="benergy_'+u.id+'">能量 35%</small></div></article>').join("")+'</div></section>'+actionBar+'<section class="b-log-frame"><div class="b-log-head">TACTICAL FEED <span>COMBAT LOG</span></div><div class="b-log" id="battleLog">'+logRows[0]+'</div></section></div>';
   function act(kind){
     const u=actor();if(!u||settled)return;
     if(takeAction(kind,u)&&!settled){turnIndex++;update();advance();}
