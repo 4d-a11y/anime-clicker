@@ -114,7 +114,7 @@ jobs:
             ['weapon energy bonus applied', 'Number(syn.energyAdd)||0'],
             ['weapon catalogue has exact target count', 'if(WEAPONS.length!==30) warn("武器數量應為 30，目前為 "+WEAPONS.length);'],
             ['weapon stat and SVG schema validation', 'typeof w.svg!=="string"||!w.svg.includes("<svg")'],
-            ['fourteen three-star weapons enter the gacha pool', 'if(GACHA_WEAPONS.length!==14) warn("三星常駐祈願武器池應為 14 把，目前為 "+GACHA_WEAPONS.length);']
+            ['fourteen three-star weapons enter the gacha pool', 'if(GACHA_WEAPONS.length!==14) warn("三星常駐祈願武器池應為 14 把，目前為 "+GACHA_WEAPONS.length);'],
             ['two-round support resonance', 'round%2===0&&syn.healTurn>0'],
             ['restored base critical chance', 'Math.min(.75,.24+(syn.critBonus||0))'],
             ['shared manual round progression', 'if(!beginNextRound())return;'],
