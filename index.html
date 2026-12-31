@@ -749,7 +749,9 @@ async function loadCharacterData(){
     if(!c.name||!c.skill||!c.role||![4,5].includes(Number(c.rarity))) throw new Error("角色基本資料缺漏："+id);
     if(!c.voices||!voiceKeys.every(k=>typeof c.voices[k]==="string"&&c.voices[k].trim())) throw new Error("角色語音資料缺漏："+id);
     if(!c.shortStory||!Array.isArray(c.shortStory.lines)||!c.shortStory.lines.length) throw new Error("角色短篇資料缺漏："+id);
-    if(typeof c.image!=="string"||!/^[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(c.image)) throw new Error("角色圖片路徑無效："+id);
+    if(typeof c.image!=="string"||c.image!==id+".jpg") throw new Error("角色原始圖片路徑無效："+id);
+    if(c.imageWebp!==undefined&&c.imageWebp!=="images/characters/"+id+".webp") throw new Error("角色 WebP 圖片路徑無效："+id);
+    if(c.imageThumb!==undefined&&c.imageThumb!=="images/characters/"+id+"-card.webp") throw new Error("角色縮圖路徑無效："+id);
   }
   return list.sort((a,b)=>Number(a.id)-Number(b.id));
 }
