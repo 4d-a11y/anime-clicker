@@ -110,6 +110,7 @@ jobs:
               localStorage.setItem('huanYuRPG_v10', JSON.stringify({
                 schemaVersion: 2,
                 playerLv: 1,
+                stage: 5,
                 owned: {
                   9: {level: 1, con: 0, aff: 10},
                   8: {level: 1, con: 0, aff: 0},
@@ -200,12 +201,15 @@ jobs:
             if (await page.locator('#bossBreakFill').count() !== 1) throw new Error('Boss toughness gauge is missing');
             if (await page.locator('.b-element-tag').count() !== 4) throw new Error('Expected element labels on all four deployed units');
             for (let attempt=0; attempt<12; attempt++) {
-              const currentLog = await page.locator('#battleLog').textContent();
-              if (currentLog.includes('弱點命中')) break;
               if (await page.locator('#battleCloseBtn').count()) throw new Error('Battle settled before weakness hit could be tested');
+              const logLocator = page.locator('#battleLog');
+              if (!(await logLocator.count())) throw new Error('Battle log disappeared before encounter settlement');
+              const currentLog = await logLocator.textContent();
+              if (currentLog.includes('弱點命中')) break;
               await page.locator('#battleActionAttack').click();
               await page.waitForTimeout(80);
             }
+            if (await page.locator('#battleCloseBtn').count()) throw new Error('Battle settled before weakness hit could be verified');
             const battleLog = await page.locator('#battleLog').textContent();
             if (!battleLog.includes('弱點命中')) throw new Error('No weakness hit after 12 available attack actions: '+battleLog);
             await page.locator('#battleSkip').click();
