@@ -50,6 +50,11 @@ jobs:
           import { readFileSync } from 'node:fs';
           const source = readFileSync('index.html', 'utf8');
           const combatAssertions = [
+            ['combat actions reject dead or terminal actors', 'if(settled||bossHp<=0||!u||u.hp<=0||!party.includes(u))return false;'],
+            ['boss death settles before phase transition', 'if(bossHp<=0){update();finish(true);return true;}'],
+            ['enemy turn cannot run after boss death', 'if(settled||bossHp<=0)return;'],
+            ['turn advancement skips fallen units iteratively', 'if(!u){turnIndex++;continue;}'],
+            ['auto battle stops immediately after settlement', 'if(settled)break;'],
             ['four-member defeat recommendation threshold', 'teamIds.length<Math.min(4,ownedCnt)'],
             ['defeat recommendations rendered', 'diag.items.map((item,index)=>'],
             ['defeat recommendation actions wired', 'ov.querySelectorAll("[data-diag-action]")'],
