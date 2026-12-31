@@ -112,6 +112,9 @@ jobs:
             ['defeat recommendation actions wired', 'ov.querySelectorAll("[data-diag-action]")'],
             ['four-slot team fill hint', 'filledCnt<Math.min(4,ownedCnt)'],
             ['weapon energy bonus applied', 'Number(syn.energyAdd)||0'],
+            ['weapon catalogue has exact target count', 'if(WEAPONS.length!==30) warn("武器數量應為 30，目前為 "+WEAPONS.length);'],
+            ['weapon stat and SVG schema validation', 'typeof w.svg!=="string"||!w.svg.includes("<svg")'],
+            ['fourteen three-star weapons enter the gacha pool', 'if(GACHA_WEAPONS.length!==14) warn("三星常駐祈願武器池應為 14 把，目前為 "+GACHA_WEAPONS.length);']
             ['two-round support resonance', 'round%2===0&&syn.healTurn>0'],
             ['restored base critical chance', 'Math.min(.75,.24+(syn.critBonus||0))'],
             ['shared manual round progression', 'if(!beginNextRound())return;'],
@@ -197,6 +200,12 @@ jobs:
             await page.waitForSelector('#wishSummaryClose', {timeout:5000});
             await page.locator('#wishSummaryClose').click();
             await page.locator('[data-view="char"]').first().click();
+            if (await page.locator('#weaponGrid .wep-card').count() !== 30) throw new Error('Weapon collection must render all 30 weapons');
+            for (const rarity of ['r3','r4','r5']) {
+              const expected = rarity === 'r3' ? 14 : 8;
+              if (await page.locator('#weaponGrid .wep-card.'+rarity).count() !== expected) throw new Error('Weapon rarity distribution mismatch for '+rarity);
+            }
+
             await page.locator('#charGrid .char-card:not(.locked)').first().click();
             await page.locator('#dtTabVoice').click();
             await page.locator('[data-vkey="summon"]').click();
@@ -279,6 +288,9 @@ jobs:
             await page.waitForSelector('#battleCloseBtn', {timeout:5000});
             await page.locator('#battleCloseBtn').click();
             await page.locator('[data-view="welfare"]').first().click();
+            await page.locator('#welfareTabs [data-wtab="supply"]').click();
+            if (await page.locator('#supplyList [data-sup^="s_w"]').count() !== 16) throw new Error('Weapon exchange shop must expose all 16 four/five-star weapon offers');
+
             await page.locator('#btnSignin').click();
             await page.locator('#btnClaimAllQuests').click().catch(()=>{});
             await page.locator('#codeInput').fill('STAR2026');
