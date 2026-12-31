@@ -1189,7 +1189,23 @@ function charImage(id){ const c=CMAP[id]; return c&&typeof c.imageWebp==="string
 function charThumbImage(id){ const c=CMAP[id]; return c&&typeof c.imageThumb==="string"?c.imageThumb:charImage(id); }
 const FIVE_STAR_IDS=CHARS.filter(c=>c.rarity===5).map(c=>c.id);
 
-/* ========== 10把真實武器裝備 ========== */
+/* ========== 30把可收集武器裝備 ========== */
+function weaponSvg(type,color,accent){
+  const shapes={
+    rifle:'<path d="M7 29h35l7-6h8v7h-7l-5 5v8h-6v-7H25l-6 7H9z"/><path d="M22 20h18v5H22z"/>',
+    blade:'<path d="M48 8L22 38l5 5L53 14z"/><path d="M15 34l15 15-5 5-5-5-9 9-5-5 9-9-5-5z"/>',
+    bow:'<path d="M16 8c27 5 34 18 34 48M16 8l34 48" fill="none" stroke-width="3.5"/><path d="M10 32h43l-8-6m8 6-8 6"/>',
+    spear:'<path d="M10 54L44 17" fill="none" stroke-width="4"/><path d="M55 7L34 15l8 8 8 8z"/>',
+    orb:'<circle cx="32" cy="32" r="19"/><ellipse cx="32" cy="32" rx="26" ry="9" fill="none" stroke-width="2.5" transform="rotate(-28 32 32)"/><path d="M32 8v9M32 47v9M8 32h9M47 32h9" fill="none" stroke-width="2"/>',
+    staff:'<path d="M18 55L43 19" fill="none" stroke-width="4"/><path d="M44 7l5 10 10 2-8 7 2 10-9-5-9 5 2-10-8-7 10-2z"/>',
+    shield:'<path d="M32 7L53 15v17c0 14-9 23-21 28-12-5-21-14-21-28V15z"/><path d="M32 16v34M20 29h24" fill="none" stroke-width="2.5"/>',
+    scythe:'<path d="M15 56L43 17" fill="none" stroke-width="4"/><path d="M42 8c14-4 19 8 12 17-5 7-14 7-20 4 10-1 14-8 8-21z"/>',
+    cannon:'<path d="M9 23h39l8 8-8 8H9z"/><path d="M20 39l-5 14h12l5-14" /><circle cx="43" cy="31" r="4" fill="#fff"/>',
+    gauntlet:'<path d="M16 49l-4-17 5-3 5 9-2-22 5-2 5 20-1-25 5-1 4 25 3-17 5 1-2 27-10 13z"/>'
+  };
+  const shape=shapes[type]||shapes.orb;
+  return '<svg class="w-ico" viewBox="0 0 64 64" fill="'+color+'" stroke="'+accent+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'<circle cx="32" cy="32" r="2.5" fill="'+accent+'" stroke="none"/></svg>';
+}
 const WEAPONS=[
   {id:"w1",name:"科芬制式步槍",rarity:3,basePow:340,atkPct:6,hpPct:0,critPct:3,energyAdd:0,perk:"均衡射擊：提升全隊攻擊與暴擊",source:"祈願獲得",
     svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M8 38l10-10h24l5-4h10v6h-8l-4 4v9h-5v-7H27l-5 5H10l-2-3z" fill="#7ce8ff" stroke="#e4fbff" stroke-width="2"/><rect x="24" y="21" width="14" height="4" rx="2" fill="#ffd866"/><circle cx="38" cy="31" r="2.5" fill="#091833"/></svg>`},
@@ -1211,6 +1227,27 @@ const WEAPONS=[
     svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M16 54L42 24" stroke="#ffd866" stroke-width="4" stroke-linecap="round"/><path d="M44 10l4 9 9 2-7 6 2 9-8-5-8 5 2-9-7-6 9-2 4-9z" fill="#ffe680" stroke="#fff" stroke-width="1.8"/><circle cx="44" cy="22" r="4" fill="#ff6b9d"/></svg>`},
   {id:"w10",name:"天元審判聖槍",rarity:5,basePow:1220,atkPct:15,hpPct:20,critPct:8,energyAdd:5,perk:"天元庇護：攻守兼備的頂級傳說武裝",source:"免費兌換所",
     svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M10 54L46 18" stroke="#ffe680" stroke-width="4" stroke-linecap="round"/><path d="M56 8L34 16l7 7 7 7 8-22z" fill="#ffd866" stroke="#fff" stroke-width="2"/><path d="M26 30l-8-2 2 8M34 38l2 8-8-2" stroke="#5ce1ff" stroke-width="2.5" stroke-linecap="round"/></svg>`}
+,
+  {id:"w11",name:"霧銀制式短刃",rarity:3,basePow:345,atkPct:7,hpPct:0,critPct:3,energyAdd:0,perk:"輕裝突襲：小幅提升攻擊與暴擊",source:"常駐祈願",svg:weaponSvg("blade","#9fe7ff","#f5fdff")},
+  {id:"w12",name:"赤焰脈衝步槍",rarity:3,basePow:355,atkPct:8,hpPct:0,critPct:2,energyAdd:0,perk:"熱能連射：穩定提高攻擊",source:"常駐祈願",svg:weaponSvg("rifle","#ff876e","#ffe2a8")},
+  {id:"w13",name:"風痕追獵長弓",rarity:3,basePow:350,atkPct:5,hpPct:0,critPct:5,energyAdd:1,perk:"追風校準：提升暴擊與回能",source:"常駐祈願",svg:weaponSvg("bow","#8edfa9","#eaffd7")},
+  {id:"w14",name:"雷鳴突擊長槍",rarity:3,basePow:360,atkPct:6,hpPct:2,critPct:2,energyAdd:1,perk:"雷光穿刺：兼顧攻擊與生命",source:"常駐祈願",svg:weaponSvg("spear","#d2a0ff","#fff0ff")},
+  {id:"w15",name:"潮汐共鳴法球",rarity:3,basePow:345,atkPct:4,hpPct:5,critPct:0,energyAdd:3,perk:"潮汐回響：提高生命與能量",source:"常駐祈願",svg:weaponSvg("orb","#69d8ef","#d9fbff")},
+  {id:"w16",name:"晨星祈願權杖",rarity:3,basePow:350,atkPct:5,hpPct:3,critPct:1,energyAdd:3,perk:"晨星祝禱：均衡提升攻擊與回能",source:"常駐祈願",svg:weaponSvg("staff","#ffe28a","#fff8d8")},
+  {id:"w17",name:"玄鋼守備盾",rarity:3,basePow:365,atkPct:2,hpPct:8,critPct:0,energyAdd:2,perk:"陣線穩固：提高生命與能量",source:"常駐祈願",svg:weaponSvg("shield","#a7b7cf","#f1f6ff")},
+  {id:"w18",name:"幽影月鐮",rarity:3,basePow:370,atkPct:7,hpPct:0,critPct:4,energyAdd:0,perk:"暗月收割：提升攻擊與暴擊",source:"常駐祈願",svg:weaponSvg("scythe","#b39aff","#f1eaff")},
+  {id:"w19",name:"星塵連發手炮",rarity:4,basePow:690,atkPct:11,hpPct:0,critPct:5,energyAdd:2,perk:"星塵轟擊：強化攻擊與暴擊",source:"免費兌換所",svg:weaponSvg("cannon","#7ce8ff","#fff0b8")},
+  {id:"w20",name:"赤曜守望巨盾",rarity:4,basePow:670,atkPct:5,hpPct:20,critPct:1,energyAdd:4,perk:"赤曜壁壘：大幅提升生命與回能",source:"免費兌換所",svg:weaponSvg("shield","#ff806e","#ffe0a8")},
+  {id:"w21",name:"翠風穿雲弓",rarity:4,basePow:700,atkPct:10,hpPct:0,critPct:8,energyAdd:2,perk:"穿雲追擊：高額暴擊與攻擊",source:"免費兌換所",svg:weaponSvg("bow","#8edfa9","#efffe0")},
+  {id:"w22",name:"紫電裁決雙刃",rarity:4,basePow:715,atkPct:13,hpPct:0,critPct:5,energyAdd:1,perk:"紫電裁決：高攻擊連斬增幅",source:"免費兌換所",svg:weaponSvg("blade","#c49aff","#fff0ff")},
+  {id:"w23",name:"深海潮汐法典",rarity:4,basePow:680,atkPct:7,hpPct:12,critPct:0,energyAdd:5,perk:"深海庇護：提高生命與能量",source:"免費兌換所",svg:weaponSvg("orb","#64d7ef","#e3fbff")},
+  {id:"w24",name:"黎明聖焰拳甲",rarity:4,basePow:730,atkPct:12,hpPct:4,critPct:4,energyAdd:2,perk:"聖焰破陣：攻守兼備的近戰增幅",source:"免費兌換所",svg:weaponSvg("gauntlet","#ffd66e","#fff5cf")},
+  {id:"w25",name:"蒼穹觀測者・星弦",rarity:5,basePow:1210,atkPct:19,hpPct:4,critPct:12,energyAdd:6,perk:"星弦貫界：高額攻擊暴擊與回能",source:"星輝兌換所",svg:weaponSvg("bow","#75d8ff","#fff1a8")},
+  {id:"w26",name:"永夜女王・緋月",rarity:5,basePow:1280,atkPct:22,hpPct:0,critPct:13,energyAdd:3,perk:"緋月裁決：極限攻擊與暴擊",source:"星輝兌換所",svg:weaponSvg("scythe","#d17bff","#ffe0f5")},
+  {id:"w27",name:"天元壁壘・不滅誓約",rarity:5,basePow:1190,atkPct:13,hpPct:25,critPct:6,energyAdd:7,perk:"不滅誓約：頂級生命與能量防護",source:"星輝兌換所",svg:weaponSvg("shield","#ffe28a","#ffffff")},
+  {id:"w28",name:"深海聖歌・歸航曲",rarity:5,basePow:1160,atkPct:12,hpPct:18,critPct:4,energyAdd:9,perk:"歸航共鳴：高額生命與全隊回能",source:"星輝兌換所",svg:weaponSvg("staff","#64d7ef","#fff0b8")},
+  {id:"w29",name:"雷霆君臨・破界者",rarity:5,basePow:1320,atkPct:24,hpPct:0,critPct:10,energyAdd:4,perk:"破界雷霆：極限攻擊與穿透增幅",source:"星輝兌換所",svg:weaponSvg("spear","#bd9aff","#fff0b8")},
+  {id:"w30",name:"星核終焉・科芬協議",rarity:5,basePow:1350,atkPct:20,hpPct:12,critPct:11,energyAdd:8,perk:"科芬協議：攻擊、生命、暴擊與回能全面提升",source:"星輝兌換所",svg:weaponSvg("orb","#ffd66e","#ffffff")}
 ];
 const WMAP={}; WEAPONS.forEach(w=>WMAP[w.id]=w);
 const GACHA_WEAPONS=WEAPONS.filter(w=>w.rarity===3);
@@ -1335,7 +1372,10 @@ function validateGameConfig(){
   WEAPONS.forEach(w=>{
     if(seenWep.has(w.id)) warn("重複武器 ID: "+w.id);
     seenWep.add(w.id);
+    if(!w.name||![3,4,5].includes(w.rarity)||![w.basePow,w.atkPct,w.hpPct,w.critPct,w.energyAdd].every(v=>Number.isFinite(Number(v))&&Number(v)>=0)||typeof w.svg!=="string"||!w.svg.includes("<svg")) warn("武器資料欄位無效: "+w.id);
   });
+  if(WEAPONS.length!==30) warn("武器數量應為 30，目前為 "+WEAPONS.length);
+  if(GACHA_WEAPONS.length!==14) warn("三星常駐祈願武器池應為 14 把，目前為 "+GACHA_WEAPONS.length);
   const seenPool=new Set();
   LIMITED_BANNERS.forEach(b=>{
     if(seenPool.has(b.key)) warn("重複卡池 key: "+b.key);
@@ -3977,7 +4017,19 @@ const FREE_SUPPLY=[
   {id:"s_w7",name:"⚔ 4★ 虛數破曉雙刃",desc:"高階輸出雙刃（已持有則自動精煉 R+1）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w7",false); return `虛數破曉雙刃：${r.status}`; }},
   {id:"s_w8",name:"🛡 4★ 科芬守護神盾",desc:"大幅強化生命與必殺回能（重複精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w8",false); return `科芬守護神盾：${r.status}`; }},
   {id:"s_w9",name:"✨ 5★ 星河詠嘆權杖",desc:"頂級輸出暴擊回能專武（重複精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w9",false); return `星河詠嘆權杖：${r.status}`; }},
-  {id:"s_w10",name:"⚡ 5★ 天元審判聖槍",desc:"頂級攻守兼備傳說武裝（重複精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w10",false); return `天元審判聖槍：${r.status}`; }}
+  {id:"s_w10",name:"⚡ 5★ 天元審判聖槍",desc:"頂級攻守兼備傳說武裝（重複精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w10",false); return `天元審判聖槍：${r.status}`; }},
+  {id:"s_w19",name:"⚔ 4★ 星塵連發手炮",desc:"四星武裝（已持有則自動精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w19",false); return `星塵連發手炮：${r.status}`; }},
+  {id:"s_w20",name:"⚔ 4★ 赤曜守望巨盾",desc:"四星武裝（已持有則自動精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w20",false); return `赤曜守望巨盾：${r.status}`; }},
+  {id:"s_w21",name:"⚔ 4★ 翠風穿雲弓",desc:"四星武裝（已持有則自動精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w21",false); return `翠風穿雲弓：${r.status}`; }},
+  {id:"s_w22",name:"⚔ 4★ 紫電裁決雙刃",desc:"四星武裝（已持有則自動精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w22",false); return `紫電裁決雙刃：${r.status}`; }},
+  {id:"s_w23",name:"⚔ 4★ 深海潮汐法典",desc:"四星武裝（已持有則自動精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w23",false); return `深海潮汐法典：${r.status}`; }},
+  {id:"s_w24",name:"⚔ 4★ 黎明聖焰拳甲",desc:"四星武裝（已持有則自動精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w24",false); return `黎明聖焰拳甲：${r.status}`; }},
+  {id:"s_w25",name:"✨ 5★ 蒼穹觀測者・星弦",desc:"五星傳說武裝（已持有則自動精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w25",false); return `蒼穹觀測者・星弦：${r.status}`; }},
+  {id:"s_w26",name:"✨ 5★ 永夜女王・緋月",desc:"五星傳說武裝（已持有則自動精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w26",false); return `永夜女王・緋月：${r.status}`; }},
+  {id:"s_w27",name:"✨ 5★ 天元壁壘・不滅誓約",desc:"五星傳說武裝（已持有則自動精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w27",false); return `天元壁壘・不滅誓約：${r.status}`; }},
+  {id:"s_w28",name:"✨ 5★ 深海聖歌・歸航曲",desc:"五星傳說武裝（已持有則自動精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w28",false); return `深海聖歌・歸航曲：${r.status}`; }},
+  {id:"s_w29",name:"✨ 5★ 雷霆君臨・破界者",desc:"五星傳說武裝（已持有則自動精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w29",false); return `雷霆君臨・破界者：${r.status}`; }},
+  {id:"s_w30",name:"✨ 5★ 星核終焉・科芬協議",desc:"五星傳說武裝（已持有則自動精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w30",false); return `星核終焉・科芬協議：${r.status}`; }}
 ];
 
 document.querySelectorAll("#welfareTabs button").forEach(b=>{
