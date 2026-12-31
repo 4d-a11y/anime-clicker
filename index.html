@@ -962,6 +962,12 @@ function fmtNum(n){
   if(abs>=1e4) return sign+(abs/1e3).toFixed(1).replace(/\.0$/,"")+"K";
   return sign+Math.floor(abs).toLocaleString();
 }
+function escapeHtml(value){
+  return String(value==null?"":value).replace(/[&<>"\']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));
+}
+function cleanPlayerName(value){
+  return String(value==null?"":value).replace(/[\\u0000-\\u001f\\u007f]/g,"").trim().slice(0,20)||"科芬社長";
+}
 function safeNum(v,def,min,max){
   const n=Number(v);
   if(!Number.isFinite(n)) return def;
@@ -1039,7 +1045,7 @@ function defState(){
     mutedSfx:false,mutedBgm:false,voiceOn:true,voiceMode:"online",voiceLangPref:"auto",voiceBaseUrl:"",
     autoUlt:true,battleSpeed:1,
     playerName:"科芬社長",playerId:"P"+Math.random().toString(36).slice(2,8).toUpperCase(),
-    bestScore:0,storyDone:{},charStoriesDone:{}
+    bestScore:0,storyDone:{},charStoriesDone:{},storyChoiceRewards:{}
   };
 }
 let state=defState();
@@ -1133,8 +1139,12 @@ function normalize(s){
   if(typeof s.signinCount!=="number") o.signinCount=Math.floor(safeNum((Number(s.signinDay)||1)-1,0,0,7));
   o.signinCount=Math.floor(safeNum(o.signinCount,0,0,7));
   if(!o.codesUsed) o.codesUsed={};
-  if(!o.storyDone) o.storyDone={};
-  if(!o.charStoriesDone||typeof o.charStoriesDone!=="object") o.charStoriesDone={};
+  if(!o.storyDone||typeof o.storyDone!=="object"||Array.isArray(o.storyDone)) o.storyDone={};
+  if(!o.charStoriesDone||typeof o.charStoriesDone!=="object"||Array.isArray(o.charStoriesDone)) o.charStoriesDone={};
+  if(!o.storyChoiceRewards||typeof o.storyChoiceRewards!=="object"||Array.isArray(o.storyChoiceRewards)) o.storyChoiceRewards={};
+  STORY_CHAPTERS.forEach(ch=>{ if(o.storyDone[ch.id]&&o.storyChoiceRewards["main_"+ch.id]===undefined) o.storyChoiceRewards["main_"+ch.id]=true; });
+  CHARS.forEach(c=>{ if(o.charStoriesDone[c.id]&&o.storyChoiceRewards["char_"+c.id]===undefined) o.storyChoiceRewards["char_"+c.id]=true; });
+  o.playerName=cleanPlayerName(o.playerName);
   o.battleSpeed=o.battleSpeed===2?2:1;
   o.autoUlt=o.autoUlt!==false;
   o.voiceMode=o.voiceMode==="local"?"local":"online";
@@ -1706,7 +1716,7 @@ function openSettingsModal(tab){
   const cur=tab||"voice";
   const voiceTab=`
     <div class="battle-card" style="margin-bottom:8px;font-size:12px;line-height:1.7">
-      <div>社長稱號：<b>${state.playerName}</b>（編號 ${state.playerId}）</div>
+      <div>社長稱號：<b>${escapeHtml(state.playerName)}</b>（編號 ${escapeHtml(state.playerId)}）</div>
       <div>等級：Lv.${state.playerLv} ｜ 主線：1-${state.stage} ｜ 深淵：${state.abyssBest} 層</div>
       <div>資產：🪙 ${fmtNum(state.gold)} ｜ ✨強化星塵 ${fmtNum(state.dust)}</div>
       <div>圖鑑：星靈 ${Object.keys(state.owned).length}/${CHARS.length} ｜ 武裝 ${Object.keys(state.ownedWeapons).length}/${WEAPONS.length} ｜ 檔案版本 v${state.schemaVersion}</div>
@@ -1928,7 +1938,7 @@ function startStory(ch){
     if(storyState.autoTimer){ clearTimeout(storyState.autoTimer); storyState.autoTimer=null; }
     storyState.auto=false;
     const ab=$("storyAutoBtn"); if(ab) ab.classList.remove("on");
-    const rows=storyState.log.map(l=>`<div style="margin-bottom:8px;font-size:12px"><b style="color:var(--gold)">${l.speaker}</b><div style="color:#dce5ff;margin-top:2px">${l.text}</div></div>`).join("");
+    const rows=storyState.log.map(l=>`<div style="margin-bottom:8px;font-size:12px"><b style="color:var(--gold)">${escapeHtml(l.speaker)}</b><div style="color:#dce5ff;margin-top:2px">${escapeHtml(l.text)}</div></div>`).join("");
     openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 10px">對話紀錄</h3>${rows||"<div style='color:#9aa8ca;font-size:12px'>尚無紀錄</div>"}</div>`);
   };
   $("storyVoiceBtn").onclick=()=>{
@@ -1992,13 +2002,23 @@ function showStoryChoices(entry){
       if(stage) stage.classList.remove("dimmed");
       storyState.waitingChoice=false;
       storyState.log.push({speaker:state.playerName,text:pick.text});
+      const chapter=storyState.chapter;
+      const rewardKey=(chapter&&chapter.type==="char"?"char_":"main_")+(chapter?chapter.id:"unknown");
       const fb=[];
-      if(entry.charId&&state.owned[entry.charId]){
-        const a=pick.aff||15; state.owned[entry.charId].aff+=a; fb.push(`${CMAP[entry.charId].name} 好感 +${a}`);
+      if(!state.storyChoiceRewards[rewardKey]){
+        state.storyChoiceRewards[rewardKey]=true;
+        if(entry.charId&&state.owned[entry.charId]){
+          const a=Number.isFinite(Number(pick.aff))?Math.max(0,Number(pick.aff)):15;
+          state.owned[entry.charId].aff+=a;
+          if(a) fb.push(`${CMAP[entry.charId].name} 好感 +${a}`);
+        }
+        const gems=Math.max(0,Math.floor(Number(pick.gems)||0));
+        if(gems){ state.gems+=gems; fb.push(`原石 +${gems}`); }
+        saveState(); updateTopBar();
+        if(fb.length) toast(fb.join(" ｜ "));
+      }else{
+        toast("此故事的分支獎勵已領取，可繼續重看劇情。");
       }
-      if(pick.gems){ state.gems+=pick.gems; fb.push(`原石 +${pick.gems}`); }
-      if(fb.length) toast(fb.join(" ｜ "));
-      saveState(); updateTopBar();
       storyState.tempReply={speaker:entry.speaker,tag:entry.tag,charId:entry.charId,text:pick.reply};
       sfx("up");
       renderStoryEntry(storyState.tempReply);
@@ -3620,10 +3640,10 @@ async function sbFetch(path,opts){
 document.querySelectorAll("#rankTabs button").forEach(b=>{
   b.onclick=()=>{ rankTab=b.dataset.rtab; sfx("click"); renderRank(); };
 });
-$("rankNameInput").oninput=e=>{ state.playerName=e.target.value.trim()||"科芬社長"; saveState(); };
+$("rankNameInput").oninput=e=>{ state.playerName=cleanPlayerName(e.target.value); saveState(); };
 $("btnUploadScore").onclick=async()=>{
   state.bestScore=Math.max(state.bestScore||0,myScore());
-  state.playerName=($("rankNameInput").value||"").trim()||"科芬社長";
+  state.playerName=cleanPlayerName($("rankNameInput").value);
   saveState();
   if(SUPABASE_URL&&SUPABASE_KEY){
     try{ await sbFetch("/rest/v1/leaderboard",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({player_id:state.playerId,name:state.playerName,score:state.bestScore,updated_at:new Date().toISOString()})}); toast("已同步星域榜單"); }
@@ -3647,7 +3667,7 @@ async function renderRank(){
     rows.sort((a,b)=>b.score-a.score);
     el.innerHTML=rows.map((r,i)=>{
       const topCls=i===0?" top1":i===1?" top2":i===2?" top3":"";
-      return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${String(r.name).replace(/</g,"&lt;")}</div><div class="sc">第 ${r.score} 層</div></div>`;
+      return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${escapeHtml(r.name)}</div><div class="sc">第 ${r.score} 層</div></div>`;
     }).join("");
     return;
   }
@@ -3667,7 +3687,7 @@ async function renderRank(){
   }
   el.innerHTML=rows.map((r,i)=>{
     const topCls=i===0?" top1":i===1?" top2":i===2?" top3":"";
-    return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${String(r.name||"未知").replace(/</g,"&lt;")}</div><div class="sc">${fmtNum(r.score)}</div></div>`;
+    return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${escapeHtml(r.name||"未知")}</div><div class="sc">${fmtNum(r.score)}</div></div>`;
   }).join("");
 }
 
