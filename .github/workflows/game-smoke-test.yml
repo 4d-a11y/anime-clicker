@@ -50,6 +50,9 @@ jobs:
           import { readFileSync } from 'node:fs';
           const source = readFileSync('index.html', 'utf8');
           const combatAssertions = [
+            ['four-member defeat recommendation threshold', 'teamIds.length<Math.min(4,ownedCnt)'],
+            ['defeat recommendations rendered', 'diag.items.map((item,index)=>'],
+            ['defeat recommendation actions wired', 'ov.querySelectorAll("[data-diag-action]")'],
             ['four-slot team fill hint', 'filledCnt<Math.min(4,ownedCnt)'],
             ['weapon energy bonus applied', 'Number(syn.energyAdd)||0'],
             ['two-round support resonance', 'round%2===0&&syn.healTurn>0'],
