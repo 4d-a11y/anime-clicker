@@ -2,11 +2,11 @@ name = "anime-clicker-comfyui-gateway"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
-# Replace with the HTTPS hostname of the Cloudflare Tunnel protected by
-# a Cloudflare Access self-hosted application. Do not use localhost here.
+# Use the official Comfy Cloud API by default.
+# A dedicated Comfy API deployment may be used instead by changing this URL.
 [vars]
-COMFYUI_ORIGIN = "https://comfyui.example.com"
+COMFY_API_BASE = "https://cloud.comfy.org"
 
-# Set secrets separately; never commit them:
-# npx wrangler secret put CF_ACCESS_CLIENT_ID
-# npx wrangler secret put CF_ACCESS_CLIENT_SECRET
+# Set the API key as a Worker secret, never as a committed variable:
+# npx wrangler secret put COMFY_API_KEY
+# npx wrangler deploy
