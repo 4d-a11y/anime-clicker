@@ -790,6 +790,15 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 #battleOverlay .boss-core-wrap.hit .boss-eye{
   filter:brightness(2.2) drop-shadow(0 0 12px #fff);
 }
+#battleOverlay .boss-core-wrap.hit .boss-svg{
+  animation:bossImpact .26s cubic-bezier(.2,.8,.25,1);
+}
+@keyframes bossImpact{
+  0%{transform:scale(1) translateY(0)}
+  28%{transform:scale(.91) translateY(3px)}
+  62%{transform:scale(1.045) translateY(-2px)}
+  100%{transform:scale(1) translateY(0)}
+}
 @keyframes bossIdleBreath{
   0%,100%{transform:translateY(1px) scaleY(.985)}
   50%{transform:translateY(-2px) scaleY(1.015)}
@@ -3772,6 +3781,14 @@ function runBattle(mode){
     const isWeakHit=bossWeaknesses.includes(CMAP[u.id].element);
     const dmg=Math.max(1,Math.floor(u.power*mult*syn.atkMul*(isWeakHit?1.25:1)*(boss.damageTakenMul||1)*(crit?1.45:1)*(.94+Math.random()*.12)));
     bossHp=Math.max(0,bossHp-dmg);
+    const bossOrb=$("bossOrb");
+    if(bossOrb){
+      bossOrb.classList.remove("hit");
+      void bossOrb.offsetWidth;
+      bossOrb.classList.add("hit");
+      clearTimeout(bossOrb._hitTimer);
+      bossOrb._hitTimer=setTimeout(()=>bossOrb.classList.remove("hit"),260);
+    }
     log(u.name+" "+label+"，造成 "+fmtNum(dmg)+" 傷害"+(crit?"（暴擊）":"")+"。");
     pop("-"+fmtNum(dmg),crit?"crit":"");
     if(bossHp<=0){update();finish(true);return true;}
