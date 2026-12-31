@@ -2987,7 +2987,7 @@ function buildDefeatDiagnosis(enemyPow){
   const items=[];
 
   /* 1. 隊伍尚有空位 */
-  if(teamIds.length<Math.min(5,ownedCnt)){
+  if(teamIds.length<Math.min(4,ownedCnt)){
     items.push({
       title:"出戰編隊還有空位未補滿",
       desc:`目前只派了 ${teamIds.length} 人，還有閒置星靈可上陣啟動共鳴`,
@@ -3350,8 +3350,10 @@ function runBattle(mode){
       const next=$("battleNextBtn");if(next)next.onclick=()=>{stopSpeak();clearBattle();runBattle(mode);};$("battleCloseBtn").onclick=closeOverlay;
     }else{
       const diag=buildDefeatDiagnosis(enemyPow);
-      ov.innerHTML='<div style="margin:auto;text-align:center;max-width:370px;width:100%"><div style="font-size:26px;font-weight:900;color:#ff6b8a">作戰受挫</div><div style="font-size:11.5px;color:#b8c8eb">我方戰力 '+fmtNum(power)+' ｜ 敵方戰力 '+fmtNum(enemyPow)+'</div><div class="diag-card"><div class="diag-head"><img src="'+charThumbImage(diag.sec.id)+'" alt="'+escapeHtml(diag.sec.name)+'"><div><b>秘書 '+escapeHtml(diag.sec.name)+' 的戰術建議</b><p>「'+escapeHtml(diag.opener)+'」</p></div></div></div><button type="button" class="btn btn-dark" id="battleCloseBtn" style="width:100%">返回指揮部</button></div>';
+      const diagItems=diag.items.map((item,index)=>'<div class="diag-item"><div><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.desc)+'</small></div><button type="button" class="mini-btn '+escapeHtml(item.btnCls||"")+'" data-diag-action="'+index+'">'+escapeHtml(item.btn)+'</button></div>').join("");
+      ov.innerHTML='<div style="margin:auto;text-align:center;max-width:370px;width:100%"><div style="font-size:26px;font-weight:900;color:#ff6b8a">作戰受挫</div><div style="font-size:11.5px;color:#b8c8eb">我方戰力 '+fmtNum(power)+' ｜ 敵方戰力 '+fmtNum(enemyPow)+'</div><div class="diag-card"><div class="diag-head"><img src="'+charThumbImage(diag.sec.id)+'" alt="'+escapeHtml(diag.sec.name)+'"><div><b>秘書 '+escapeHtml(diag.sec.name)+' 的戰術建議</b><p>「'+escapeHtml(diag.opener)+'」</p></div></div><div class="diag-list">'+(diagItems||'<div class="diag-item">目前沒有額外建議，請返回指揮部調整隊伍。</div>')+'</div></div><button type="button" class="btn btn-dark" id="battleCloseBtn" style="width:100%">返回指揮部</button></div>';
       $("battleCloseBtn").onclick=closeOverlay;
+      ov.querySelectorAll("[data-diag-action]").forEach(btn=>{btn.onclick=()=>{const item=diag.items[Number(btn.dataset.diagAction)];if(!item||typeof item.act!=="function")return;stopSpeak();ov.classList.remove("show");ov.innerHTML="";clearBattle();item.act();};});
     }
   }
   function closeOverlay(){stopSpeak();ov.classList.remove("show");ov.innerHTML="";clearBattle();renderBattle();}
