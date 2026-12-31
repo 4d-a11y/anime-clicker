@@ -43,15 +43,22 @@ if (pilot.status !== 'runtime-ready') {
       for (const name of required) if (!exported.includes(name)) fail('Exported skeleton is missing animation: ' + name);
       const bones = skeleton.bones || [];
       if (!bones.length) fail('Exported skeleton has no bones');
-      const eventNames = new Set(Object.keys(skeleton.events || {}));
-      for (const name of ['arrow_release', 'skill_release', 'ultimate_release']) {
-        if (!eventNames.has(name)) warn('Event definition ' + name + ' not found in skeleton root; confirm the event is authored in the corresponding animation.');
+      const eventDefinitions = skeleton.events || {};
+      const eventBindings = [
+        ['attack', 'arrow_release'],
+        ['skill', 'skill_release'],
+        ['ultimate', 'ultimate_release']
+      ];
+      for (const [clip, eventName] of eventBindings) {
+        if (!Object.hasOwn(eventDefinitions, eventName)) fail('Exported skeleton is missing event definition: ' + eventName);
+        const timelineEvents = skeleton.animations?.[clip]?.events || [];
+        if (!timelineEvents.some((event) => event.name === eventName)) fail('Animation ' + clip + ' is missing event keyframe: ' + eventName);
       }
     }
   }
   if (existsSync(atlasPath)) {
     const atlas = readFileSync(atlasPath, 'utf8');
-    const pages = atlas.split(/\\r?\\n/).filter((line) => /\\.(png|webp)$/i.test(line.trim()));
+    const pages = atlas.split(/\r?\n/).filter((line) => /\.(png|webp)$/i.test(line.trim()));
     if (!pages.length) fail('Atlas does not declare any PNG/WebP texture page');
     for (const page of pages) {
       if (!existsSync(join(assetDir, page.trim()))) fail('Atlas page is missing: ' + page.trim());
