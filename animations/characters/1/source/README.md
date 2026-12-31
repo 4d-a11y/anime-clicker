@@ -40,3 +40,7 @@
 
 `cangyi_head_stage2_reference_handoff.zip` 仍可留作檢視舊參考素材的封存包，但不可作為本角色正式製作交付。正式製作需從 `1.jpg` 重新建立工作底稿。
 
+## 2027-01-01 新增 Library 參考圖驗收
+
+使用者新增提供的 `chart-1.png`、`image-gen-2.png`、`chart-2.png` 已逐張檢視。三圖可作為造型、動作節奏、武器／特效／表情／手勢參考，但與正式 `1.jpg` 並非同一張原稿，也沒有透明 Alpha；不得用作正式 Spine texture parts。詳細檔案尺寸、用途與限制見 [library-materials-2027-01-01.md](./library-materials-2027-01-01.md)。
+
