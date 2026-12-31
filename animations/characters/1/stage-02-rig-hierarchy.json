@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "characterId": 1,
+  "character": "蒼翼弓使",
+  "stage": "02_rig_hierarchy_and_attachment_contract",
+  "sourceCanvas": {
+    "width": 1024,
+    "height": 1536,
+    "origin": "top-left",
+    "scale": 1
+  },
+  "rig": {
+    "coordinateSystem": "Spine local coordinates; convert source pixel y to upward local y during import",
+    "rootBone": "root",
+    "bones": [
+      {
+        "name": "root",
+        "parent": null,
+        "purpose": "character origin"
+      },
+      {
+        "name": "body",
+        "parent": "root",
+        "purpose": "center of mass"
+      },
+      {
+        "name": "pelvis",
+        "parent": "body",
+        "purpose": "hip pivot"
+      },
+      {
+        "name": "thigh_near",
+        "parent": "pelvis",
+        "purpose": "near hip to knee"
+      },
+      {
+        "name": "shin_near",
+        "parent": "thigh_near",
+        "purpose": "near knee to ankle"
+      },
+      {
+        "name": "foot_near",
+        "parent": "shin_near",
+        "purpose": "near ankle pivot"
+      },
+      {
+        "name": "thigh_far",
+        "parent": "pelvis",
+        "purpose": "far hip to knee"
+      },
+      {
+        "name": "shin_far",
+        "parent": "thigh_far",
+        "purpose": "far knee to ankle"
+      },
+      {
+        "name": "foot_far",
+        "parent": "shin_far",
+        "purpose": "far ankle pivot"
+      },
+      {
+        "name": "chest",
+        "parent": "body",
+        "purpose": "upper torso pivot"
+      },
+      {
+        "name": "neck",
+        "parent": "chest",
+        "purpose": "neck pivot"
+      },
+      {
+        "name": "head",
+        "parent": "neck",
+        "purpose": "head pivot"
+      },
+      {
+        "name": "hair_back",
+        "parent": "head",
+        "purpose": "rear hair follow-through"
+      },
+      {
+        "name": "hair_front",
+        "parent": "head",
+        "purpose": "bangs follow-through"
+      },
+      {
+        "name": "shoulder_near",
+        "parent": "chest",
+        "purpose": "near shoulder pivot"
+      },
+      {
+        "name": "upper_arm_near",
+        "parent": "shoulder_near",
+        "purpose": "near upper arm"
+      },
+      {
+        "name": "forearm_near",
+        "parent": "upper_arm_near",
+        "purpose": "near elbow to wrist"
+      },
+      {
+        "name": "hand_near",
+        "parent": "forearm_near",
+        "purpose": "bow grip hand"
+      },
+      {
+        "name": "shoulder_far",
+        "parent": "chest",
+        "purpose": "far shoulder pivot"
+      },
+      {
+        "name": "upper_arm_far",
+        "parent": "shoulder_far",
+        "purpose": "far upper arm"
+      },
+      {
+        "name": "forearm_far",
+        "parent": "upper_arm_far",
+        "purpose": "far elbow to wrist"
+      },
+      {
+        "name": "hand_far",
+        "parent": "forearm_far",
+        "purpose": "drawing hand"
+      },
+      {
+        "name": "cape_root",
+        "parent": "chest",
+        "purpose": "cape attachment"
+      },
+      {
+        "name": "cape_mid",
+        "parent": "cape_root",
+        "purpose": "cape fold control"
+      },
+      {
+        "name": "cape_tip",
+        "parent": "cape_mid",
+        "purpose": "cape tail tip"
+      },
+      {
+        "name": "bow_root",
+        "parent": "hand_near",
+        "purpose": "bow grip follows near hand"
+      },
+      {
+        "name": "bow_upper",
+        "parent": "bow_root",
+        "purpose": "upper limb flex pivot"
+      },
+      {
+        "name": "bow_lower",
+        "parent": "bow_root",
+        "purpose": "lower limb flex pivot"
+      },
+      {
+        "name": "bow_string_top",
+        "parent": "bow_upper",
+        "purpose": "string upper anchor"
+      },
+      {
+        "name": "bow_string_bottom",
+        "parent": "bow_lower",
+        "purpose": "string lower anchor"
+      },
+      {
+        "name": "arrow_root",
+        "parent": "hand_far",
+        "purpose": "arrow follows drawing hand until release event"
+      },
+      {
+        "name": "arrow_tip",
+        "parent": "arrow_root",
+        "purpose": "arrow tip alignment"
+      },
+      {
+        "name": "compass_root",
+        "parent": "chest",
+        "purpose": "chest-mounted compass prop"
+      }
+    ],
+    "slots": [
+      {
+        "name": "legs_far",
+        "bone": "thigh_far",
+        "attachment": "leg_far",
+        "drawOrder": 10
+      },
+      {
+        "name": "legs_near",
+        "bone": "thigh_near",
+        "attachment": "leg_near",
+        "drawOrder": 20
+      },
+      {
+        "name": "body_base",
+        "bone": "body",
+        "attachment": "body_base",
+        "drawOrder": 30
+      },
+      {
+        "name": "cape_back",
+        "bone": "cape_root",
+        "attachment": "cape_back",
+        "drawOrder": 35
+      },
+      {
+        "name": "hair_back",
+        "bone": "hair_back",
+        "attachment": "hair_back",
+        "drawOrder": 40
+      },
+      {
+        "name": "bow_back",
+        "bone": "bow_root",
+        "attachment": "bow_back",
+        "drawOrder": 45
+      },
+      {
+        "name": "arm_far",
+        "bone": "upper_arm_far",
+        "attachment": "arm_far",
+        "drawOrder": 50
+      },
+      {
+        "name": "torso_costume",
+        "bone": "chest",
+        "attachment": "torso_costume",
+        "drawOrder": 60
+      },
+      {
+        "name": "head_face",
+        "bone": "head",
+        "attachment": "head_face",
+        "drawOrder": 70
+      },
+      {
+        "name": "hair_front",
+        "bone": "hair_front",
+        "attachment": "hair_front",
+        "drawOrder": 80
+      },
+      {
+        "name": "arm_near",
+        "bone": "upper_arm_near",
+        "attachment": "arm_near",
+        "drawOrder": 90
+      },
+      {
+        "name": "bow_front",
+        "bone": "bow_root",
+        "attachment": "bow_front",
+        "drawOrder": 100
+      },
+      {
+        "name": "bow_string",
+        "bone": "bow_string_top",
+        "attachment": "bow_string",
+        "drawOrder": 110
+      },
+      {
+        "name": "arrow",
+        "bone": "arrow_root",
+        "attachment": "arrow",
+        "drawOrder": 120
+      },
+      {
+        "name": "star_compass",
+        "bone": "compass_root",
+        "attachment": "star_compass",
+        "drawOrder": 130
+      },
+      {
+        "name": "wind_fx",
+        "bone": "chest",
+        "attachment": "wind_fx",
+        "drawOrder": 140
+      }
+    ],
+    "constraints": [
+      {
+        "name": "ik_bow_grip",
+        "type": "two-bone IK",
+        "bones": [
+          "upper_arm_near",
+          "forearm_near"
+        ],
+        "target": "bow_root",
+        "mix": 1
+      },
+      {
+        "name": "ik_draw_hand",
+        "type": "two-bone IK",
+        "bones": [
+          "upper_arm_far",
+          "forearm_far"
+        ],
+        "target": "arrow_root",
+        "mix": 1
+      },
+      {
+        "name": "ik_near_leg",
+        "type": "two-bone IK",
+        "bones": [
+          "thigh_near",
+          "shin_near"
+        ],
+        "target": "foot_near",
+        "mix": 0.65
+      },
+      {
+        "name": "ik_far_leg",
+        "type": "two-bone IK",
+        "bones": [
+          "thigh_far",
+          "shin_far"
+        ],
+        "target": "foot_far",
+        "mix": 0.65
+      }
+    ]
+  },
+  "attachmentStatus": {
+    "status": "contract_only_not_rig_ready",
+    "requiredIndependentArt": [
+      "body_base",
+      "head_face",
+      "hair_back",
+      "hair_front",
+      "torso_costume",
+      "arm_near",
+      "forearm_near",
+      "hand_near",
+      "arm_far",
+      "forearm_far",
+      "hand_far",
+      "leg_near",
+      "leg_far",
+      "cape_back",
+      "cape_mid",
+      "cape_tip",
+      "bow_back",
+      "bow_front",
+      "bow_string",
+      "arrow",
+      "star_compass"
+    ],
+    "allAttachmentsRequireTransparentPng": true,
+    "hiddenJointReconstructionRequired": true,
+    "regionReferenceMasksAreNotAttachments": true
+  },
+  "clipEvents": {
+    "attack": [
+      "arrow_release"
+    ],
+    "skill": [
+      "skill_release"
+    ],
+    "ultimate": [
+      "ultimate_release"
+    ]
+  },
+  "validationGate": [
+    "Every listed bone has exactly one parent except root.",
+    "All slot attachments exist and have transparent backgrounds.",
+    "Arm IK targets align with bow grip and arrow draw positions.",
+    "No attachment is a full-character flattened cutout or region mask.",
+    "Do not mark rig-ready until editable Spine project opens and exports JSON, atlas and PNG."
+  ],
+  "note": "This file is a rig hierarchy and attachment contract. It is not a Spine project, art separation, mesh/weights, or animation export. Bone positions and pivots must be measured against the final separated art before binding."
+}
