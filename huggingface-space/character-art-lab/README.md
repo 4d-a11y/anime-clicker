@@ -28,12 +28,10 @@ short_description: Browser-based reference image refinement for character art
    - GitHub repository：`4d-a11y/anime-clicker`
    - Branch：`main`
    - Workflow：`sync-huggingface-space.yml`
-4. 在 GitHub 專案的 Settings → Secrets and variables → Actions → Variables，新增：
-   - Name：`HF_SPACE_ID`
-   - Value：`你的HuggingFace帳號/anime-clicker-character-art-lab`
-5. 回到 GitHub Actions，執行 **Sync character art lab to Hugging Face**。成功後，Space 會自動建置並出現瀏覽器工作台。
+4. 到 GitHub 專案的 Actions，選 **Sync character art lab to Hugging Face** → Run workflow，輸入 Space ID：`你的帳號/anime-clicker-character-art-lab`，執行同步。
+5. 確認 Actions 成功後，Space 會自動建置並出現瀏覽器工作台。
 
-之後只要更新 GitHub 中 `huggingface-space/character-art-lab/`，Actions 就會自動同步，不必再次手動上傳檔案。使用 Trusted Publishing 不需要把 Hugging Face Token 提供給我或放入 GitHub Secret。
+之後若想要每次 GitHub 更新都自動同步，可在 GitHub 專案 Settings → Secrets and variables → Actions → Variables 新增 `HF_SPACE_ID`，值為 `你的帳號/anime-clicker-character-art-lab`。使用 Trusted Publishing 不需要把 Hugging Face Token 提供給我或放入 GitHub Secret。
 
 **帳號資格：**免費個人帳號需符合 Hugging Face 的帳號條件，官方目前要求已驗證電子郵件且帳號建立超過 30 天；免費帳號最多可託管兩個 ZeroGPU Space。
 
