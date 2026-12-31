@@ -3869,6 +3869,13 @@ function runBattle(mode){
   function playBattleMotion(unit,motion){
     const card=$("bunit_"+unit.id);if(!card)return;
     unitMotionClasses.forEach(name=>card.classList.remove(name));
+    const adapter=window.GameSpineAdapter;
+    if(adapter&&typeof adapter.play==="function"){
+      try{
+        const started=adapter.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit});
+        if(started===true)return;
+      }catch(error){console.warn("[Spine runtime] Adapter failed; using portrait fallback.",error);}
+    }
     void card.offsetWidth;
     card.classList.add("motion-"+motion);
     clearTimeout(card._motionTimer);
