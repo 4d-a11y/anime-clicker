@@ -1,0 +1,30 @@
+name: Sync character art lab to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "huggingface-space/character-art-lab/**"
+      - ".github/workflows/sync-huggingface-space.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    if: ${{ vars.HF_SPACE_ID != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out GitHub repository
+        uses: actions/checkout@v6
+
+      - name: Sync character art lab to Hugging Face Space
+        uses: huggingface/hub-sync@v0.4.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: ${{ vars.HF_SPACE_ID }}
+          trusted_publishing: true
+          subdirectory: huggingface-space/character-art-lab
