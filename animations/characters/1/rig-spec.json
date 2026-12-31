@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "character": {
+    "id": 1,
+    "name": "蒼翼弓使",
+    "role": "狙擊",
+    "element": "wind",
+    "sourcePortrait": "images/characters/1.webp",
+    "sourceOriginal": "1.jpg",
+    "skillName": "蒼穹貫星矢",
+    "epithet": "蒼穹觀測者"
+  },
+  "production": {
+    "rig": "Spine 2D",
+    "editorVersion": "4.2.x or 4.3.x (lock exact version before export)",
+    "fps": 30,
+    "exportFormat": "JSON + atlas + PNG",
+    "premultipliedAlpha": true,
+    "transparentBackground": true,
+    "scalePolicy": "Keep the same export scale and skeleton origin for all clips.",
+    "facing": "Face toward the battlefield target; do not mirror the skeleton at export time.",
+    "fallback": "Keep the current portrait visible until all assets load and the runtime reports success."
+  },
+  "layerCutPlan": [
+    {
+      "name": "body_base",
+      "source": "Character portrait",
+      "notes": "Torso and pelvis base; paint behind separated limbs where needed."
+    },
+    {
+      "name": "head_face",
+      "source": "Character portrait",
+      "notes": "Face, ears, neck; preserve eye and facial proportions."
+    },
+    {
+      "name": "hair_back",
+      "source": "Character portrait",
+      "notes": "Rear hair mass and long strands separated from shoulders."
+    },
+    {
+      "name": "hair_front",
+      "source": "Character portrait",
+      "notes": "Bangs and front locks; preserve silhouette during head turns."
+    },
+    {
+      "name": "upper_arm_near",
+      "source": "Character portrait",
+      "notes": "Near-side upper arm; split at shoulder and elbow."
+    },
+    {
+      "name": "forearm_near",
+      "source": "Character portrait",
+      "notes": "Near-side forearm and hand; preserve glove/cuff details."
+    },
+    {
+      "name": "upper_arm_far",
+      "source": "Character portrait",
+      "notes": "Far-side upper arm; reconstruct occluded pixels."
+    },
+    {
+      "name": "forearm_far",
+      "source": "Character portrait",
+      "notes": "Far-side forearm and hand; reconstruct occluded pixels."
+    },
+    {
+      "name": "torso_costume",
+      "source": "Character portrait",
+      "notes": "Chest garment, straps and ornaments; separate overlapping trim if it bends."
+    },
+    {
+      "name": "skirt_coat_panels",
+      "source": "Character portrait",
+      "notes": "Split costume tails/panels for secondary motion."
+    },
+    {
+      "name": "leg_near",
+      "source": "Character portrait",
+      "notes": "Near leg/boot if visible; separate knee pivot."
+    },
+    {
+      "name": "leg_far",
+      "source": "Character portrait",
+      "notes": "Far leg/boot if visible; separate knee pivot."
+    },
+    {
+      "name": "bow_main",
+      "source": "Character portrait",
+      "notes": "Bow limbs and grip; keep weapon silhouette crisp."
+    },
+    {
+      "name": "bow_string",
+      "source": "Reconstructed from bow design",
+      "notes": "Separate flexible string; never merge into bow texture."
+    },
+    {
+      "name": "arrow",
+      "source": "Reconstructed from character design",
+      "notes": "Separate arrow with shaft, fletching and energy tip if visible."
+    },
+    {
+      "name": "star_compass",
+      "source": "Character portrait",
+      "notes": "Separate star/observation compass prop if present; preserve original design."
+    },
+    {
+      "name": "fx_socket",
+      "source": "Rig attachment only",
+      "notes": "Empty attachment slots for wind trail, charge glow and impact flash; VFX not baked into body."
+    }
+  ],
+  "skeleton": {
+    "root": "root",
+    "bones": [
+      "root",
+      "body",
+      "chest",
+      "neck",
+      "head",
+      "hair_back",
+      "hair_front",
+      "shoulder_near",
+      "upper_arm_near",
+      "forearm_near",
+      "hand_near",
+      "shoulder_far",
+      "upper_arm_far",
+      "forearm_far",
+      "hand_far",
+      "pelvis",
+      "thigh_near",
+      "shin_near",
+      "foot_near",
+      "thigh_far",
+      "shin_far",
+      "foot_far",
+      "bow_root",
+      "bow_upper",
+      "bow_lower",
+      "bow_grip",
+      "bow_string_top",
+      "bow_string_bottom",
+      "arrow_root",
+      "arrow_tip",
+      "compass_root"
+    ],
+    "slots": [
+      "shadow",
+      "legs_far",
+      "body_base",
+      "costume_back",
+      "hair_back",
+      "bow_back",
+      "arm_far",
+      "torso_costume",
+      "head_face",
+      "hair_front",
+      "arm_near",
+      "bow_front",
+      "bow_string",
+      "arrow",
+      "star_compass",
+      "wind_fx"
+    ],
+    "constraints": [
+      "Two-bone IK for both arms; near hand grips bow, far hand draws string/arrow.",
+      "Two-bone IK for legs only if full-body source art supports leg separation.",
+      "Use transform/path constraints sparingly; no deformations that distort face, bow or arrow."
+    ],
+    "skins": [
+      "default"
+    ]
+  },
+  "animationClips": [
+    {
+      "name": "idle",
+      "loop": true,
+      "durationSeconds": "2.0-3.0",
+      "beats": [
+        "subtle breathing",
+        "hair and costume secondary motion",
+        "bow/compass gentle idle sway"
+      ]
+    },
+    {
+      "name": "attack",
+      "loop": false,
+      "durationSeconds": "0.65-0.9",
+      "beats": [
+        "aim shift",
+        "draw/release arrow",
+        "short recoil and return to idle"
+      ]
+    },
+    {
+      "name": "skill",
+      "loop": false,
+      "durationSeconds": "1.0-1.4",
+      "beats": [
+        "star compass aligns",
+        "bow energy gathers",
+        "charged arrow release"
+      ]
+    },
+    {
+      "name": "ultimate",
+      "loop": false,
+      "durationSeconds": "2.0-3.0",
+      "beats": [
+        "dramatic camera-ready pose",
+        "full draw with wind/stellar charge",
+        "release the signature arrow",
+        "recoil and settle"
+      ]
+    },
+    {
+      "name": "hit",
+      "loop": false,
+      "durationSeconds": "0.3-0.5",
+      "beats": [
+        "upper body recoil",
+        "hair/costume follow-through",
+        "recover"
+      ]
+    },
+    {
+      "name": "defend",
+      "loop": false,
+      "durationSeconds": "0.5-0.8",
+      "beats": [
+        "brace stance",
+        "bow held defensively",
+        "return to idle"
+      ]
+    },
+    {
+      "name": "victory",
+      "loop": false,
+      "durationSeconds": "1.2-1.8",
+      "beats": [
+        "relax bow",
+        "confident composed pose",
+        "subtle hair settle"
+      ]
+    },
+    {
+      "name": "defeat",
+      "loop": false,
+      "durationSeconds": "1.0-1.5",
+      "beats": [
+        "bow lowers",
+        "shoulders drop",
+        "hold defeated pose"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "arrow_release",
+      "clip": "attack",
+      "purpose": "Sync projectile/VFX and damage timing."
+    },
+    {
+      "name": "skill_release",
+      "clip": "skill",
+      "purpose": "Sync skill projectile/VFX and damage timing."
+    },
+    {
+      "name": "ultimate_release",
+      "clip": "ultimate",
+      "purpose": "Sync ultimate impact/VFX and damage timing."
+    }
+  ],
+  "validation": {
+    "requiredFiles": [
+      "character.json",
+      "character.atlas",
+      "character.png"
+    ],
+    "requiredAnimations": [
+      "idle",
+      "attack",
+      "skill",
+      "ultimate",
+      "hit",
+      "defend",
+      "victory",
+      "defeat"
+    ],
+    "checks": [
+      "All exported files use the same Spine Editor major.minor version as the runtime.",
+      "All required clips exist with exact names.",
+      "All clips share a consistent root origin, facing and scale.",
+      "Atlas references existing PNG page(s); no missing region names.",
+      "Face, bow, arrow and hands remain visually intact through every clip.",
+      "No baked-in UI or attack VFX; alpha transparency is preserved.",
+      "Test at 390px mobile and desktop sizes; preserve portrait fallback on any load error."
+    ]
+  },
+  "status": "rig-blueprint-only",
+  "note": "This is a production blueprint, not a Spine project or exported animation. Create layered art and the editable .spine project before generating runtime assets."
+}
