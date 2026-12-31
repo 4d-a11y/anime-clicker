@@ -30,6 +30,13 @@
 4. 頭部轉動測試至少檢查左右各 15 度；軀幹測試檢查前傾、後仰與左右扭轉時是否露出空洞。
 5. 通過檢查後才匯入 Spine 建立 mesh／weights；本文件不是已完成的分層素材或 Spine 專案。
 
+## 重新檢驗後的來源判定（2027-01-01）
+
+- 遊戲正式顯示圖 `images/characters/1.webp` 是複合式立繪：左側放大的臉部特寫、中央全身人物、右側弓與背景裝飾。不能直接把整張圖裁成頭部／軀幹 rig layer。
+- `cangyi_stage1_source_package.zip`（ChatGPT Library）內有 `00_full_character_alpha_source.png`，尺寸 1024×1536、RGBA，是單角色全身去背合成底圖；同包的區域 PNG 是遮罩參考。這張全身底圖較適合用來開始拆件，但羽毛、披風與淺色服裝的 Alpha 邊緣仍需人工修整。
+- 該來源包目前未提交至 GitHub；repo `animations/characters/1/` 只有規格文件，沒有來源 PNG、正式 `layers/` 目錄或可供遊戲載入的 Spine 匯出。
+- `cangyi_archer_base_matte_v2.zip` 為另一個舊版造型，禁止混入目前角色拆件。
+
 ## 目前狀態
 
 - 已完成：正式來源圖構圖檢查、頭部與軀幹的交付清單及驗收規則。
