@@ -1,18 +1,23 @@
 {
   "character_id": 1,
   "character": "蒼翼弓使",
+  "package_stage": "clean_reference_pack_v2",
   "source_images": [
     "user-uploaded full-body character reference",
     "user-uploaded four-pose combat reference sheet",
     "user-uploaded bow/expression/arm component sheet",
     "user-uploaded Spine rigging-plan reference"
   ],
-  "prepared_locally": [
+  "clean_package_files": [
     "00_full_character_cutout.png",
     "01_bow_reference.png",
     "02_energy_arrow.png",
     "03_energy_ring.png",
     "04_face_neutral.png",
+    "README.md",
+    "asset-manifest.json"
+  ],
+  "removed_redundant_reference_crops": [
     "05_face_shout.png",
     "06_face_strained.png",
     "07_arm_fist.png",
@@ -21,16 +26,19 @@
   ],
   "status": {
     "full_character": "rough transparent cutout; still a single merged illustration",
-    "component_parts": "cropped references, not production-ready isolated layers",
-    "hidden_area_reconstruction": "not done",
-    "spine_project": "not created",
-    "mesh_weights": "not created",
-    "animation_exports": "not created"
+    "bow_and_effects": "reference crops only",
+    "face": "one reference crop only; not a production face layer",
+    "independent_body_parts": false,
+    "hidden_area_reconstruction": false,
+    "spine_project": false,
+    "mesh_weights": false,
+    "animation_exports": false,
+    "clean_zip_uploaded_to_github": false
   },
   "next_required_work": [
-    "manual clean-up of alpha edges",
-    "rebuild hidden shoulder/elbow/wrist/hip/knee areas",
-    "separate front/back hair, torso, cape panels, arms, hands, legs, bow, string and arrow",
+    "separate front/back hair, face, torso, arms, hands, legs and cape into aligned transparent layers",
+    "reconstruct hidden shoulder, elbow, wrist, hip and knee areas",
+    "separate bow, string, quiver and arrow into riggable assets",
     "build Spine project with rig-spec.json bone and slot names",
     "animate the eight clips listed in rig-spec.json"
   ]
