@@ -1,0 +1,28 @@
+{
+  "character_id": 1,
+  "character": "蒼翼弓使",
+  "stage": "source_intake_and_region_reference",
+  "canvas": { "width": 1024, "height": 1536, "origin": "top-left", "shared_canvas": true },
+  "source": "user-provided high-resolution single-character illustration",
+  "package": "cangyi_stage1_source_package.zip",
+  "files": [
+    "00_full_character_alpha_source.png",
+    "01_head_hair_region_reference.png",
+    "02_neck_shoulders_torso_region_reference.png",
+    "03_arms_hands_region_reference.png",
+    "04_legs_boots_region_reference.png",
+    "05_bow_weapon_region_reference.png",
+    "06_cape_region_reference.png"
+  ],
+  "status": {
+    "source_intake": "complete",
+    "alpha_source_preserved": true,
+    "shared_canvas_region_masks": "complete",
+    "independent_art_parts": false,
+    "occlusion_reconstruction": false,
+    "spine_project": false,
+    "mesh_weights": false,
+    "animation_exports": false
+  },
+  "important": "Region PNGs are alignment/reference masks, not independent rig-ready body parts. Do not load them as final Spine slots. Reconstruct occluded joints and split true independent parts before rigging."
+}
