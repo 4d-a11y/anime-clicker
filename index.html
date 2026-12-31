@@ -11,7 +11,7 @@
 window.imgErr=function(el,id){
   if(!el) return;
   var step=Number(el.dataset.errStep||0);
-  var exts=[".JPG",".png",".PNG",".webp"];
+  var exts=[".jpg",".JPG",".png",".PNG"];
   if(step<exts.length){
     el.dataset.errStep=String(step+1);
     el.src=id+exts[step];
@@ -762,7 +762,8 @@ const CHARS=await loadCharacterData().catch(error=>{
   throw error;
 });
 const CMAP={}; CHARS.forEach(c=>CMAP[c.id]=c);
-function charImage(id){ const c=CMAP[id]; return c&&typeof c.image==="string"?c.image:String(id)+".jpg"; }
+function charImage(id){ const c=CMAP[id]; return c&&typeof c.imageWebp==="string"?c.imageWebp:(c&&typeof c.image==="string"?c.image:String(id)+".jpg"); }
+function charThumbImage(id){ const c=CMAP[id]; return c&&typeof c.imageThumb==="string"?c.imageThumb:charImage(id); }
 const FIVE_STAR_IDS=CHARS.filter(c=>c.rarity===5).map(c=>c.id);
 
 /* ========== 10把真實武器裝備 ========== */
@@ -1822,7 +1823,7 @@ function openSecretaryPicker(){
   const ids=Object.keys(state.owned).map(Number).filter(id=>CMAP[id]);
   const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 10px">選擇艦橋秘書</h3><div class="char-grid">${ids.map(id=>{
     const c=CMAP[id];
-    return `<button type="button" class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.epithet}</div></div></button>`;
+    return `<button type="button" class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" loading="lazy" decoding="async" src="${charThumbImage(id)}" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.epithet}</div></div></button>`;
   }).join("")}</div></div>`;
   openModal(html);
   document.querySelectorAll("[data-sec]").forEach(el=>{
@@ -2142,7 +2143,7 @@ function renderWish(){
     subBar.style.display="grid"; nvPanel.style.display="none";
     subBar.innerHTML=LIMITED_BANNERS.map(b=>{
       const act=b.key===state.activeLimitedKey;
-      return `<button type="button" class="sub-pool-item ${act?"active":""}" data-lim="${b.key}"><span class="up-dot">UP</span><img loading="lazy" decoding="async" src="${charImage(b.up5)}" onerror="imgErr(this,${b.up5})" alt=""><b>${b.short}</b></button>`;
+      return `<button type="button" class="sub-pool-item ${act?"active":""}" data-lim="${b.key}"><span class="up-dot">UP</span><img loading="lazy" decoding="async" src="${charThumbImage(b.up5)}" onerror="imgErr(this,${b.up5})" alt=""><b>${b.short}</b></button>`;
     }).join("");
     subBar.querySelectorAll("[data-lim]").forEach(el=>{
       el.onclick=()=>{ state.activeLimitedKey=el.dataset.lim; saveState(); sfx("click"); renderWish(); };
@@ -2170,7 +2171,7 @@ function renderWish(){
     nvPanel.innerHTML=`
       <div class="novice-top">
         <div class="novice-target">
-          <img loading="lazy" decoding="async" src="${charImage(target.id)}" onerror="imgErr(this,${target.id})" alt="">
+          <img loading="lazy" decoding="async" src="${charThumbImage(target.id)}" onerror="imgErr(this,${target.id})" alt="">
           <div>
             <b>自選 5★ 目標：${target.name}</b>
             <small>${target.role}・${target.epithet} ${state.owned[target.id]?`（已持有・命座${state.owned[target.id].con}）`:"（未持有）"}</small>
@@ -2451,7 +2452,7 @@ function showCutin(item,runId){
     <button type="button" class="wish-skip" id="wishSkipBtn">跳過</button>
     <div class="wish-cutin ${is5?"rar5":"rar4"}">
       <div class="rays"></div><div class="shock"></div>
-      <div class="cutin-card-frame"><img loading="lazy" decoding="async" src="${charImage(item.id)}" onerror="imgErr(this,${item.id})" alt="${c.name}"></div>
+      <div class="cutin-card-frame"><img loading="lazy" decoding="async" src="${charThumbImage(item.id)}" onerror="imgErr(this,${item.id})" alt="${c.name}"></div>
       <div class="cutin-text">
         <div class="stars-big">${"★".repeat(item.rarity)}</div>
         <h2>${c.name} <span style="font-size:12px;color:var(--cyan);font-weight:700">${c.role}・${c.epithet}</span></h2>
@@ -2481,7 +2482,7 @@ function showWishSummary(runId){
   const cards=wishQueue.map(it=>{
     if(it.kind==="char"){
       const border=it.rarity===5?"#ffd866":it.rarity===4?"#b388ff":"#66d9ff";
-      return `<div class="sum-card" style="border-color:${border}"><img loading="lazy" decoding="async" src="${charImage(it.id)}" onerror="imgErr(this,${it.id})" alt=""><span class="r" style="color:${border}">${it.rarity}★</span>${it.isNew?'<span class="new-tag">NEW</span>':""}<div class="nm">${it.name}</div></div>`;
+      return `<div class="sum-card" style="border-color:${border}"><img loading="lazy" decoding="async" src="${charThumbImage(it.id)}" onerror="imgErr(this,${it.id})" alt=""><span class="r" style="color:${border}">${it.rarity}★</span>${it.isNew?'<span class="new-tag">NEW</span>':""}<div class="nm">${it.name}</div></div>`;
     }
     const tag=it.isNew?'<span class="new-tag">入庫</span>':(it.refined?`<span class="ref-tag">R${it.refineLv}</span>`:"");
     return `<div class="sum-card wep" style="border-color:#53c5ff"><span class="r" style="color:#66d9ff">3★</span>${tag}<div class="w-box">${it.svg||WEAPONS[0].svg}</div><div class="nm">${it.name}</div></div>`;
@@ -2593,7 +2594,7 @@ function renderChars(){
     const d=document.createElement("button");
     d.type="button";
     d.className=`char-card rarity-${c.rarity} ${own?"":"locked"}`;
-    d.innerHTML=`<img class="card-main" loading="lazy" decoding="async" src="${charImage(c.id)}" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}${hasStory?'<span class="c-story-dot">📖短篇</span>':""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">命座${own.con}｜${c.role}</div>`:""}</div>`;
+    d.innerHTML=`<img class="card-main" loading="lazy" decoding="async" src="${charThumbImage(c.id)}" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}${hasStory?'<span class="c-story-dot">📖短篇</span>':""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">命座${own.con}｜${c.role}</div>`:""}</div>`;
     if(own) d.onclick=()=>{ sfx("click"); openCharDetail(c.id,"info"); };
     else d.onclick=()=>toast(`尚未招募「${c.name}」，可透過祈願或新手自選獲得`);
     grid.appendChild(d);
@@ -2701,7 +2702,7 @@ function openWeaponDetail(wid){
     const listHtml=cids.map(cid=>{
       const c=CMAP[cid],curW=state.equipped[cid];
       return `<div class="pick5-card ${holder===cid?"selected":""}" data-eqc="${cid}" tabindex="0">
-        <img loading="lazy" decoding="async" src="${charImage(cid)}" onerror="imgErr(this,${cid})" alt="">
+        <img loading="lazy" decoding="async" src="${charThumbImage(cid)}" onerror="imgErr(this,${cid})" alt="">
         <div class="info">
           <b>${c.name} <span style="font-size:10px;color:${c.color}">${c.role}</span></b>
           <small>${curW&&WMAP[curW]?`目前武裝：${WMAP[curW].name}`:"尚未裝備武裝"}</small>
@@ -2930,11 +2931,11 @@ function openTeamModal(){
     <div class="synergy-row">${syn.syn.map(s=>`<span class="syn-tag">${s}</span>`).join("")||'<span class="syn-tag">搭配多職階可啟動共鳴</span>'}</div>
     <div class="team-strip" style="margin-bottom:10px">${state.team.map((id,idx)=>{
       if(!id||!state.owned[id]||!CMAP[id]) return `<div class="team-slot" data-slot="${idx}"><span>空位 ${idx+1}</span></div>`;
-      return `<div class="team-slot filled" data-slot="${idx}"><img loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span></div>`;
+      return `<div class="team-slot filled" data-slot="${idx}"><img loading="lazy" decoding="async" src="${charThumbImage(id)}" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span></div>`;
     }).join("")}</div>
     <div class="char-grid" style="margin-top:6px">${ids.map(id=>{
       const c=CMAP[id],inT=state.team.includes(id);
-      return `<button type="button" class="char-card rarity-${c.rarity}" data-pick="${id}"><img class="card-main" loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span class="c-tag">${c.rarity}★</span>${inT?'<span class="c-team">出戰</span>':""}<div class="c-foot">${c.name}<div class="c-star">${c.role}</div></div></button>`;
+      return `<button type="button" class="char-card rarity-${c.rarity}" data-pick="${id}"><img class="card-main" loading="lazy" decoding="async" src="${charThumbImage(id)}" onerror="imgErr(this,${id})" alt=""><span class="c-tag">${c.rarity}★</span>${inT?'<span class="c-team">出戰</span>':""}<div class="c-foot">${c.name}<div class="c-star">${c.role}</div></div></button>`;
     }).join("")}</div>
   </div>`;
   openModal(html);
@@ -3132,7 +3133,7 @@ function renderBattle(){
     const d=document.createElement("div");
     const valid=id&&state.owned[id]&&CMAP[id];
     d.className="team-slot"+(valid?" filled":"");
-    d.innerHTML=valid?`<img loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span>`:`<span>空位 ${idx+1}</span>`;
+    d.innerHTML=valid?`<img loading="lazy" decoding="async" src="${charThumbImage(id)}" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span>`:`<span>空位 ${idx+1}</span>`;
     d.onclick=openTeamModal;
     strip.appendChild(d);
   });
@@ -3294,7 +3295,7 @@ function runBattle(mode){
     const ultDmg=Math.floor(power*1.24*syn.atkMul*(.95+Math.random()*.15));
     bossHp=Math.max(0,bossHp-ultDmg);
     const cut=document.createElement("div"); cut.className="skill-cutin";
-    cut.innerHTML=`<img loading="lazy" decoding="async" src="${charImage(aceId)}" onerror="imgErr(this,${aceId})" alt=""><div class="skill-banner">${c.name} ｜ ${c.skill}</div><div style="font-size:12px;color:#e4ecff;padding:0 18px;text-align:center">「${c.voices.ult}」</div>`;
+    cut.innerHTML=`<img loading="lazy" decoding="async" src="${charThumbImage(aceId)}" onerror="imgErr(this,${aceId})" alt=""><div class="skill-banner">${c.name} ｜ ${c.skill}</div><div style="font-size:12px;color:#e4ecff;padding:0 18px;text-align:center">「${c.voices.ult}」</div>`;
     ov.appendChild(cut);
     sfx("ult"); speakChar(aceId,c.voices.ult,null,"ult");
     popNum("-"+fmtNum(ultDmg)+" 暴擊！","crit");
@@ -3364,7 +3365,7 @@ function runBattle(mode){
       const canContinue=isAbyss||(curLv<50);
       const nextLabel=isAbyss?`連戰第 ${curLv+1} 層`:`繼續 1-${state.stage}`;
       ov.innerHTML=`<div style="margin:auto;text-align:center;max-width:340px;width:100%">
-        <img class="mvp-avatar" src="${charImage(aceId)}" onerror="imgErr(this,${aceId})" alt="">
+        <img class="mvp-avatar" src="${charThumbImage(aceId)}" onerror="imgErr(this,${aceId})" alt="">
         <div style="font-size:30px;font-weight:900;color:var(--gold);letter-spacing:2px">VICTORY</div>
         <p style="font-size:13px;color:#dce5ff;margin:4px 0">${isAbyss?`成功突破虛數深淵第 ${curLv} 層！`:`成功淨化裂隙作戰 1-${curLv}`}</p>
         <p style="font-size:11.5px;color:#ffe484;margin:4px 0 8px">MVP ${CMAP[aceId].name}：「${CMAP[aceId].voices.win}」</p>
@@ -3385,7 +3386,7 @@ function runBattle(mode){
         <div style="font-size:11.5px;color:#b8c8eb;margin-top:3px">我方戰力 ${fmtNum(power)} ｜ 敵方戰力 ${fmtNum(enemyPow)}</div>
         <div class="diag-card">
           <div class="diag-head">
-            <img loading="lazy" decoding="async" src="${charImage(diag.sec.id)}" onerror="imgErr(this,${diag.sec.id})" alt="${diag.sec.name}">
+            <img loading="lazy" decoding="async" src="${charThumbImage(diag.sec.id)}" onerror="imgErr(this,${diag.sec.id})" alt="${diag.sec.name}">
             <div>
               <b>秘書 ${diag.sec.name} 的戰術建議</b>
               <p>「${diag.opener}」</p>
