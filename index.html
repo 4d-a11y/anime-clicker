@@ -1001,16 +1001,14 @@ function validateSavePayload(payload){
   if(!payload||typeof payload!=="object"||Array.isArray(payload)) throw new Error("存檔不是有效物件");
   const known=["schemaVersion","playerLv","owned","gems","gold","stage","pools","playerId"];
   if(!known.some(k=>Object.prototype.hasOwnProperty.call(payload,k))) throw new Error("存檔缺少必要欄位");
-  if(payload.owned!==undefined){
-    if(!payload.owned||typeof payload.owned!=="object"||Array.isArray(payload.owned)) throw new Error("角色資料格式錯誤");
-    const ids=Object.keys(payload.owned);
-    if(ids.length>500) throw new Error("角色資料數量異常");
-    for(const id of ids){
-      const n=Number(id),entry=payload.owned[id];
-      if(!Number.isInteger(n)||!CMAP[n]||!entry||typeof entry!=="object"||Array.isArray(entry)) throw new Error("存檔包含無效角色資料");
-    }
+  if(!payload.owned||typeof payload.owned!=="object"||Array.isArray(payload.owned)) throw new Error("存檔缺少角色資料");
+  const ids=Object.keys(payload.owned);
+  if(!ids.length||ids.length>500) throw new Error("角色資料數量異常或為空");
+  for(const id of ids){
+    const n=Number(id),entry=payload.owned[id];
+    if(!Number.isInteger(n)||!CMAP[n]||!entry||typeof entry!=="object"||Array.isArray(entry)) throw new Error("存檔包含無效角色資料");
   }
-  if(payload.team!==undefined&&!Array.isArray(payload.team)) throw new Error("隊伍資料格式錯誤");
+  if(payload.team!==undefined&&(!Array.isArray(payload.team)||payload.team.length!==5)) throw new Error("隊伍資料格式錯誤");
   if(payload.pools!==undefined&&(!payload.pools||typeof payload.pools!=="object"||Array.isArray(payload.pools))) throw new Error("祈願資料格式錯誤");
   if(payload.ownedWeapons!==undefined&&(!payload.ownedWeapons||typeof payload.ownedWeapons!=="object"||Array.isArray(payload.ownedWeapons))) throw new Error("武器資料格式錯誤");
   return payload;
