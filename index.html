@@ -2357,7 +2357,7 @@ function showWishSummary(runId){
   const cards=wishQueue.map(it=>{
     if(it.kind==="char"){
       const border=it.rarity===5?"#ffd866":it.rarity===4?"#b388ff":"#66d9ff";
-      return `<div class="sum-card" style="border-color:${border}"><img loading="lazy" decoding="async" src="${it.id}.jpg" onerror="imgErr(this,${it.id})" alt=""><span class="r" style="color:${border}">${it.rarity}★</span>${it.isNew?'<span class="new-tag">NEW</span>':""}<div class="nm">${it.name}</div></div>`;
+      return `<div class="sum-card" style="border-color:${border}"><img loading="lazy" decoding="async" src="${charImage(it.id)}" onerror="imgErr(this,${it.id})" alt=""><span class="r" style="color:${border}">${it.rarity}★</span>${it.isNew?'<span class="new-tag">NEW</span>':""}<div class="nm">${it.name}</div></div>`;
     }
     const tag=it.isNew?'<span class="new-tag">入庫</span>':(it.refined?`<span class="ref-tag">R${it.refineLv}</span>`:"");
     return `<div class="sum-card wep" style="border-color:#53c5ff"><span class="r" style="color:#66d9ff">3★</span>${tag}<div class="w-box">${it.svg||WEAPONS[0].svg}</div><div class="nm">${it.name}</div></div>`;
