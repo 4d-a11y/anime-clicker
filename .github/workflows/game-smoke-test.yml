@@ -145,6 +145,8 @@ jobs:
           });
           try {
             await page.addInitScript(() => {
+              window.__spineAdapterCalls = [];
+              window.GameSpineAdapter = { play(args) { window.__spineAdapterCalls.push({characterId:args.characterId,motion:args.motion}); return false; } };
               localStorage.setItem('huanYuRPG_v10', JSON.stringify({
                 schemaVersion: 2,
                 playerLv: 1,
@@ -164,6 +166,13 @@ jobs:
               }));
             });
             await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
+            const contextMenuAllowed = await page.evaluate(() => {
+              const event = new MouseEvent('contextmenu', {bubbles:true,cancelable:true});
+              document.body.dispatchEvent(event);
+              return !event.defaultPrevented;
+            });
+            if (!contextMenuAllowed) throw new Error('Browser context menu must remain available');
+
             await page.waitForSelector('#view-lobby', {state:'visible',timeout:20000});
             const migratedSave = await page.evaluate(() => JSON.parse(localStorage.getItem('huanYuRPG_v10') || '{}'));
             if (migratedSave.schemaVersion !== 3) throw new Error('Save schema did not migrate to v3');
@@ -263,6 +272,9 @@ jobs:
             if (await page.locator('#battleCloseBtn').count()) throw new Error('Battle settled before weakness hit could be verified');
             const battleLog = await page.locator('#battleLog').textContent();
             if (!battleLog.includes('弱點命中')) throw new Error('No weakness hit after 12 available attack actions: '+battleLog);
+            const adapterCalls = await page.evaluate(() => window.__spineAdapterCalls || []);
+            if (!adapterCalls.some(call => call.motion === 'attack')) throw new Error('Battle actions did not call the optional Spine adapter');
+
             await page.locator('#battleSkip').click();
             await page.waitForSelector('#battleCloseBtn', {timeout:5000});
             await page.locator('#battleCloseBtn').click();
