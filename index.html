@@ -728,6 +728,26 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
   #battleOverlay .battle-action-btn{min-height:48px}
   #battleOverlay .b-command-panel{padding:7px 8px}
 }
+/* Mobile battle layout: keep the complete boss HUD visible and prevent header wrapping. */
+@media (max-width:559px){
+  #battleOverlay .battle-shell{
+    grid-template-rows:auto auto auto auto auto;
+    max-height:none;
+    height:auto;
+    gap:8px;
+  }
+  #battleOverlay .b-top{align-items:center;gap:8px}
+  #battleOverlay .b-title-stack{flex:1;min-width:0}
+  #battleOverlay .b-title-stack small{font-size:7px;letter-spacing:1px;white-space:nowrap}
+  #battleOverlay .b-ctrl-row{flex-shrink:0}
+  #battleOverlay .b-ctrl-row .story-skip{white-space:nowrap;padding:6px 7px;font-size:8px}
+  #battleOverlay .b-enemy{min-height:292px;flex-shrink:0;padding:9px 11px 11px;gap:2px}
+  #battleOverlay .boss-core-wrap{width:clamp(126px,34vw,146px);height:clamp(126px,34vw,146px);margin:0 auto}
+  #battleOverlay .boss-health-block{margin-top:3px}
+  #battleOverlay .boss-weakness{font-size:9px;line-height:1.5;margin-top:5px}
+  #battleOverlay .break-track{margin:5px auto 2px}
+  #battleOverlay .break-caption{min-height:12px;line-height:1.5}
+}
 @media (prefers-reduced-motion:reduce){
   #battleOverlay .boss-scene-orbit,#battleOverlay .boss-ring-a,#battleOverlay .boss-ring-b,#battleOverlay .boss-eye{animation:none!important}
 }
