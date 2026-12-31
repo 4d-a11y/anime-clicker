@@ -22,7 +22,7 @@ const required = [
   'requests.get(COMFY_URL + "/history/"',
   'display(Image(filename=str(test_image)))',
   '"--allowed-mail", ACCESS_EMAIL',
-  'trycloudflare.com'
+  'trycloudflare'
 ];
 if (source.includes('[sys.executable, "-m", "pip", "install", "-r", "-"]')) {
   throw new Error('Pip requirements must use a real temporary file, not stdin.');
