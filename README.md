@@ -15,6 +15,9 @@
 - `scripts/test-spine-assets.mjs`：Spine 資產驗證器測試。
 - `backend-config.js`：可選 Supabase 公開客戶端設定（預設空白）。
 - `BACKEND_SETUP.md`：排行榜後端設定與安全注意事項。
+- `colab/comfyui-one-click.ipynb`：瀏覽器一鍵啟動 ComfyUI 的 Google Colab 筆記本（免費 GPU 非保證、臨時工作階段）。
+- `colab/README.md`：Colab 啟動方式、安全措施與限制。
+- `cloudflare/comfyui-worker/`：Comfy Cloud API 閘道原型；需要 Comfy Cloud API 存取資格，並非目前選定的免費 Colab 方案。
 
 ## 本機執行
 
@@ -34,6 +37,10 @@ python3 -m http.server 4173
 - 主線關卡、深淵、祈願、角色養成、武器、每日任務與本機存檔。
 - 手機版版面、匯入/匯出備份與瀏覽器自動化 Smoke Test。
 - 戰鬥角色動態目前使用 CSS 立繪動畫；已建立 Spine adapter 接口與蒼翼弓使製作規格。
+
+## ComfyUI 網頁製作環境
+
+可從 `colab/comfyui-one-click.ipynb` 在 Google Colab 啟動臨時 ComfyUI 網頁環境，不必在 Windows 安裝。此筆記本目前只負責啟動 ComfyUI，不會自動提交蒼翼弓使動畫，也尚未與遊戲連線。免費 GPU 資源與 Cloudflare Quick Tunnel 都不保證長時間可用，詳細限制請看 `colab/README.md`。
 
 ## 尚未完成的整合
 
