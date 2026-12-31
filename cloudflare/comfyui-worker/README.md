@@ -1,47 +1,52 @@
-# Cloudflare ↔ local ComfyUI gateway
+# Browser-only ComfyUI connection for anime-clicker
 
-This gateway is the server-side bridge between anime-clicker and a ComfyUI instance running on the owner's Windows PC.
+This is the browser-only architecture. No ComfyUI Desktop, Python, CUDA, local GPU, cloudflared process, or inbound tunnel on the owner's PC is required.
 
-## Security design
+## Architecture
 
-- ComfyUI must bind to `127.0.0.1:8188`; never expose port 8188 directly.
-- Cloudflare Tunnel creates an outbound-only connection from the PC to Cloudflare.
-- Put the Tunnel hostname behind a Cloudflare Access self-hosted application.
-- Create an Access Service Token for the Worker-to-Tunnel request.
-- Store the Access Client ID and Secret as Worker secrets, never in GitHub or browser JavaScript.
-- The Worker allows only the anime-clicker Pages origin (plus local development), restricts API paths and methods, limits prompt JSON bodies to 1 MiB, and disables caching.
-- Cloudflare Access should also protect the Worker hostname with an identity policy for the owner's account. The game user must sign in through Access before calling this private gateway.
-- Add a Cloudflare rate-limiting rule to the Worker hostname before enabling generation.
+`anime-clicker (GitHub Pages)` → `Cloudflare Worker + Access` → `Comfy Cloud API` → managed GPU.
 
-CORS is not authentication. Keep Cloudflare Access enabled on the Worker hostname and the ComfyUI Tunnel hostname.
+The browser never receives the Comfy API key. Cloudflare Access restricts the gateway to the authorized owner during private development. CORS is not authentication; Access must be enabled on the Worker hostname and the game must send requests with credentials. For reliable same-site Access cookies, put the game and API on hostnames under the same custom domain (for example, game.example.com and api.example.com) rather than relying on unrelated github.io and workers.dev sites.
 
-## Install on Windows
+## Comfy Cloud setup (browser only)
 
-1. Install ComfyUI Desktop from https://www.comfy.org/download.
-2. Start it and confirm the local UI works at http://127.0.0.1:8188.
-3. Install cloudflared from https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/.
-4. Create a named Tunnel in the Cloudflare dashboard and map a hostname such as `comfyui.your-domain.example` to `http://127.0.0.1:8188`.
-5. Create a Cloudflare Access self-hosted application for that hostname. Allow only the owner's identity. Create an Access Service Token for the Worker origin requests.
-6. Deploy this Worker using Wrangler. Copy this folder to a local working directory, rename `wrangler.toml.example` to `wrangler.toml`, and set `COMFYUI_ORIGIN` to the Tunnel hostname.
-7. Set secrets locally:
+1. Open https://cloud.comfy.org and sign in. Nothing is installed locally; Comfy Cloud runs the editor and workflows on managed GPUs.
+2. Build and test a workflow in the Cloud editor.
+3. Export it with **File → Export (API)**. The game integration must submit this API-format workflow, not the normal editor-save JSON.
+4. For API usage, use a Comfy Cloud paid subscription. The Cloud editor itself has a free trial and paid plans, but the official workflow API requires a paid Comfy Cloud subscription.
+5. Open https://platform.comfy.org → Profile → API Keys. Create a dedicated key for this project and copy it once. Do not put it in this repository, in index.html, or in chat.
+
+The standard Cloud build includes supported nodes and models. If the workflow needs additional custom nodes, models, or LoRAs, create a Comfy Cloud Custom Build and use that build for API execution.
+
+## Cloudflare setup
+
+1. Create a Worker from this folder. Rename `wrangler.toml.example` to `wrangler.toml`.
+2. Set the Worker secret locally:
    ```powershell
-   npx wrangler secret put CF_ACCESS_CLIENT_ID
-   npx wrangler secret put CF_ACCESS_CLIENT_SECRET
+   npx wrangler secret put COMFY_API_KEY
    npx wrangler deploy
    ```
-8. Create a second Access application for the Worker hostname and require the owner's login. Do not make the Worker hostname public.
-9. Add a rate limit for the Worker hostname and test `/api/comfyui/system_stats` while signed in.
+   Paste the Comfy API key only into the terminal prompt. Never paste it into ChatGPT or commit it to GitHub.
+3. Leave `COMFY_API_BASE` as `https://cloud.comfy.org` for the standard Cloud API. A dedicated Comfy API deployment can be selected later by changing it to that deployment's HTTPS endpoint.
+4. Put a Cloudflare Access application in front of the Worker hostname. Allow only the owner's identity while developing. Do not expose the gateway as an anonymous public endpoint.
+5. Add Cloudflare rate limits and budget/credit alerts before making generation available to game visitors.
+6. Configure the Worker hostname and the game hostname under one custom domain if Access cookies are needed cross-origin. Set the game fetch requests to `credentials: "include"`.
 
-## API paths
+## Worker API surface
 
-- `GET /api/comfyui/system_stats`
-- `GET /api/comfyui/queue`
-- `POST /api/comfyui/prompt`
-- `GET /api/comfyui/history/{prompt_id}`
-- `GET /api/comfyui/view?filename=...&type=output&subfolder=...`
+- `POST /api/comfy/jobs` → Comfy API v2 `POST /api/v2/jobs`
+- `GET /api/comfy/jobs/{uuid}` → Comfy API v2 job status and outputs
+- `POST /api/comfy/jobs/{uuid}/cancel` → cancel a job
+- `POST /api/comfy/assets` → upload a workflow input asset (multipart; 20 MiB gateway cap)
+- `GET /api/comfy/assets/{uuid}` → read asset metadata
+- `GET /api/comfy/assets/{uuid}/content` → obtain asset content / signed redirect
 
-The browser must call the Worker hostname, not the Tunnel hostname. The browser must never send Access service-token headers.
+The Worker restricts routes, validates IDs and workflow request shape, limits request size, hides the API key, disables caching, and forwards idempotency keys. It requires the Cloudflare Access assertion header, so it will fail closed until the Access application is configured.
 
-## Not yet enabled in the game
+## Important output handling
 
-This is a secured gateway scaffold only. The game UI is not yet wired to submit workflows, poll jobs, or display generated results. Those changes should be made after the Cloudflare hostname, Access policy, and local ComfyUI installation are verified. The gateway intentionally does not expose arbitrary ComfyUI routes, file upload, model management, or custom-node installation.
+Comfy Cloud's authenticated asset content endpoint returns a short-lived signed storage URL. Do not save that URL as a permanent game asset. For persistent game assets, copy the generated bytes into durable project storage (for example, Cloudflare R2) or request a fresh signed URL when displaying them.
+
+## Current scope
+
+This Worker is a secured Cloud API gateway scaffold. The game's interface is not yet wired to submit workflows, poll job status, upload existing character art, or store finished outputs. Those are separate integration tasks and must be tested before the generation feature is enabled for players.
