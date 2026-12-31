@@ -7,12 +7,17 @@ on:
       - "huggingface-space/character-art-lab/**"
       - ".github/workflows/sync-huggingface-space.yml"
   workflow_dispatch:
+    inputs:
+      huggingface_repo_id:
+        description: "Hugging Face Space ID, for example username/anime-clicker-character-art-lab"
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
   sync:
-    if: ${{ vars.HF_SPACE_ID != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.HF_SPACE_ID != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,6 +30,6 @@ jobs:
         uses: huggingface/hub-sync@v0.4.0
         with:
           github_repo_id: ${{ github.repository }}
-          huggingface_repo_id: ${{ vars.HF_SPACE_ID }}
+          huggingface_repo_id: ${{ inputs.huggingface_repo_id || vars.HF_SPACE_ID }}
           trusted_publishing: true
           subdirectory: huggingface-space/character-art-lab
