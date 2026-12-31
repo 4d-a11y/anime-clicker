@@ -48,8 +48,28 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
-          import { readFileSync, mkdirSync } from 'node:fs';
+          import { readFileSync, mkdirSync, existsSync } from 'node:fs';
           const source = readFileSync('index.html', 'utf8');
+          const animationManifest = JSON.parse(readFileSync('animations/character-manifest.json', 'utf8'));
+          const pilotRig = JSON.parse(readFileSync('animations/characters/1/rig-spec.json', 'utf8'));
+          const pilot = animationManifest.characters.find(character => character.id === animationManifest.pilotCharacterId);
+          const expectedClips = ['idle','attack','skill','ultimate','hit','defend','victory','defeat'];
+          if (!pilot || pilot.name !== '蒼翼弓使') throw new Error('Spine pilot character 1 is missing or mismatched');
+          if (pilot.status !== 'rig-spec-ready' && pilot.status !== 'runtime-ready') throw new Error('Unexpected Spine pilot status: '+pilot.status);
+          if (JSON.stringify(pilot.requiredAnimations) !== JSON.stringify(expectedClips)) throw new Error('Spine pilot required animation list mismatch');
+          if (pilot.rigSpec !== 'animations/characters/1/rig-spec.json') throw new Error('Spine rig specification path mismatch');
+          if (pilotRig.character.id !== 1 || pilotRig.character.name !== pilot.name) throw new Error('Spine rig specification character identity mismatch');
+          for (const clip of expectedClips) {
+            if (!pilotRig.animationClips.some(animation => animation.name === clip)) throw new Error('Spine rig blueprint missing clip: '+clip);
+          }
+          for (const eventName of ['arrow_release','skill_release','ultimate_release']) {
+            if (!pilotRig.events.some(event => event.name === eventName)) throw new Error('Spine rig blueprint missing event: '+eventName);
+          }
+          if (pilot.status === 'runtime-ready') {
+            for (const file of [pilot.skeletonFile, pilot.atlasFile, ...(pilot.textureFiles || [])]) {
+              if (!file || !existsSync('animations/characters/1/'+file)) throw new Error('Runtime-ready Spine asset missing: '+file);
+            }
+          }
           const combatAssertions = [
             ['premium combat shell', 'class="battle-shell"'],
             ['character motion controller wired to action resolution', 'function playBattleMotion(unit,motion){'],
