@@ -1,35 +1,35 @@
-# Character battle animation production
+# 蒼翼弓使 Spine 2D 製作流程
 
-This folder defines the asset contract for the next animation-production stage. The current game is still a vanilla JavaScript web app; the combat-motion classes in index.html are a lightweight interim presentation layer, **not** skeletal animation.
+本目錄將蒼翼弓使（角色 ID 1）設為第一個可重複使用的 Spine 骨骼動畫試作。遊戲目前仍是 vanilla JavaScript；既有 `motion-*` CSS 是過渡效果，不是骨骼動畫。
 
-## First pilot
+## 已建立的製作基準
 
-- Character ID: 1 — 蒼翼弓使
-- Rig target: Spine 2D
-- Required clips: idle, attack, skill, ultimate, hit, defend, victory, defeat
-- Keep the existing portrait as the fallback until the exported rig is validated.
+- 角色來源：`1.jpg`、`images/characters/1.webp`；外觀以 repo 原圖為準，不重新設計角色。
+- 分件／骨架／動畫藍圖：`animations/characters/1/rig-spec.json`。
+- 必備片段：`idle`、`attack`、`skill`、`ultimate`、`hit`、`defend`、`victory`、`defeat`。
+- 事件標記：`arrow_release`、`skill_release`、`ultimate_release`，供遊戲傷害與特效同步。
+- 角色資產目錄：`animations/characters/1/`。
 
-## Export contract
+## 製作步驟
 
-For each character, export a matched set under animations/characters/<id>/:
+1. 依 rig-spec 從原圖拆出身體、頭髮、手臂、服裝、弓、弦、箭與星盤；補繪原圖被遮擋的像素。不可直接把整張立繪當作骨骼。
+2. 在 Spine Editor 建立骨架、slot、skin、IK 與必要的網格權重；先完成 idle，再完成七個戰鬥／結算動作。
+3. 每個 clip 加入指定事件標記；以 30 FPS 作為初始製作節奏，實際匯出版本鎖定後記錄在 manifest。
+4. 匯出 JSON skeleton、atlas 與 PNG texture 至本角色目錄，並在獨立預覽中檢查八種動畫。
+5. 遊戲端採 PixiJS + 官方 spine-pixi runtime 的多角色渲染方向；這比把單一 Spine Web Player 當成整個戰鬥場景更適合四人隊伍。正式接入前，必須鎖定 Spine Editor 與 runtime 相同的 major.minor 版本。
+6. 只有在 skeleton、atlas、texture、八種動畫及事件標記全部通過驗證後，才將角色狀態改成 runtime-ready；任何載入失敗都保留原始立繪與既有 CSS fallback。
 
-- character.json — Spine skeleton JSON export
-- character.atlas — atlas metadata
-- character.png — atlas texture
-- All required animation names must exist in the skeleton.
-- Keep character origin, scale and facing direction consistent across clips.
-- Use transparent backgrounds; do not bake UI, HP bars or skill effects into the character texture.
+## 匯出檔案契約
 
-The runtime adapter must verify that the JSON, atlas and texture all load before replacing the portrait fallback. If any file is missing or fails to load, the existing image must remain visible.
+預期檔案：
 
-## Integration order
+- `animations/characters/1/character.json`
+- `animations/characters/1/character.atlas`
+- `animations/characters/1/character.png`
+- `animations/characters/1/character.spine`（可選，原始可編輯專案；不要求公開）
 
-1. Prepare and rig character 1.
-2. Validate all eight clips in a standalone preview.
-3. Connect the exported skeleton to the combat action state (idle / attack / skill / ultimate / hit / defend).
-4. Add BOSS timing, VFX and camera choreography only after character playback is stable.
-5. Expand to the remaining roster using the same manifest contract.
+Atlas 可引用多張 PNG；若如此，需同步更新 manifest 與自動檢查。不要把 HP、UI、箭矢軌跡或大招光效烘焙進角色貼圖。
 
-## Licensing and performance
+## 目前狀態
 
-Use a Spine editor/runtime version whose license terms permit the intended distribution. Compress textures, lazy-load non-party characters, and respect prefers-reduced-motion. Never make the game depend on an animation asset to complete combat calculations.
+目前 GitHub 只有原始立繪、動作規格與測試流程，尚無分件 PSD／PNG、Spine 編輯專案、骨架匯出檔或遊戲端 Spine runtime。GitHub Actions 會先驗證藍圖與 manifest，待匯出資產加入後再啟用完整資產檢查。
