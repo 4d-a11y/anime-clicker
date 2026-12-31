@@ -117,7 +117,12 @@ jobs:
             ['shared auto round progression', 'if(!beginNextRound())break;'],
             ['abyss floor start cap', 'mode==="abyss"&&state.abyssBest>=100'],
             ['abyss reward progression cap', 'Math.min(100,Math.max(state.abyssBest,curLv))'],
-            ['abyss continuation cap', 'canNext=isAbyss?curLv<100:curLv<50']
+            ['abyss continuation cap', 'canNext=isAbyss?curLv<100:curLv<50'],
+            ['daily rollover guard exists', 'function ensureDailyReset(){'],
+            ['daily rollover guard runs during long sessions', 'ensureDailyReset(); state.lastIdleTs=Date.now(); saveState();'],
+            ['fabricated leaderboard names removed', 'const AI_NAMES='],
+            ['local-only leaderboard status is explicit', '雲端排行榜尚未設定，僅顯示本機紀錄'],
+            ['abyss leaderboard is clearly local-only', '本機紀錄｜尚未連接全球深淵排行榜']
           ];
           for (const [label, snippet] of combatAssertions) {
             if (!source.includes(snippet)) throw new Error('Combat regression: '+label);
@@ -151,6 +156,8 @@ jobs:
                   5: {level: 1, con: 0, aff: 0}
                 },
                 team: [9, 8, 11, 6, 5],
+                dailyDate: '2000-01-01',
+                daily: {wish: 9, interact: 9, battle: 9, upgrade: 9, sweepUsed: 9, claimed: {signin: true}},
                 voiceMode: 'local',
                 voiceOn: false
               }));
@@ -161,6 +168,10 @@ jobs:
             if (migratedSave.schemaVersion !== 3) throw new Error('Save schema did not migrate to v3');
             if (!Array.isArray(migratedSave.team) || migratedSave.team.length !== 4) throw new Error('Legacy five-member save did not migrate to four slots');
             if (!migratedSave.owned || !migratedSave.owned[5]) throw new Error('Migration deleted the fifth owned character');
+            const today = new Date();
+            const localDate = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+            if (migratedSave.dailyDate !== localDate) throw new Error('Stale daily date was not reset on load');
+            if (migratedSave.daily.wish !== 0 || migratedSave.daily.interact !== 0 || migratedSave.daily.battle !== 0 || migratedSave.daily.upgrade !== 0 || migratedSave.daily.sweepUsed !== 0 || Object.keys(migratedSave.daily.claimed || {}).length) throw new Error('Daily counters/claims were not cleared at rollover');
             const dataCount = await page.evaluate(() => document.querySelectorAll('img').length);
             for (const view of ['wish','char','battle','welfare','rank']) {
               const button = page.locator('[data-view="'+view+'"]').first();
@@ -264,6 +275,13 @@ jobs:
             await page.locator('#btnUploadScore').click();
             const escapedName = await page.locator('#rankList').innerHTML();
             if (escapedName.includes('<img src="x"')) throw new Error('Player name was not escaped in leaderboard HTML');
+            await page.waitForTimeout(100);
+            if (await page.locator('#rankList .rank-row').count() !== 1) throw new Error('Unconfigured leaderboard must show only the real local player record');
+            if (!(await page.locator('#rankMySummary').textContent()).includes('尚未設定')) throw new Error('Unconfigured leaderboard status must be explicit');
+            await page.locator('[data-rtab="abyss"]').click();
+            if (await page.locator('#rankList .rank-row').count() !== 1) throw new Error('Abyss leaderboard must not fabricate competitor records');
+            if (!(await page.locator('#rankMySummary').textContent()).includes('尚未連接')) throw new Error('Abyss leaderboard must disclose local-only status');
+            await page.locator('[data-rtab="power"]').click();
             await page.locator('[data-view="lobby"]').first().click();
             await page.waitForTimeout(250);
             const imageStats = await page.locator('img').evaluateAll(imgs => ({
