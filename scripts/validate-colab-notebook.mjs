@@ -14,6 +14,7 @@ if (codeCells.length !== 1) {
 const source = codeCells[0].source.join('');
 const required = [
   'torch.cuda.is_available()',
+  'safe_requirements_file = Path("/content/comfyui-requirements-safe.txt")',
   'safe_requirements',
   '127.0.0.1',
   'CheckpointLoaderSimple',
@@ -23,7 +24,7 @@ const required = [
   '"--allowed-mail", ACCESS_EMAIL',
   'trycloudflare.com'
 ];
-for (const marker of required) {
+if (source.includes('[sys.executable, "-m", "pip", "install", "-r", "-"]')) {\n  throw new Error('Pip requirements must use a real temporary file, not stdin.');\n}\nfor (const marker of required) {
   if (!source.includes(marker)) throw new Error('Colab launcher is missing required step: ' + marker);
 }
 if (/sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|CF_ACCESS_CLIENT_SECRET\s*=\s*["'][^"']+["']/.test(source)) {
