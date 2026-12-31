@@ -766,6 +766,48 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
     scroll-behavior:auto !important;
   }
 }
+/* Boss presence pass: restrained idle breathing, armor shimmer and core pulse. */
+#battleOverlay .boss-core-wrap{position:relative;isolation:isolate}
+#battleOverlay .boss-core-wrap::before{
+  content:"";position:absolute;inset:13%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,72,132,.22),rgba(110,62,210,.09) 48%,transparent 72%);
+  filter:blur(9px);z-index:-1;animation:bossAuraBreath 3.2s ease-in-out infinite;
+}
+#battleOverlay .boss-silhouette{
+  transform-box:fill-box;transform-origin:center;
+  animation:bossIdleBreath 3.2s ease-in-out infinite;
+}
+#battleOverlay .boss-eye{
+  transform-origin:100px 101px;
+  animation:bossCorePulse 1.9s ease-in-out infinite;
+}
+#battleOverlay .boss-silhouette path{
+  transition:filter .2s ease;
+}
+#battleOverlay .boss-core-wrap.hit .boss-silhouette{
+  filter:brightness(1.85) drop-shadow(0 0 9px rgba(255,255,255,.9));
+}
+#battleOverlay .boss-core-wrap.hit .boss-eye{
+  filter:brightness(2.2) drop-shadow(0 0 12px #fff);
+}
+@keyframes bossIdleBreath{
+  0%,100%{transform:translateY(1px) scaleY(.985)}
+  50%{transform:translateY(-2px) scaleY(1.015)}
+}
+@keyframes bossCorePulse{
+  0%,100%{opacity:.82;filter:drop-shadow(0 0 2px currentColor)}
+  50%{opacity:1;filter:drop-shadow(0 0 8px currentColor)}
+}
+@keyframes bossAuraBreath{
+  0%,100%{opacity:.48;transform:scale(.92)}
+  50%{opacity:1;transform:scale(1.08)}
+}
+@media (prefers-reduced-motion:reduce){
+  #battleOverlay .boss-core-wrap::before,
+  #battleOverlay .boss-silhouette,
+  #battleOverlay .boss-eye{animation:none!important}
+}
+
 </style>
 </head>
 <body>
