@@ -1660,6 +1660,17 @@ function loadState(){
     setTimeout(()=>toast("存檔資料損壞且沒有可用備份，已建立新檔。"),900);
   }
 }
+function ensureDailyReset(){
+  if(state.dailyDate===todayStr()) return false;
+  state.dailyDate=todayStr();
+  state.daily={wish:0,interact:0,battle:0,upgrade:0,sweepUsed:0,claimed:{}};
+  if(state.signinCount>=7) state.signinCount=0;
+  saveState();
+  updateTopBar();
+  renderWelfare();
+  toast("已跨日更新：每日任務與簽到進度已重置。");
+  return true;
+}
 function saveState(options){
   const opts=options||{};
   let raw,previous=null;
@@ -4081,8 +4092,7 @@ $("btnRedeem").onclick=()=>{
   sfx("up"); saveState(); updateTopBar(); renderWelfare(); toast("兌換碼領取成功！");
 };
 
-/* ========== 獨立星域排行榜 ========== */
-const AI_NAMES=["希爾德・科芬","柳美娜","周時雲","李秀妍","星河觀測官","銀翼指揮官","紫雷特勤","薪炎先鋒","天元騎士","深淵學者","黃金歌姬","青蓮劍客","櫻落巫女","芙莉蓮","菲倫","早坂愛","蕾姆"];
+/* ========== 星域排行榜（雲端未設定時只顯示真實本機紀錄） ========== */
 function myScore(){
   return Math.floor(teamPower()*2 + state.clearedStage*2400 + state.abyssBest*3200 + Object.keys(state.owned).length*1800 + Object.keys(state.ownedWeapons).length*900);
 }
@@ -4102,9 +4112,11 @@ $("btnUploadScore").onclick=async()=>{
   state.playerName=cleanPlayerName($("rankNameInput").value);
   saveState();
   if(SUPABASE_URL&&SUPABASE_KEY){
-    try{ await sbFetch("/rest/v1/leaderboard",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({player_id:state.playerId,name:state.playerName,score:state.bestScore,updated_at:new Date().toISOString()})}); toast("已同步星域榜單"); }
-    catch(e){ toast("已刷新特遣戰績"); }
-  }else toast("已刷新特遣戰績");
+    try{
+      await sbFetch("/rest/v1/leaderboard?on_conflict=player_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({player_id:state.playerId,name:state.playerName,score:state.bestScore,updated_at:new Date().toISOString()})});
+      toast("已同步星域榜單");
+    }catch(e){ console.warn("[排行榜同步失敗]",e); toast("雲端同步失敗；本機戰績已保存。"); }
+  }else toast("本機戰績已保存；雲端排行榜尚未設定。");
   renderRank();
 };
 
@@ -4113,34 +4125,34 @@ async function renderRank(){
   $("rankNameInput").value=state.playerName||"科芬社長";
   const el=$("rankList"); if(!el) return;
   const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+  const curSc=Math.max(state.bestScore||0,myScore());
+  const localName=escapeHtml(state.playerName||"科芬社長");
 
   if(rankTab==="abyss"){
     $("rankTitleTxt").textContent="🌀 虛數深淵爬塔榜";
-    $("rankMySummary").textContent=`你的最高深淵紀錄：第 ${state.abyssBest} 層`;
-    const baseF=Math.max(8,state.abyssBest+6);
-    const rows=AI_NAMES.map((n,i)=>({name:n,score:Math.max(1,baseF-Math.floor(i*0.9))}));
-    rows.push({name:state.playerName||"科芬社長",score:state.abyssBest,me:true});
-    rows.sort((a,b)=>b.score-a.score);
-    el.innerHTML=rows.map((r,i)=>{
-      const topCls=i===0?" top1":i===1?" top2":i===2?" top3":"";
-      return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${escapeHtml(r.name)}</div><div class="sc">第 ${r.score} 層</div></div>`;
-    }).join("");
+    $("rankMySummary").textContent="本機紀錄｜尚未連接全球深淵排行榜";
+    el.innerHTML='<div class="rank-row me"><div class="no">—</div><div class="nm">★ '+localName+'</div><div class="sc">第 '+fmtNum(state.abyssBest)+' 層</div></div>';
     return;
   }
 
   $("rankTitleTxt").textContent="🏆 星域特遣綜合榜";
-  const curSc=Math.max(state.bestScore||0,myScore());
-  $("rankMySummary").textContent=`目前綜合評分：${fmtNum(curSc)}（戰力＋主線＋深淵＋圖鑑與武裝）`;
-  let rows=[];
+  let rows=[],remoteAvailable=false;
   if(SUPABASE_URL&&SUPABASE_KEY){
-    try{ const res=await sbFetch("/rest/v1/leaderboard?select=name,score&order=score.desc&limit=50"); rows=await res.json(); rows=(rows||[]).map(r=>({name:r.name,score:r.score,me:r.name===state.playerName})); }catch(e){ rows=[]; }
+    try{
+      const res=await sbFetch("/rest/v1/leaderboard?select=player_id,name,score&order=score.desc&limit=50");
+      rows=await res.json();
+      rows=(Array.isArray(rows)?rows:[]).map(r=>({name:r.name,score:r.score,me:r.player_id===state.playerId}));
+      remoteAvailable=true;
+    }catch(e){ console.warn("[排行榜讀取失敗]",e); }
   }
-  if(!rows.length){
-    const base=Math.max(6000,curSc);
-    rows=AI_NAMES.map((n,i)=>({name:n,score:Math.max(5000,Math.floor(base*(1.26-i*.048)+((i*317)%500)-250))}));
-    rows.push({name:state.playerName||"科芬社長",score:curSc,me:true});
-    rows.sort((a,b)=>b.score-a.score);
+  if(!remoteAvailable){
+    $("rankMySummary").textContent="本機戰績："+fmtNum(curSc)+"｜"+(SUPABASE_URL&&SUPABASE_KEY?"雲端連線失敗，暫時只顯示本機紀錄":"雲端排行榜尚未設定，僅顯示本機紀錄");
+    rows=[{name:state.playerName||"科芬社長",score:curSc,me:true}];
+  }else{
+    $("rankMySummary").textContent="雲端排行榜｜你的本機綜合評分："+fmtNum(curSc);
+    if(!rows.some(r=>r.me)) rows.push({name:state.playerName||"科芬社長",score:curSc,me:true});
   }
+  rows.sort((a,b)=>Number(b.score||0)-Number(a.score||0));
   el.innerHTML=rows.map((r,i)=>{
     const topCls=i===0?" top1":i===1?" top2":i===2?" top3":"";
     return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${escapeHtml(r.name||"未知")}</div><div class="sc">${fmtNum(r.score)}</div></div>`;
@@ -4179,7 +4191,7 @@ document.addEventListener("keydown",e=>{
     else if($("lobbyStage").classList.contains("pure-mode")){ e.preventDefault(); $("lobbyStage").classList.remove("pure-mode"); }
   }
 });
-document.addEventListener("contextmenu",e=>e.preventDefault());
+// Keep the browser context menu available for normal text selection and accessibility.
 
 setInterval(()=>{
   const r=calcIdleRate(); state.idleGold+=r.gold; state.idleDust+=r.dust; state.idleGems+=r.gems;
@@ -4189,7 +4201,7 @@ setInterval(()=>{
     $("idleGems").textContent=fmtNum(state.idleGems);
   }
 },1000);
-setInterval(()=>{ state.lastIdleTs=Date.now(); saveState(); },25000);
+setInterval(()=>{ ensureDailyReset(); state.lastIdleTs=Date.now(); saveState(); },25000);
 
 validateGameConfig();
 loadState();
