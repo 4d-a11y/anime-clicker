@@ -21,7 +21,7 @@
   ],
   "status": {
     "source_intake": "complete_in_library",
-    "alpha_source_preserved": "true_in_library",
+    "alpha_source_preserved": true,
     "shared_canvas_region_masks": "available_in_library_as_reference_masks",
     "independent_art_parts": false,
     "occlusion_reconstruction": false,
