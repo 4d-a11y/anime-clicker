@@ -39,10 +39,19 @@ if (pilot.status !== 'runtime-ready') {
     try { skeleton = JSON.parse(readFileSync(skeletonPath, 'utf8')); }
     catch (error) { fail('Skeleton JSON cannot be parsed: ' + error.message); }
     if (skeleton) {
-      const exported = Object.keys(skeleton.animations || {});
-      for (const name of required) if (!exported.includes(name)) fail('Exported skeleton is missing animation: ' + name);
+      const exportedAnimations = skeleton.animations || {};
       const bones = skeleton.bones || [];
       if (!bones.length) fail('Exported skeleton has no bones');
+      for (const name of required) {
+        const animation = exportedAnimations[name];
+        if (!animation) {
+          fail('Exported skeleton is missing animation: ' + name);
+          continue;
+        }
+        if (!Object.keys(animation.bones || {}).length) {
+          fail('Animation ' + name + ' has no bone timeline; empty clips are not accepted as skeletal animation');
+        }
+      }
       const eventDefinitions = skeleton.events || {};
       const eventBindings = [
         ['attack', 'arrow_release'],

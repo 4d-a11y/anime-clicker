@@ -29,7 +29,13 @@ function writeRuntimeAssets(test) {
   pilot.status = 'runtime-ready';
   test.manifest.runtime.spineEditorVersion = '4.2.36';
   test.manifest.runtime.runtimeVersion = '4.2.36';
-  const animations = Object.fromEntries(required.map((name) => [name, {}]));
+  const animations = Object.fromEntries(required.map((name) => [name, {
+    bones: {
+      root: {
+        rotate: [{ time: 0, value: 0 }, { time: 0.12, value: 2 }]
+      }
+    }
+  }]));
   animations.attack.events = [{ name: 'arrow_release', time: 0.3 }];
   animations.skill.events = [{ name: 'skill_release', time: 0.5 }];
   animations.ultimate.events = [{ name: 'ultimate_release', time: 0.8 }];
@@ -64,6 +70,16 @@ try {
   assert.notEqual(missingResult.status, 0, 'missing atlas texture must fail');
   assert.match(missingResult.stderr, /Missing texture|Atlas page is missing/);
 
+  const emptyClip = fixture();
+  writeRuntimeAssets(emptyClip);
+  const emptySkeletonPath = join(emptyClip.assetDir, 'character.json');
+  const emptySkeleton = JSON.parse(readFileSync(emptySkeletonPath, 'utf8'));
+  delete emptySkeleton.animations.victory.bones;
+  writeFileSync(emptySkeletonPath, JSON.stringify(emptySkeleton));
+  const emptyClipResult = run(emptyClip.dir);
+  assert.notEqual(emptyClipResult.status, 0, 'an animation without bone timelines must fail');
+  assert.match(emptyClipResult.stderr, /has no bone timeline/);
+
   const wrongVersion = fixture();
   writeRuntimeAssets(wrongVersion);
   wrongVersion.manifest.runtime.runtimeVersion = '4.3.0';
@@ -72,7 +88,7 @@ try {
   assert.notEqual(versionResult.status, 0, 'mismatched Spine major.minor versions must fail');
   assert.match(versionResult.stderr, /versions do not match/);
 
-  console.log('[Spine asset gate tests] PASS: blueprint fallback, valid export, missing texture rejection, version mismatch rejection');
+  console.log('[Spine asset gate tests] PASS: blueprint fallback, valid bone timelines, empty clip rejection, missing texture rejection, version mismatch rejection');
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

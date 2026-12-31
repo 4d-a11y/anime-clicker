@@ -113,6 +113,13 @@
     "bones": [
       "root",
       "body",
+      "pelvis",
+      "thigh_near",
+      "shin_near",
+      "foot_near",
+      "thigh_far",
+      "shin_far",
+      "foot_far",
       "chest",
       "neck",
       "head",
@@ -126,17 +133,12 @@
       "upper_arm_far",
       "forearm_far",
       "hand_far",
-      "pelvis",
-      "thigh_near",
-      "shin_near",
-      "foot_near",
-      "thigh_far",
-      "shin_far",
-      "foot_far",
+      "cape_root",
+      "cape_mid",
+      "cape_tip",
       "bow_root",
       "bow_upper",
       "bow_lower",
-      "bow_grip",
       "bow_string_top",
       "bow_string_bottom",
       "arrow_root",
@@ -144,10 +146,10 @@
       "compass_root"
     ],
     "slots": [
-      "shadow",
       "legs_far",
+      "legs_near",
       "body_base",
-      "costume_back",
+      "cape_back",
       "hair_back",
       "bow_back",
       "arm_far",
@@ -168,7 +170,10 @@
     ],
     "skins": [
       "default"
-    ]
+    ],
+    "hierarchySource": "animations/characters/1/stage-02-rig-hierarchy.json",
+    "boneCount": 33,
+    "slotCount": 16
   },
   "animationClips": [
     {
@@ -297,5 +302,5 @@
     ]
   },
   "status": "rig-blueprint-only",
-  "note": "This is a production blueprint, not a Spine project or exported animation. Create layered art and the editable .spine project before generating runtime assets."
+  "note": "Blueprint only: bone/slot names are synchronized with stage-02-rig-hierarchy.json. This is not a Spine project, separated art, mesh/weights, or exported animation."
 }
