@@ -938,7 +938,12 @@ function validateGameConfig(){
 
 const SUPABASE_URL="",SUPABASE_KEY="";
 const KEY="huanYuRPG_v10";
+const BACKUP_KEY=KEY+"_backup_1";
+const BACKUP_PREV_KEY=KEY+"_backup_2";
+const LEGACY_KEY="huanYuRPG_v9";
+const SAVE_MAX_CHARS=2*1024*1024;
 const SCHEMA_VERSION=2;
+let lastBackupAt=0,lastSaveWarningAt=0;
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const $=id=>document.getElementById(id);
@@ -984,10 +989,31 @@ function encodeSave(obj){
   return btoa(bin);
 }
 function decodeSave(str){
-  const bin=atob(str);
+  if(typeof str!=="string"||!str.trim()||str.length>SAVE_MAX_CHARS) throw new Error("繼承碼長度無效");
+  const code=str.replace(/\s/g,"");
+  if(!/^[A-Za-z0-9+/]*={0,2}$/.test(code)) throw new Error("繼承碼字元無效");
+  const bin=atob(code);
   const bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-  return JSON.parse(new TextDecoder().decode(bytes));
+  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+}
+function validateSavePayload(payload){
+  if(!payload||typeof payload!=="object"||Array.isArray(payload)) throw new Error("存檔不是有效物件");
+  const known=["schemaVersion","playerLv","owned","gems","gold","stage","pools","playerId"];
+  if(!known.some(k=>Object.prototype.hasOwnProperty.call(payload,k))) throw new Error("存檔缺少必要欄位");
+  if(payload.owned!==undefined){
+    if(!payload.owned||typeof payload.owned!=="object"||Array.isArray(payload.owned)) throw new Error("角色資料格式錯誤");
+    const ids=Object.keys(payload.owned);
+    if(ids.length>500) throw new Error("角色資料數量異常");
+    for(const id of ids){
+      const n=Number(id),entry=payload.owned[id];
+      if(!Number.isInteger(n)||!CMAP[n]||!entry||typeof entry!=="object"||Array.isArray(entry)) throw new Error("存檔包含無效角色資料");
+    }
+  }
+  if(payload.team!==undefined&&!Array.isArray(payload.team)) throw new Error("隊伍資料格式錯誤");
+  if(payload.pools!==undefined&&(!payload.pools||typeof payload.pools!=="object"||Array.isArray(payload.pools))) throw new Error("祈願資料格式錯誤");
+  if(payload.ownedWeapons!==undefined&&(!payload.ownedWeapons||typeof payload.ownedWeapons!=="object"||Array.isArray(payload.ownedWeapons))) throw new Error("武器資料格式錯誤");
+  return payload;
 }
 
 function defState(){
@@ -1128,11 +1154,55 @@ function addExp(n){
   if(leveled){ setTimeout(()=>toast("社長升級！Lv."+state.playerLv+"（獎勵 ✦50）"),380); sfx("up"); }
 }
 
-function loadState(){
+function parseStoredSave(raw){
+  if(typeof raw!=="string"||!raw||raw.length>SAVE_MAX_CHARS) throw new Error("存檔長度異常");
+  return validateSavePayload(JSON.parse(raw));
+}
+function rotateBackupRaw(raw){
   try{
-    const raw=localStorage.getItem(KEY)||localStorage.getItem("huanYuRPG_v9");
-    if(raw) state=normalize(JSON.parse(raw));
-  }catch(e){ console.warn("[存檔讀取失敗，已重建預設檔]",e); state=defState(); }
+    parseStoredSave(raw);
+    const older=localStorage.getItem(BACKUP_KEY);
+    if(older){
+      try{ parseStoredSave(older); localStorage.setItem(BACKUP_PREV_KEY,older); }catch(e){ console.warn("[存檔備份] 略過無效的舊備份",e); }
+    }
+    localStorage.setItem(BACKUP_KEY,raw);
+    lastBackupAt=Date.now();
+    return true;
+  }catch(e){ console.warn("[存檔備份失敗]",e); return false; }
+}
+function createLocalBackup(){
+  try{ return rotateBackupRaw(JSON.stringify(state)); }catch(e){ console.warn("[存檔備份失敗]",e); return false; }
+}
+function getBestLocalBackup(){
+  for(const key of [BACKUP_KEY,BACKUP_PREV_KEY]){
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw) return {key:key,raw:raw,payload:parseStoredSave(raw)};
+    }catch(e){ console.warn("[存檔備份無法讀取] "+key,e); }
+  }
+  return null;
+}
+function getBackupStatusText(){
+  try{
+    const backup=getBestLocalBackup();
+    return backup?"已找到可用的本機備份（"+(backup.key===BACKUP_KEY?"最近一次":"較早一次")+"）。":"目前尚無備份，建議先按「立即備份」。";
+  }catch(e){ return "無法讀取本機備份狀態。"; }
+}
+function loadState(){
+  let selected=null,foundAny=false;
+  const candidates=[KEY,BACKUP_KEY,BACKUP_PREV_KEY,LEGACY_KEY];
+  for(const key of candidates){
+    try{
+      const raw=localStorage.getItem(key);
+      if(!raw) continue;
+      foundAny=true;
+      const payload=parseStoredSave(raw);
+      selected={key:key,raw:raw,payload:payload};
+      break;
+    }catch(e){ console.warn("[存檔讀取失敗] "+key,e); }
+  }
+  state=selected?normalize(selected.payload):defState();
+  if(selected&&selected.key===LEGACY_KEY) rotateBackupRaw(selected.raw);
   if(state.dailyDate!==todayStr()){
     state.dailyDate=todayStr();
     state.daily={wish:0,interact:0,battle:0,upgrade:0,sweepUsed:0,claimed:{}};
@@ -1148,10 +1218,32 @@ function loadState(){
     setTimeout(()=>toast("科芬艦隊離線收益已累積 "+Math.floor(sec/60)+" 分鐘"),500);
   }
   state.lastIdleTs=now;
-  saveState();
+  saveState({skipBackup:!!(selected&&selected.key!==KEY)});
+  if(selected&&selected.key!==KEY){
+    const msg=selected.key===LEGACY_KEY?"已安全遷移舊版存檔。":"主存檔無法讀取，已從本機備份復原。";
+    setTimeout(()=>toast(msg),900);
+  }else if(!selected&&foundAny){
+    setTimeout(()=>toast("存檔資料損壞且沒有可用備份，已建立新檔。"),900);
+  }
 }
-function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
-
+function saveState(options){
+  const opts=options||{};
+  let raw,previous=null;
+  try{ raw=JSON.stringify(state); }catch(e){ console.error("[存檔序列化失敗]",e); return false; }
+  try{ previous=localStorage.getItem(KEY); }catch(e){ console.warn("[讀取舊存檔失敗]",e); }
+  try{ localStorage.setItem(KEY,raw); }catch(e){
+    console.error("[存檔寫入失敗]",e);
+    if(Date.now()-lastSaveWarningAt>30000){
+      lastSaveWarningAt=Date.now();
+      setTimeout(()=>{ if(typeof toast==="function") toast("本機存檔失敗，請檢查瀏覽器儲存空間。"); },0);
+    }
+    return false;
+  }
+  if(!opts.skipBackup&&previous&&previous!==raw&&Date.now()-lastBackupAt>60000){
+    try{ rotateBackupRaw(previous); }catch(e){ console.warn("[自動備份失敗]",e); }
+  }
+  return true;
+}
 /* ========== 武器計算與入庫 ========== */
 function weaponStats(wid){
   const w=WMAP[wid],ow=state.ownedWeapons[wid];
@@ -1656,6 +1748,17 @@ function openSettingsModal(tab){
     ${cur==="voice"?voiceTab:saveTab}
   </div>`;
   openModal(html);
+  if(cur==="save"){
+    const saveArea=$("saveCodeArea");
+    const saveCard=saveArea&&saveArea.closest(".battle-card");
+    if(saveCard){
+      const panel=document.createElement("div");
+      panel.className="battle-card";
+      panel.style.marginBottom="8px";
+      panel.innerHTML='<strong style="font-size:12.5px">本機自動備份與復原</strong><div id="saveBackupStatus" style="font-size:11px;color:#aebbd9;margin:7px 0">'+getBackupStatusText()+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn btn-cyan" id="btnBackupNow">立即備份</button><button type="button" class="btn btn-gold" id="btnRestoreBackup">從備份還原</button></div>';
+      saveCard.insertAdjacentElement("afterend",panel);
+    }
+  }
 
   $("setTabVoice").onclick=()=>{ sfx("click"); openSettingsModal("voice"); };
   $("setTabSave").onclick=()=>{ sfx("click"); openSettingsModal("save"); };
@@ -1668,6 +1771,23 @@ function openSettingsModal(tab){
     $("voiceUrlInput").onchange=e=>{ state.voiceBaseUrl=(e.target.value||"").trim(); failedUrlCache.clear(); saveState(); toast("語音資源網址已更新"); };
     $("testSecVoice").onclick=()=>{ const c=CMAP[state.secretary]; speakChar(c.id,c.voices.summon,null,"summon"); toast(`播放：${c.name}`); };
   }else{
+    $("btnBackupNow").onclick=()=>{
+      if(createLocalBackup()){
+        $("saveBackupStatus").textContent=getBackupStatusText();
+        toast("本機備份已建立");
+      }else toast("備份失敗，請檢查瀏覽器儲存空間");
+    };
+    $("btnRestoreBackup").onclick=()=>{
+      const backup=getBestLocalBackup();
+      if(!backup){ toast("找不到可用的本機備份"); return; }
+      if(!confirm("確定從本機備份還原？目前進度會先自動備份。")) return;
+      const previous=state;
+      if(!createLocalBackup()){ toast("還原取消：無法先備份目前進度"); return; }
+      state=normalize(backup.payload);
+      if(!saveState({skipBackup:true})){ state=previous; toast("還原失敗：新存檔未能寫入"); return; }
+      updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderRank(); closeModal();
+      toast("已從本機備份還原");
+    };
     $("btnExportSave").onclick=()=>{
       try{
         const code=encodeSave(state);
@@ -1677,16 +1797,22 @@ function openSettingsModal(tab){
       }catch(e){ toast("匯出失敗"); }
     };
     $("btnImportSave").onclick=()=>{
-      const raw=($("saveCodeArea").value||"").trim(); if(!raw){ toast("請貼上繼承碼"); return; }
-      try{
-        state=normalize(decodeSave(raw));
-        saveState(); updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderRank(); closeModal();
-        toast("存檔繼承成功（v"+state.schemaVersion+"）");
-      }catch(e){ toast("繼承碼格式錯誤"); }
+      const raw=($("saveCodeArea").value||"").trim();
+      if(!raw){ toast("請貼上繼承碼"); return; }
+      let nextState;
+      try{ nextState=normalize(validateSavePayload(decodeSave(raw))); }
+      catch(e){ console.warn("[存檔匯入遭拒]",e); toast("繼承碼無效或資料不完整"); return; }
+      if(!confirm("匯入會取代目前遊戲進度，系統會先備份目前進度。確定繼續？")) return;
+      const previous=state;
+      if(!createLocalBackup()){ toast("匯入取消：無法先備份目前進度"); return; }
+      state=nextState;
+      if(!saveState({skipBackup:true})){ state=previous; toast("匯入失敗：新存檔未能寫入"); return; }
+      updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderRank(); closeModal();
+      toast("存檔繼承成功（v"+state.schemaVersion+"）");
     };
     $("btnResetSave").onclick=()=>{
       if(!confirm("確定清除本機進度並重新開始？")) return;
-      try{ localStorage.removeItem(KEY); }catch(e){}
+      try{ localStorage.removeItem(KEY); localStorage.removeItem(BACKUP_KEY); localStorage.removeItem(BACKUP_PREV_KEY); localStorage.removeItem(LEGACY_KEY); }catch(e){}
       state=defState(); currentPool="novice";
       saveState(); updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderRank(); closeModal();
       toast("已重置檔案");
