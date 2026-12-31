@@ -24,7 +24,10 @@ const required = [
   '"--allowed-mail", ACCESS_EMAIL',
   'trycloudflare.com'
 ];
-if (source.includes('[sys.executable, "-m", "pip", "install", "-r", "-"]')) {\n  throw new Error('Pip requirements must use a real temporary file, not stdin.');\n}\nfor (const marker of required) {
+if (source.includes('[sys.executable, "-m", "pip", "install", "-r", "-"]')) {
+  throw new Error('Pip requirements must use a real temporary file, not stdin.');
+}
+for (const marker of required) {
   if (!source.includes(marker)) throw new Error('Colab launcher is missing required step: ' + marker);
 }
 if (/sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|CF_ACCESS_CLIENT_SECRET\s*=\s*["'][^"']+["']/.test(source)) {
