@@ -43,13 +43,30 @@ jobs:
           cat /tmp/game-server.log
           exit 1
 
+      - name: Upload battle UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: battle-ui-screenshots
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Run browser smoke tests
         run: |
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
-          import { readFileSync } from 'node:fs';
+          import { readFileSync, mkdirSync } from 'node:fs';
           const source = readFileSync('index.html', 'utf8');
           const combatAssertions = [
+            ['premium combat shell', 'class="battle-shell"'],
+            ['battlefield scene panel', 'class="b-enemy" id="bEnemyWrap"'],
+            ['tactical unit panel', 'class="b-command-panel"'],
+            ['four operator portrait cards', 'class="b-unit-top"'],
+            ['action buttons include skill guidance', '消耗 1 SP'],
+            ['tactical combat log panel', 'class="b-log-frame"'],
+            ['responsive combat layout', '@media (max-height:740px)'],
+            ['desktop tactical action layout', '@media (min-width:560px)'],
             ['six element definitions', 'fire:{name:"火"'],
             ['character data validates elements', '角色元素資料缺漏或無效'],
             ['element weakness damage bonus', '(isWeakHit?1.25:1)'],
@@ -82,6 +99,7 @@ jobs:
           for (const [label, snippet] of combatAssertions) {
             if (!source.includes(snippet)) throw new Error('Combat regression: '+label);
           }
+          mkdirSync('artifacts',{recursive:true});
           const browser = await chromium.launch({headless:true});
           const page = await browser.newPage({viewport:{width:1280,height:900}});
           const errors = [];
@@ -172,6 +190,17 @@ jobs:
             await page.locator('#storySkipBtn').click();
             await page.locator('#btnStartBattle').click();
             await page.waitForSelector('#battleActionAttack', {timeout:5000});
+            await page.screenshot({path:'artifacts/battle-desktop.png'});
+            await page.setViewportSize({width:390,height:844});
+            await page.screenshot({path:'artifacts/battle-mobile.png'});
+            const mobileLayout = await page.evaluate(() => {
+              const shell=document.querySelector('#battleOverlay .battle-shell');
+              const panel=document.querySelector('#battleOverlay .b-enemy');
+              const actions=document.querySelector('#battleOverlay .battle-actions');
+              return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,shellWidth:shell?.getBoundingClientRect().width,panelHeight:panel?.getBoundingClientRect().height,actionWidth:actions?.getBoundingClientRect().width};
+            });
+            if (mobileLayout.documentWidth > mobileLayout.viewport + 1) throw new Error('Battle layout overflows mobile viewport: '+JSON.stringify(mobileLayout));
+            await page.setViewportSize({width:1280,height:900});
             for (const id of ['battleActionAttack','battleActionSkill','battleActionUlt','battleActionDefend']) {
               if (await page.locator('#'+id).count() !== 1) throw new Error('Missing tactical action: '+id);
             }
