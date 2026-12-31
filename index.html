@@ -2937,7 +2937,7 @@ function autoBestTeam(silent){
     const ctrl=rest.find(id=>CMAP[id].role==="控制");
     [guard,healer,ctrl].forEach(cand=>{
       if(!cand) return;
-      const trial=best.slice(0,4).concat([cand]);
+      const trial=best.slice(0,3).concat([cand]);
       const p=calcComboPower(trial);
       if(p>bestPow){ best=trial; bestPow=p; }
     });
