@@ -51,6 +51,10 @@ jobs:
           const source = readFileSync('index.html', 'utf8');
           const combatAssertions = [
             ['premium combat shell', 'class="battle-shell"'],
+            ['character motion controller wired to action resolution', 'function playBattleMotion(unit,motion){'],
+            ['attack action plays character motion', 'playBattleMotion(u,kind);'],
+            ['boss attacks trigger character hit reaction', 'playBattleMotion(target,"hit");'],
+            ['character motion respects reduced-motion preference', '#battleOverlay .b-unit.motion-ult img{animation:none!important}'],
             ['battlefield scene panel', 'class="b-enemy" id="bEnemyWrap"'],
             ['tactical unit panel', 'class="b-command-panel"'],
             ['four operator portrait cards', 'class="b-unit-top"'],
