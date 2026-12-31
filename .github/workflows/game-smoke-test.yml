@@ -47,6 +47,22 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('index.html', 'utf8');
+          const combatAssertions = [
+            ['four-slot team fill hint', 'filledCnt<Math.min(4,ownedCnt)'],
+            ['weapon energy bonus applied', 'Number(syn.energyAdd)||0'],
+            ['two-round support resonance', 'round%2===0&&syn.healTurn>0'],
+            ['restored base critical chance', 'Math.min(.75,.24+(syn.critBonus||0))'],
+            ['shared manual round progression', 'if(!beginNextRound())return;'],
+            ['shared auto round progression', 'if(!beginNextRound())break;'],
+            ['abyss floor start cap', 'mode==="abyss"&&state.abyssBest>=100'],
+            ['abyss reward progression cap', 'Math.min(100,Math.max(state.abyssBest,curLv))'],
+            ['abyss continuation cap', 'canNext=isAbyss?curLv<100:curLv<50']
+          ];
+          for (const [label, snippet] of combatAssertions) {
+            if (!source.includes(snippet)) throw new Error('Combat regression: '+label);
+          }
           const browser = await chromium.launch({headless:true});
           const page = await browser.newPage({viewport:{width:1280,height:900}});
           const errors = [];
