@@ -43,15 +43,6 @@ jobs:
           cat /tmp/game-server.log
           exit 1
 
-      - name: Upload battle UI screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: battle-ui-screenshots
-          path: artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Run browser smoke tests
         run: |
           node --input-type=module <<'JS'
@@ -250,3 +241,12 @@ jobs:
             await browser.close();
           }
           JS
+      - name: Upload battle UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: battle-ui-screenshots
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
