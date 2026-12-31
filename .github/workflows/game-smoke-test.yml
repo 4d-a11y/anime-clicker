@@ -21,10 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -51,12 +51,26 @@ jobs:
           const page = await browser.newPage({viewport:{width:1280,height:900}});
           const errors = [];
           const failedAssets = [];
+          const failedResponses = [];
           page.on('pageerror', e => errors.push(e.message));
-          page.on('console', m => { if(m.type()==='error') errors.push(m.text()); });
+          page.on('console', m => { if(m.type()==='error') errors.push(m.text()+' '+JSON.stringify(m.location())); });
           page.on('response', r => {
-            if(r.status() >= 400 && (r.url().includes('data.json') || r.url().includes('.webp') || r.url().includes('.jpg'))) failedAssets.push(r.status()+' '+r.url());
+            if(r.status() >= 400) {
+              const item = r.status()+' '+r.url();
+              failedResponses.push(item);
+              if(r.url().includes('data.json') || r.url().includes('.webp') || r.url().includes('.jpg')) failedAssets.push(item);
+            }
           });
           try {
+            await page.addInitScript(() => {
+              localStorage.setItem('huanYuRPG_v10', JSON.stringify({
+                schemaVersion: 2,
+                playerLv: 1,
+                owned: {9: {level: 1, con: 0, aff: 10}},
+                voiceMode: 'local',
+                voiceOn: false
+              }));
+            });
             await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
             await page.waitForSelector('#view-lobby', {state:'visible',timeout:20000});
             await page.waitForFunction(() => window.CHARS?.length === 15, {timeout:20000}).catch(()=>{});
@@ -136,6 +150,7 @@ jobs:
               return {count:d.length,webp:d.filter(c=>c.imageWebp).length,thumbs:d.filter(c=>c.imageThumb).length};
             });
             if (data.count!==15 || data.webp!==15 || data.thumbs!==15) throw new Error('Character JSON asset mapping mismatch: '+JSON.stringify(data));
+            if (failedResponses.length) throw new Error('HTTP failures: '+failedResponses.join('; '));
             if (failedAssets.length) throw new Error('Asset HTTP failures: '+failedAssets.join('; '));
             if (errors.length) throw new Error('Browser errors: '+errors.join('; '));
             console.log(JSON.stringify({ok:true,data,initialImageElements:dataCount,imageStats,views:['lobby','wish','char','battle','welfare','rank']},null,2));
