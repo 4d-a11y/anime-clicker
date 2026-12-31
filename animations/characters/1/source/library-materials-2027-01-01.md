@@ -39,3 +39,11 @@
 - Spine 專案、mesh／weights、atlas、texture 及八個動畫：尚未完成。
 
 這份文件是素材驗收紀錄，不代表已完成任何正式動畫資產。
+
+## 原始檔完整性指紋（SHA-256）
+
+| 檔案 | SHA-256 |
+|---|---|
+| `chart-1.png` | `9fcc679e8724f86baf1e95826abd9129002add24e08465b2fc7bb3653ea46f60` |
+| `image-gen-2.png` | `5cf5807ebc4426c383ee77be0381e1035db9054b3a39e2cd1dbbe799746bf371` |
+| `chart-2.png` | `70f90655879f7ace2afa14c1eb01ad82253ffa2d8a4daeaf7c54ec0b3a4ba720` |
