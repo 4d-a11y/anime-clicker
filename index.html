@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>幻域星靈錄：科芬協議</title>
+<link rel="icon" href="data:,">
 <script>
 window.imgErr=function(el,id){
   if(!el) return;
@@ -1458,8 +1459,9 @@ function buildVoiceSources(id,text,slot){
   const q=encodeURIComponent(clean);
   const lang=state.voiceLangPref==="cn"?"zh-CN":"zh-TW";
   const base=(state.voiceBaseUrl||"").replace(/\/$/,"");
+  // Bundled voice files are not present in this repository yet.
+  // Only try MP3 files when the player explicitly configures a real voice host.
   if(base&&slot) list.push({url:`${base}/${id}_${slot}.mp3`,isMp3:true});
-  if(slot) list.push({url:`voices/${id}_${slot}.mp3`,isMp3:true});
   if(state.voiceMode!=="local"&&clean){
     list.push({url:`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${lang}&q=${q}`,isMp3:false});
     list.push({url:`https://dict.youdao.com/dictvoice?le=zh&type=${CMAP[id]&&CMAP[id].gender==="M"?1:2}&audio=${q}`,isMp3:false});
