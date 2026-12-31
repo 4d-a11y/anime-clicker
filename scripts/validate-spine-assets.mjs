@@ -43,7 +43,7 @@ if (pilot.status !== 'runtime-ready') {
       for (const name of required) if (!exported.includes(name)) fail('Exported skeleton is missing animation: ' + name);
       const bones = skeleton.bones || [];
       if (!bones.length) fail('Exported skeleton has no bones');
-      const eventNames = new Set((skeleton.events || []).map((event) => event.name));
+      const eventNames = new Set(Object.keys(skeleton.events || {}));
       for (const name of ['arrow_release', 'skill_release', 'ultimate_release']) {
         if (!eventNames.has(name)) warn('Event definition ' + name + ' not found in skeleton root; confirm the event is authored in the corresponding animation.');
       }
