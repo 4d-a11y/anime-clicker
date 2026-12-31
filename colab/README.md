@@ -14,8 +14,9 @@
 
 ## 這個啟動器目前會做的事
 
-- 在 Google Colab 臨時 GPU VM 安裝 ComfyUI。
+- 在 Google Colab 臨時 GPU VM 安裝 ComfyUI，同時保留 Colab 原有 CUDA PyTorch，不用未鎖定的依賴覆蓋 GPU 版本。
 - 下載 Stable Diffusion 1.5 FP16 基礎測試 checkpoint。
+- 自動送出 512×512 測試生成工作，等候完成並顯示生成圖；生成測試成功後才建立臨時安全入口。
 - 將 ComfyUI 限制在 Colab VM 的 127.0.0.1:8188。
 - 透過 Cloudflare Quick Tunnel 暫時提供網頁入口，並限制允許登入的電子郵件。
 
