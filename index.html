@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>幻域星靈錄：科芬協議</title>
 <script>
 window.imgErr=function(el,id){
@@ -22,40 +24,47 @@ window.imgErr=function(el,id){
 <style>
 :root{
   --gold:#ffd866;--cyan:#5ce1ff;--pink:#ff6b9d;--purple:#b388ff;
-  --red:#ff5277;--green:#4ce69e;--bg:#060913;--panel:rgba(10,16,32,.90);
-  --line:rgba(255,255,255,.15)
+  --red:#ff5277;--green:#4ce69e;--bg:#060913;--panel:rgba(10,16,32,.92);
+  --line:rgba(255,255,255,.16)
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#03050b;color:#f4f1ff;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 img{-webkit-user-drag:none;pointer-events:none}
+button,input,textarea{font-family:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 4px rgba(255,216,102,.28)}
 #app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:var(--bg);box-shadow:0 0 60px rgba(0,0,0,.9)}
 
-/* 頂部資源欄（2x2 精巧四資源格：隨時看得到金幣、原石、糾纏、相遇） */
-#topBar{position:absolute;top:0;left:0;right:0;height:58px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:linear-gradient(to bottom,rgba(5,8,18,.98),rgba(5,8,18,.76));border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);gap:6px}
-.player-tag{display:flex;flex-direction:column;line-height:1.15;min-width:112px;flex:1;overflow:hidden;cursor:pointer}
+/* 觸控熱區輔助：確保小尺寸按鈕可點擊範圍至少 44x44px */
+.hit44{position:relative}
+.hit44::after{content:"";position:absolute;inset:-6px;min-width:44px;min-height:44px}
+
+/* 頂部資源欄 */
+#topBar{position:absolute;top:0;left:0;right:0;height:58px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:linear-gradient(to bottom,rgba(5,8,18,.98),rgba(5,8,18,.78));border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);gap:6px}
+.player-tag{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:112px;min-height:44px;flex:1;overflow:hidden;cursor:pointer;background:none;border:none;padding:0;text-align:left;color:inherit}
 .player-tag b{font-size:11.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player-tag small{font-size:9.5px;color:#a8b5d6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-tag small{font-size:9.5px;color:#b4c2e2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-bar{width:92px;max-width:100%;height:3.5px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;margin-top:3px}
 .lv-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .3s}
 .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex-shrink:0}
-.res-pill{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:2.5px 7px;border-radius:999px;white-space:nowrap;cursor:pointer;min-width:64px}
-.res-pill.gold-coin{color:#ffd260;border-color:rgba(255,210,96,.35)}
+.res-pill{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:3px 7px;border-radius:999px;white-space:nowrap;cursor:pointer;min-width:64px;color:inherit}
+.res-pill::after{content:"";position:absolute;inset:-8px -3px}
+.res-pill.gold-coin{color:#ffd260;border-color:rgba(255,210,96,.38)}
 .res-pill.gem{color:#ffe896}.res-pill.fate{color:#ff9ad5}.res-pill.acq{color:#8ee7ff}
 
 main{position:absolute;top:58px;bottom:calc(62px + env(safe-area-inset-bottom));left:0;right:0;overflow:hidden}
 .view{position:absolute;inset:0;padding:8px 10px 14px;overflow-y:auto;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;-webkit-overflow-scrolling:touch}
 .view.active{opacity:1;pointer-events:auto;transform:none}
 
-/* 底部導覽列（6大獨立分頁：大廳／祈願／星靈／作戰／福利／排行） */
+/* 底部導覽列 */
 nav{position:absolute;bottom:0;left:0;right:0;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);z-index:45;display:flex;background:rgba(7,10,20,.98);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)}
-nav button{flex:1;background:none;border:none;color:#7f8db0;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;cursor:pointer}
+nav button{flex:1;min-height:48px;background:none;border:none;color:#8998bc;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;cursor:pointer}
 nav button .ico{font-size:17px;line-height:1}
 nav button.active{color:var(--gold)}
 nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:0 0 10px var(--gold)}
 .red-dot{position:absolute;top:6px;right:calc(50% - 15px);width:8px;height:8px;border-radius:50%;background:#ff476f;box-shadow:0 0 8px #ff476f;display:none}
 .red-dot.show{display:block}
 
-/* 大廳（不遮臉設計＋純淨鑑賞） */
+/* 大廳（不遮臉＋44px 觸控按鈕） */
 #view-lobby{padding:0;overflow:hidden}
 .lobby-stage{position:relative;width:100%;height:100%;overflow:hidden;background:#070c1a}
 #lobbyArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transform:scale(1);transition:transform .25s ease-out;will-change:transform;pointer-events:auto;cursor:pointer}
@@ -65,27 +74,28 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 @keyframes floatStar{0%,100%{transform:translateY(0) scale(.85);opacity:.12}50%{transform:translateY(-14px) scale(1.18);opacity:.72}}
 .lobby-ui-layer{transition:opacity .25s}
 .lobby-stage.pure-mode .lobby-ui-layer,.lobby-stage.pure-mode .lobby-vignette{opacity:0;pointer-events:none}
-.pure-exit-btn{position:absolute;bottom:14px;right:12px;z-index:30;background:rgba(7,12,24,.78);border:1px solid rgba(255,216,102,.65);color:var(--gold);font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px);cursor:pointer;display:none}
+.pure-exit-btn{position:absolute;bottom:14px;right:12px;z-index:30;min-height:44px;background:rgba(7,12,24,.82);border:1px solid rgba(255,216,102,.65);color:var(--gold);font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px);cursor:pointer;display:none}
 .lobby-stage.pure-mode .pure-exit-btn{display:block}
 
-.lobby-audio-dock{position:absolute;top:10px;left:10px;z-index:16;display:flex;gap:5px}
+.lobby-audio-dock{position:absolute;top:10px;left:10px;z-index:16;display:flex;gap:6px}
 .lobby-tool-dock{position:absolute;top:10px;right:10px;z-index:16;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.icon-pill{width:34px;height:34px;border-radius:11px;border:1px solid rgba(255,255,255,.2);background:rgba(8,13,26,.68);color:#f0f6ff;font-size:14px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);cursor:pointer;transition:transform .12s,border-color .15s}
+.icon-pill{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(8,13,26,.72);color:#f0f6ff;font-size:15px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);cursor:pointer;transition:transform .12s,border-color .15s}
+.icon-pill::after{content:"";position:absolute;inset:-4px}
 .icon-pill:active{transform:scale(.92)}
-.icon-pill.gold{border-color:rgba(255,216,102,.48);color:var(--gold)}
+.icon-pill.gold{border-color:rgba(255,216,102,.5);color:var(--gold)}
 .icon-pill.off{opacity:.38;filter:grayscale(1)}
-.icon-pill.crystal{width:auto;padding:0 10px;height:32px;border-radius:999px;background:linear-gradient(135deg,rgba(255,216,102,.95),rgba(92,225,255,.92));color:#1a1200;font-size:11px;font-weight:900;border:none;box-shadow:0 0 16px rgba(255,216,102,.65);display:none;animation:orbPulse 1.8s ease-in-out infinite}
+.icon-pill.crystal{width:auto;padding:0 11px;min-height:38px;border-radius:999px;background:linear-gradient(135deg,rgba(255,216,102,.96),rgba(92,225,255,.94));color:#1a1200;font-size:11.5px;font-weight:900;border:none;box-shadow:0 0 16px rgba(255,216,102,.65);display:none;animation:orbPulse 1.8s ease-in-out infinite}
 .icon-pill.crystal.show{display:flex}
 @keyframes orbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
 .lobby-bottom-wrap{position:absolute;left:10px;right:10px;bottom:10px;z-index:19;display:flex;flex-direction:column;gap:6px}
-.lobby-speech{background:rgba(7,11,24,.92);border:1px solid rgba(255,216,102,.52);border-radius:13px;font-size:12px;line-height:1.45;color:#f7f4ff;backdrop-filter:blur(10px);opacity:0;transform:translateY(6px);transition:all .22s;pointer-events:none;max-height:0;overflow:hidden;padding:0 11px;border-width:0}
+.lobby-speech{background:rgba(7,11,24,.94);border:1px solid rgba(255,216,102,.52);border-radius:13px;font-size:12px;line-height:1.45;color:#f7f4ff;backdrop-filter:blur(10px);opacity:0;transform:translateY(6px);transition:all .22s;pointer-events:none;max-height:0;overflow:hidden;padding:0 11px;border-width:0}
 .lobby-speech.show{opacity:1;transform:none;max-height:96px;padding:8px 11px;border-width:1px}
-.guide-banner{background:linear-gradient(90deg,rgba(12,24,48,.88),rgba(20,15,40,.84));border:1px solid rgba(92,225,255,.38);border-left:3px solid var(--cyan);border-radius:10px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;backdrop-filter:blur(8px);cursor:pointer}
+.guide-banner{min-height:38px;background:linear-gradient(90deg,rgba(12,24,48,.9),rgba(20,15,40,.86));border:1px solid rgba(92,225,255,.4);border-left:3px solid var(--cyan);border-radius:10px;padding:6px 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;backdrop-filter:blur(8px);cursor:pointer;width:100%;text-align:left;color:inherit}
 .guide-banner span{font-size:10.5px;color:#edf5ff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.guide-go{font-size:9.5px;font-weight:900;background:linear-gradient(135deg,#2f80ed,#5ce1ff);color:#041324;padding:3px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+.guide-go{font-size:10px;font-weight:900;background:linear-gradient(135deg,#2f80ed,#5ce1ff);color:#041324;padding:4px 9px;border-radius:6px;white-space:nowrap;flex-shrink:0}
 
-.lobby-card{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.lobby-card{background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .lobby-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
 .lobby-name{font-size:16px;font-weight:900;display:flex;align-items:center;gap:5px}
 .rarity-badge{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:rgba(255,216,102,.18);color:var(--gold);border:1px solid rgba(255,216,102,.5)}
@@ -94,10 +104,12 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .aff-bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
 .aff-fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .35s}
 .lobby-btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
-.btn{border:none;border-radius:11px;padding:8px 5px;font-size:11.5px;font-weight:800;color:#fff;cursor:pointer;transition:transform .1s,opacity .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative}
-.btn small{font-size:9px;font-weight:600;opacity:.88}
+.btn{min-height:44px;border:none;border-radius:11px;padding:7px 5px;font-size:11.5px;font-weight:800;color:#fff;cursor:pointer;transition:transform .1s,opacity .15s,filter .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;text-align:center}
+.btn small{font-size:9px;font-weight:600;opacity:.92;line-height:1.2}
 .btn:active{transform:scale(.96)}
 .btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.unaffordable{opacity:.52;filter:saturate(.38);border:1px dashed rgba(255,112,140,.65);cursor:not-allowed}
+.btn .deficit{color:#ff9bb4;font-weight:800}
 .btn-cyan{background:linear-gradient(135deg,#2f80ed,#56ccf2);color:#041324}
 .btn-gold{background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600}
 .btn-pink{background:linear-gradient(135deg,#ff5e8e,#c44dff)}
@@ -105,17 +117,18 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .btn-green{background:linear-gradient(135deg,#20bf6b,#7bed9f);color:#04200f}
 .btn-purple{background:linear-gradient(135deg,#8e5bff,#c47dff)}
 .btn-red{background:linear-gradient(135deg,#ff476f,#ff7a59)}
-.chip{background:rgba(9,14,28,.82);border:1px solid rgba(92,225,255,.35);color:#e8f4ff;font-size:10.5px;font-weight:800;padding:5px 8px;border-radius:9px;backdrop-filter:blur(8px);cursor:pointer}
+.chip{position:relative;min-height:34px;background:rgba(9,14,28,.84);border:1px solid rgba(92,225,255,.38);color:#e8f4ff;font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:9px;backdrop-filter:blur(8px);cursor:pointer}
+.chip::after{content:"";position:absolute;inset:-5px}
 .chip.gold{border-color:rgba(255,216,102,.52);color:var(--gold)}
 
 /* 祈願 */
 .pool-tabs{display:flex;gap:5px;margin:0 0 7px}
-.pool-tabs button{flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:11.5px;font-weight:800;padding:7px 4px;border-radius:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.pool-tabs button{flex:1;min-height:44px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:11.5px;font-weight:800;padding:6px 4px;border-radius:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .pool-tabs button small{font-size:9px;font-weight:700;opacity:.85}
 .pool-tabs button.active{background:rgba(255,216,102,.2);color:var(--gold);border-color:var(--gold)}
 .pool-tabs button.novice-tab.active{background:rgba(92,225,255,.18);color:var(--cyan);border-color:var(--cyan)}
 .sub-pool-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px}
-.sub-pool-item{position:relative;border-radius:11px;padding:5px 4px;background:rgba(255,255,255,.06);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.sub-pool-item{position:relative;min-height:56px;border-radius:11px;padding:5px 4px;background:rgba(255,255,255,.06);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:inherit}
 .sub-pool-item.active{border-color:var(--gold);background:rgba(255,216,102,.16)}
 .sub-pool-item img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:center top;border:1.5px solid rgba(255,255,255,.35)}
 .sub-pool-item.active img{border-color:var(--gold)}
@@ -132,12 +145,12 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .novice-target small{display:block;font-size:10px;color:#b8d4ff;margin-top:1px}
 .novice-prog{margin-top:6px}
 .novice-prog-row{display:flex;justify-content:space-between;font-size:10px;color:#cfe2ff;margin-bottom:3px}
-.novice-claim-btn{width:100%;margin-top:7px;padding:9px;border-radius:10px;border:none;font-size:12.5px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;box-shadow:0 0 18px rgba(255,216,102,.55);animation:nextBlink 1.1s infinite}
+.novice-claim-btn{width:100%;min-height:44px;margin-top:7px;padding:9px;border-radius:10px;border:none;font-size:12.5px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;box-shadow:0 0 18px rgba(255,216,102,.55);animation:nextBlink 1.1s infinite}
 
-.wish-banner{position:relative;height:26vh;min-height:166px;max-height:218px;border-radius:15px;overflow:hidden;border:1px solid rgba(255,216,102,.38);margin-bottom:7px;background:#0b1020}
+.wish-banner{position:relative;height:25vh;min-height:164px;max-height:212px;border-radius:15px;overflow:hidden;border:1px solid rgba(255,216,102,.38);margin-bottom:7px;background:#0b1020}
 .wish-banner .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;filter:brightness(.68)}
 .wish-banner .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,8,18,.97),transparent 65%)}
-.wish-banner .top-actions{position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:4}
+.wish-banner .top-actions{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:4}
 .wish-banner .badge-left{position:absolute;top:8px;left:8px;z-index:4;font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;background:rgba(5,12,26,.82);border:1px solid rgba(255,216,102,.55);color:var(--gold)}
 .wish-banner .txt{position:absolute;left:11px;right:11px;bottom:8px}
 .wish-banner h2{margin:0;font-size:16px;color:#fff;text-shadow:0 2px 8px #000}
@@ -145,19 +158,20 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .pity-box{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 11px;margin-bottom:7px;font-size:11px;line-height:1.6;color:#cbd6f2}
 .pity-box b{color:var(--gold)}
 .wish-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:8px}
-.wish-btns .btn{padding:11px 6px;font-size:13px}
+.wish-btns .btn{min-height:48px;padding:10px 6px;font-size:13px}
 .wish-exchange-bar{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:11.5px;color:#c9d6f4}
 
 /* 星靈名冊與武器軍械庫 */
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;gap:8px}
 .filter-bar{display:flex;gap:5px}
-.filter-bar button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer}
+.filter-bar button{position:relative;min-height:34px;min-width:44px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer}
+.filter-bar button::after{content:"";position:absolute;inset:-5px -2px}
 .filter-bar button.active{background:rgba(255,216,102,.2);color:var(--gold);border-color:var(--gold)}
 .res-strip{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:6px 11px;margin-bottom:8px;font-size:11px;color:#d6e2ff}
 .res-strip b{color:var(--gold)}
 .dex-bar{background:linear-gradient(90deg,rgba(25,38,74,.9),rgba(18,16,42,.9));border:1px solid rgba(92,225,255,.35);border-radius:12px;padding:7px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:11px}
 .char-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:12px}
-.char-card{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:2/3;background:#0e1426;border:2px solid rgba(255,255,255,.14);cursor:pointer}
+.char-card{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:2/3;background:#0e1426;border:2px solid rgba(255,255,255,.14);cursor:pointer;padding:0;color:inherit;text-align:center}
 .char-card .card-main{position:relative;width:100%;height:100%;object-fit:cover;object-position:center top;display:block;z-index:1}
 .char-card.locked .card-main{filter:brightness(.16) saturate(.3)}
 .char-card.locked::after{content:"未招募";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#8f9dbe;background:rgba(6,9,18,.42)}
@@ -168,12 +182,13 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .c-lv{position:absolute;top:5px;right:5px;z-index:3;font-size:9px;font-weight:800;background:rgba(0,0,0,.78);padding:2px 4px;border-radius:5px;color:#ffe484}
 .c-team{position:absolute;top:24px;right:5px;z-index:3;font-size:8.5px;font-weight:900;background:rgba(92,225,255,.92);color:#041324;padding:1px 4px;border-radius:4px}
 .c-wep{position:absolute;top:24px;left:5px;z-index:3;font-size:8.5px;font-weight:900;background:rgba(255,216,102,.92);color:#221600;padding:1px 4px;border-radius:4px}
+.c-story-dot{position:absolute;bottom:34px;right:5px;z-index:3;font-size:8.5px;font-weight:900;background:#ff476f;color:#fff;padding:1px 4px;border-radius:4px}
 .c-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 4px 5px;background:linear-gradient(to top,rgba(0,0,0,.94),transparent);text-align:center;font-size:11px;font-weight:700}
 .c-star{font-size:9px;color:var(--gold);margin-top:1px}
 
 /* 武器裝備卡片 */
 .weapon-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:14px}
-.wep-card{position:relative;border-radius:13px;padding:10px;background:linear-gradient(155deg,#16264a,#0b1226);border:1.5px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.wep-card{position:relative;border-radius:13px;padding:10px;background:linear-gradient(155deg,#16264a,#0b1226);border:1.5px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:5px;text-align:left;color:inherit}
 .wep-card.r5{border-color:var(--gold);background:linear-gradient(155deg,#33250c,#0e1224)}
 .wep-card.r4{border-color:var(--purple);background:linear-gradient(155deg,#251646,#0d1226)}
 .wep-card.r3{border-color:#53c5ff}
@@ -185,7 +200,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .wep-meta small{display:block;font-size:10px;color:var(--gold);margin-top:1px}
 .wep-perk{font-size:10px;color:#a7d9ff;line-height:1.35}
 .wep-holder{font-size:10px;color:#8ee7ff;background:rgba(92,225,255,.12);border-radius:6px;padding:3px 6px;display:inline-block;align-self:flex-start}
-.equip-slot-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(92,225,255,.35);border-radius:11px;padding:7px 9px;margin:7px 0;cursor:pointer}
+.equip-slot-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;background:rgba(255,255,255,.06);border:1px solid rgba(92,225,255,.35);border-radius:11px;padding:7px 9px;margin:7px 0;cursor:pointer;width:100%;text-align:left;color:inherit}
 .equip-slot-left{display:flex;align-items:center;gap:8px;min-width:0}
 .equip-slot-left svg{width:28px;height:28px;flex-shrink:0}
 .equip-slot-left b{display:block;font-size:11.5px;color:var(--gold)}
@@ -220,16 +235,18 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .sign-day b{display:block;font-size:11px;color:var(--gold);margin-bottom:2px}
 
 .quest-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:7px;font-size:12px}
-.quest-item small{display:block;color:#9aa8ca;font-size:10.5px;margin-top:2px}
-.mini-btn{border:none;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;cursor:pointer;white-space:nowrap}
+.quest-item small{display:block;color:#a5b4d6;font-size:10.5px;margin-top:2px}
+.mini-btn{position:relative;min-height:36px;min-width:56px;border:none;border-radius:9px;padding:7px 11px;font-size:11px;font-weight:800;background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;cursor:pointer;white-space:nowrap}
+.mini-btn::after{content:"";position:absolute;inset:-4px}
 .mini-btn.cyan{background:linear-gradient(135deg,#2f80ed,#5ce1ff);color:#041324}
 .mini-btn.purple{background:linear-gradient(135deg,#8e5bff,#c47dff);color:#fff}
+.mini-btn.green{background:linear-gradient(135deg,#20bf6b,#7bed9f);color:#04200f}
 .mini-btn.disabled{background:rgba(255,255,255,.12);color:#8b97b8}
 .tabs{display:flex;gap:6px;margin:0 0 8px}
-.tabs button{flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:12px;font-weight:800;padding:8px 4px;border-radius:11px;cursor:pointer}
+.tabs button{flex:1;min-height:42px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#b8c4e4;font-size:12px;font-weight:800;padding:8px 4px;border-radius:11px;cursor:pointer}
 .tabs button.active{background:rgba(255,216,102,.2);color:var(--gold);border-color:var(--gold)}
 
-/* 獨立排行榜樣式 */
+/* 獨立排行榜 */
 .rank-row{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:6px;font-size:12px}
 .rank-row.top1{border-left:3px solid #ffd866}.rank-row.top2{border-left:3px solid #d5e2f5}.rank-row.top3{border-left:3px solid #f0a46b}
 .rank-row .no{width:26px;font-weight:900;color:var(--gold);text-align:center}
@@ -237,31 +254,43 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .rank-row .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-row .sc{color:#ffe484;font-weight:800}
 
-/* 彈窗與星靈詳情 */
+/* 彈窗、星靈詳情（x1/x10/Max 排成三格） */
 .modal{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.86);backdrop-filter:blur(8px);padding:12px}
 .modal.show{display:flex}
 .modal-box{width:100%;max-width:420px;max-height:89vh;overflow-y:auto;background:linear-gradient(160deg,#182242,#0c1022);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:13px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.78)}
-.modal-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:14px;cursor:pointer;z-index:5}
-.detail-img-wrap{position:relative;width:100%;height:30vh;min-height:190px;max-height:255px;border-radius:13px;overflow:hidden;background:#0b1020;border:2px solid var(--gold)}
+.modal-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:15px;cursor:pointer;z-index:5}
+.modal-close::after{content:"";position:absolute;inset:-4px}
+.detail-img-wrap{position:relative;width:100%;height:28vh;min-height:180px;max-height:245px;border-radius:13px;overflow:hidden;background:#0b1020;border:2px solid var(--gold)}
 .detail-img{position:relative;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .detail-body{margin-top:7px;font-size:11.5px;line-height:1.45}
 .detail-body h3{margin:0 0 3px;font-size:16px}
-.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
-.voice-line-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:7px;font-size:11.5px;cursor:pointer;transition:border-color .18s,background .18s}
+.upg-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.voice-line-item{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:7px;font-size:11.5px;cursor:pointer;transition:border-color .18s,background .18s}
 .voice-line-item.playing{border-color:var(--gold);background:rgba(255,216,102,.15)}
 .voice-line-item b{color:var(--gold);display:block;font-size:11px;margin-bottom:2px}
 .voice-line-item span{color:#dce5ff;line-height:1.4;display:block}
-.pick5-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);margin-bottom:7px;cursor:pointer}
+.pick5-card{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);margin-bottom:7px;cursor:pointer}
 .pick5-card.selected{border-color:var(--gold);background:rgba(255,216,102,.15)}
 .pick5-card img{width:46px;height:60px;border-radius:8px;object-fit:cover;object-position:center top;border:1.5px solid var(--gold);flex-shrink:0}
 .pick5-card .info{flex:1;min-width:0}
 .pick5-card .info b{font-size:13px;color:#fff;display:block}
 .pick5-card .info small{font-size:10.5px;color:#aebbd9;display:block;margin-top:2px}
 
-/* 祈願演出與武器結果卡 */
+/* 秘書戰敗動態診斷卡 */
+.diag-card{background:linear-gradient(155deg,rgba(18,28,58,.96),rgba(11,14,32,.96));border:1.5px solid rgba(92,225,255,.48);border-radius:16px;padding:13px;text-align:left;margin:10px 0 12px}
+.diag-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.diag-head img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:center top;border:2px solid var(--gold);flex-shrink:0}
+.diag-head b{font-size:13px;color:var(--gold);display:block}
+.diag-head p{margin:3px 0 0;font-size:11.5px;color:#e6efff;line-height:1.45}
+.diag-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.diag-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:11.5px}
+.diag-item small{display:block;color:#a5b8de;font-size:10px;margin-top:2px}
+
+/* 祈願演出 */
 #wishOverlay{position:fixed;inset:0;z-index:200;display:none;overflow:hidden;background:#04060d}
 #wishOverlay.show{display:block}
-.wish-skip{position:absolute;top:14px;right:14px;z-index:250;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer}
+.wish-skip{position:absolute;top:12px;right:12px;z-index:250;min-height:40px;min-width:60px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
 .wish-charge{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 45%,#152654,#050814 72%)}
 .wish-star{width:138px;height:138px;border-radius:50%;border:3px solid rgba(92,225,255,.35);border-top-color:var(--gold);border-right-color:var(--pink);animation:spin .72s linear infinite;box-shadow:0 0 55px rgba(92,225,255,.55)}
 .wish-charge-txt{font-size:14px;font-weight:800;letter-spacing:3px;color:#d8e4ff}
@@ -314,7 +343,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .sum-card .w-box{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:100%;padding:8px 6px 18px}
 .sum-card .w-ico{width:42px;height:42px;filter:drop-shadow(0 0 10px rgba(92,225,255,.75))}
 
-/* 劇情演出 */
+/* 劇情演出（主線＋角色短篇共用） */
 #storyOverlay{position:fixed;inset:0;z-index:230;display:none;background:#03050b;overflow:hidden}
 #storyOverlay.show{display:block}
 .story-scene{position:absolute;inset:0;transition:background .5s}
@@ -322,9 +351,9 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .story-top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:7;gap:6px}
 .story-title{font-size:11.5px;font-weight:900;color:var(--cyan);background:rgba(5,12,26,.82);padding:6px 10px;border-radius:999px;border:1px solid rgba(92,225,255,.42)}
 .story-top-btns{display:flex;gap:5px}
-.story-skip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer}
+.story-skip{min-height:38px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer}
 .story-skip.on{background:rgba(92,225,255,.25);border-color:var(--cyan);color:var(--cyan)}
-.story-stage{position:absolute;top:48px;bottom:148px;left:0;right:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:5;transition:transform .28s,filter .28s}
+.story-stage{position:absolute;top:52px;bottom:152px;left:0;right:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:5;transition:transform .28s,filter .28s}
 .story-stage.dimmed{filter:brightness(.55);transform:translateY(-16px) scale(.97)}
 .story-portrait-frame{position:relative;height:96%;max-height:490px;aspect-ratio:2/3;border-radius:22px 22px 0 0;overflow:hidden;box-shadow:0 0 50px rgba(0,0,0,.7);transition:opacity .28s,transform .28s;-webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent 100%);mask-image:linear-gradient(to bottom,#000 74%,transparent 100%)}
 .story-portrait-frame img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
@@ -335,16 +364,16 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .story-radar::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#ff5277}
 .story-sys-badge b{font-size:14px;letter-spacing:2px;color:#ff7b98}
 .story-sys-badge span{font-size:11.5px;color:#d2e6ff}
-.story-choices{position:absolute;left:14px;right:14px;bottom:192px;z-index:9;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;background:rgba(6,10,22,.72);backdrop-filter:blur(10px);border:1px solid rgba(92,225,255,.32)}
-.story-choice-btn{background:linear-gradient(90deg,rgba(18,32,64,.96),rgba(30,22,62,.94));border:1px solid rgba(92,225,255,.62);border-left:4px solid var(--gold);color:#fff;padding:11px 13px;border-radius:11px;font-size:13px;font-weight:800;text-align:left;cursor:pointer}
+.story-choices{position:absolute;left:14px;right:14px;bottom:196px;z-index:9;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;background:rgba(6,10,22,.76);backdrop-filter:blur(10px);border:1px solid rgba(92,225,255,.35)}
+.story-choice-btn{min-height:46px;background:linear-gradient(90deg,rgba(18,32,64,.96),rgba(30,22,62,.94));border:1px solid rgba(92,225,255,.62);border-left:4px solid var(--gold);color:#fff;padding:11px 13px;border-radius:11px;font-size:13px;font-weight:800;text-align:left;cursor:pointer}
 .story-box{position:absolute;left:10px;right:10px;bottom:12px;z-index:8;background:rgba(7,11,24,.95);border:1px solid rgba(92,225,255,.45);border-radius:16px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.85);backdrop-filter:blur(10px)}
 .story-speaker-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
 .story-speaker{display:inline-flex;align-items:center;font-size:12px;font-weight:900;color:#051426;background:linear-gradient(135deg,#5ce1ff,#ffd866);padding:3px 11px;border-radius:999px}
 .story-tag{font-size:10px;color:#9eb5df;font-weight:700}
 .story-text{min-height:60px;font-size:13.5px;line-height:1.65;color:#f4f1ff;letter-spacing:.3px}
 .story-controls{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
-.story-voice{background:rgba(255,255,255,.1);border:1px solid var(--line);color:#ffe484;font-size:11px;font-weight:800;padding:7px 10px;border-radius:10px;cursor:pointer}
-.story-next{background:linear-gradient(135deg,#f7b731,#ffd866);border:none;color:#221600;font-size:12px;font-weight:900;padding:8px 16px;border-radius:10px;cursor:pointer}
+.story-voice{min-height:40px;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#ffe484;font-size:11px;font-weight:800;padding:7px 12px;border-radius:10px;cursor:pointer}
+.story-next{min-height:40px;background:linear-gradient(135deg,#f7b731,#ffd866);border:none;color:#221600;font-size:12px;font-weight:900;padding:8px 16px;border-radius:10px;cursor:pointer}
 .story-wave{display:inline-flex;gap:2px;vertical-align:middle;margin-left:6px;opacity:0}
 .story-wave.on{opacity:1}
 .story-wave i{width:3px;height:11px;background:#051426;border-radius:2px;animation:waveBar .7s ease-in-out infinite}
@@ -352,14 +381,14 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 @keyframes waveBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 .story-shake{animation:cutinShake .45s ease}
 .story-list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:7px;font-size:12px}
-.story-list-item small{display:block;color:#9aa8ca;font-size:10.5px;margin-top:2px}
+.story-list-item small{display:block;color:#a5b4d6;font-size:10.5px;margin-top:2px}
 
 /* 實戰演出 */
-#battleOverlay{position:fixed;inset:0;z-index:190;display:none;background:radial-gradient(circle at 50% 26%,#1a2852,#04060d 78%);padding:12px;flex-direction:column;justify-content:space-between}
+#battleOverlay{position:fixed;inset:0;z-index:190;display:none;background:radial-gradient(circle at 50% 26%,#1a2852,#04060d 78%);padding:12px;flex-direction:column;justify-content:space-between;overflow-y:auto}
 #battleOverlay.show{display:flex}
 .b-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;gap:6px}
 .b-ctrl-row{display:flex;gap:6px}
-.b-enemy{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.b-enemy{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:200px}
 .boss-core-wrap{width:154px;height:154px;display:flex;align-items:center;justify-content:center;transition:transform .12s,filter .12s}
 .boss-core-wrap.hit{transform:scale(.9) translateY(-4px);filter:brightness(1.8)}
 .boss-svg{width:150px;height:150px;overflow:visible}
@@ -376,10 +405,10 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .b-unit.acting{transform:translateY(-8px);box-shadow:0 0 14px var(--cyan)}
 .b-unit img{width:100%;height:100%;object-fit:cover;object-position:center top}
 .b-ult-bar{display:flex;gap:8px;align-items:center;margin-bottom:7px}
-.b-ult-btn{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(255,216,102,.45);background:rgba(255,255,255,.08);color:#9fb0d8;font-size:12.5px;font-weight:900;cursor:pointer}
+.b-ult-btn{flex:1;min-height:44px;padding:10px;border-radius:12px;border:1px solid rgba(255,216,102,.45);background:rgba(255,255,255,.08);color:#9fb0d8;font-size:12.5px;font-weight:900;cursor:pointer}
 .b-ult-btn.ready{background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;box-shadow:0 0 22px rgba(255,216,102,.7);animation:nextBlink 1s infinite}
 .b-log{height:66px;overflow:hidden;font-size:11px;line-height:1.45;background:rgba(0,0,0,.48);border:1px solid var(--line);border-radius:10px;padding:7px 9px;color:#d8e2fb}
-.mvp-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid var(--gold);box-shadow:0 0 28px rgba(255,216,102,.7);margin:0 auto 10px;display:block}
+.mvp-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid var(--gold);box-shadow:0 0 28px rgba(255,216,102,.7);margin:0 auto 10px;display:block}
 .reward-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 14px}
 .reward-chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,216,102,.38);color:#ffe89a;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px}
 .dmg-pop{position:absolute;font-weight:900;font-size:20px;color:var(--gold);text-shadow:0 2px 8px #000;pointer-events:none;animation:floatUp .75s forwards}
@@ -392,21 +421,31 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .heart-pop{position:fixed;pointer-events:none;z-index:280;font-size:19px;animation:floatUp .85s forwards}
 #toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:320;background:rgba(10,14,28,.96);border:1px solid var(--gold);color:var(--gold);padding:6px 15px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
+
+/* 尊重使用者「減少動態效果」系統設定 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="topBar">
-    <div class="player-tag" id="topProfileBtn">
+    <button type="button" class="player-tag" id="topProfileBtn" aria-label="社長檔案與設定">
       <b id="topPower">Lv.1 ｜ 戰力 0</b>
       <small id="topStage">主線 1-1 ｜ 深淵 0 層</small>
       <div class="lv-bar"><div class="lv-fill" id="lvFill"></div></div>
-    </div>
+    </button>
     <div class="res-grid">
-      <div class="res-pill gold-coin" id="topGoldBtn">🪙 <span id="resGold">0</span></div>
-      <div class="res-pill gem" id="topGemBtn">✦ <span id="resGems">0</span></div>
-      <div class="res-pill fate" id="topFateBtn">🎀 <span id="resFate">0</span></div>
-      <div class="res-pill acq" id="topAcqBtn">🔵 <span id="resAcq">0</span></div>
+      <button type="button" class="res-pill gold-coin" id="topGoldBtn" aria-label="金幣">🪙 <span id="resGold">0</span></button>
+      <button type="button" class="res-pill gem" id="topGemBtn" aria-label="原石">✦ <span id="resGems">0</span></button>
+      <button type="button" class="res-pill fate" id="topFateBtn" aria-label="糾纏之緣">🎀 <span id="resFate">0</span></button>
+      <button type="button" class="res-pill acq" id="topAcqBtn" aria-label="相遇之緣">🔵 <span id="resAcq">0</span></button>
     </div>
   </div>
 
@@ -416,28 +455,28 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
         <img id="lobbyArt" src="9.jpg" onerror="imgErr(this,9)" alt="星冠聖女">
         <div class="lobby-vignette"></div>
         <div class="lobby-fx" id="lobbyFx"></div>
-        <button class="pure-exit-btn" id="pureExitBtn">✕ 返回介面</button>
+        <button type="button" class="pure-exit-btn" id="pureExitBtn">✕ 返回介面</button>
 
         <div class="lobby-ui-layer">
           <div class="lobby-audio-dock">
-            <button class="icon-pill gold" id="lobbyBgmBtn" title="音樂">🎵</button>
-            <button class="icon-pill gold" id="lobbyMuteBtn" title="音效">🔊</button>
-            <button class="icon-pill gold" id="lobbyVoiceBtn" title="語音">🗣️</button>
+            <button type="button" class="icon-pill gold" id="lobbyBgmBtn" title="音樂" aria-label="開關音樂">🎵</button>
+            <button type="button" class="icon-pill gold" id="lobbyMuteBtn" title="音效" aria-label="開關音效">🔊</button>
+            <button type="button" class="icon-pill gold" id="lobbyVoiceBtn" title="語音" aria-label="開關語音">🗣️</button>
           </div>
 
           <div class="lobby-tool-dock">
-            <button class="icon-pill" id="lobbySwitchTop" title="切換秘書">⇄</button>
-            <button class="icon-pill" id="lobbyPureBtn" title="純淨鑑賞">👁</button>
-            <button class="icon-pill" id="lobbySettingBtn" title="設定與存檔">⚙</button>
-            <button class="icon-pill crystal" id="lobbyCrystalBtn">✦ +<span id="crystalVal">35</span></button>
+            <button type="button" class="icon-pill" id="lobbySwitchTop" title="切換秘書" aria-label="切換秘書">⇄</button>
+            <button type="button" class="icon-pill" id="lobbyPureBtn" title="純淨鑑賞" aria-label="純淨鑑賞">👁</button>
+            <button type="button" class="icon-pill" id="lobbySettingBtn" title="設定與存檔" aria-label="設定與存檔">⚙</button>
+            <button type="button" class="icon-pill crystal" id="lobbyCrystalBtn">✦ +<span id="crystalVal">35</span></button>
           </div>
 
           <div class="lobby-bottom-wrap">
-            <div class="lobby-speech" id="lobbySpeech"></div>
-            <div class="guide-banner" id="guideBanner">
+            <div class="lobby-speech" id="lobbySpeech" aria-live="polite"></div>
+            <button type="button" class="guide-banner" id="guideBanner">
               <span id="guideText">閱讀 EP.1 劇情，啟動星域協議</span>
-              <div class="guide-go" id="guideBtnTxt">前往</div>
-            </div>
+              <span class="guide-go" id="guideBtnTxt">前往</span>
+            </button>
             <div class="lobby-card">
               <div class="lobby-card-top">
                 <div class="lobby-name">
@@ -449,10 +488,10 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
               </div>
               <div class="aff-wrap"><span id="secAffLv">好感Lv.1</span><div class="aff-bar"><div class="aff-fill" id="secAffFill"></div></div><span id="secAffTxt">0/50</span></div>
               <div class="lobby-btns">
-                <button class="btn btn-pink" id="btnLobbyInteract">互動 <small>+好感</small></button>
-                <button class="btn btn-gold" id="btnLobbyStory">主線劇情 <small>科芬檔案</small><span class="red-dot" id="dotStory" style="top:4px;right:6px"></span></button>
-                <button class="btn btn-cyan" id="btnLobbyWish">星靈祈願 <small>特惠UP</small></button>
-                <button class="btn btn-dark" id="btnLobbyVoiceLib">語音鑑賞 <small>5段台詞</small></button>
+                <button type="button" class="btn btn-pink" id="btnLobbyInteract">互動 <small>+好感</small></button>
+                <button type="button" class="btn btn-gold" id="btnLobbyStory">主線劇情 <small>科芬檔案</small><span class="red-dot" id="dotStory" style="top:4px;right:6px"></span></button>
+                <button type="button" class="btn btn-cyan" id="btnLobbyWish">星靈祈願 <small>特惠UP</small></button>
+                <button type="button" class="btn btn-dark" id="btnLobbyVoiceLib">短篇・語音 <small>鑑賞</small></button>
               </div>
             </div>
           </div>
@@ -462,9 +501,9 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 
     <section id="view-wish" class="view">
       <div class="pool-tabs" id="poolTabs">
-        <button class="novice-tab active" data-pool="novice">新手特惠<small id="tabNoviceSub">30抽自選5★</small></button>
-        <button data-pool="limited">限定UP池<small>4池共享保底</small></button>
-        <button data-pool="standard">常駐祈願<small>全常駐星靈</small></button>
+        <button type="button" class="novice-tab active" data-pool="novice">新手特惠<small id="tabNoviceSub">30抽自選5★</small></button>
+        <button type="button" data-pool="limited">限定UP池<small>4池共享保底</small></button>
+        <button type="button" data-pool="standard">常駐祈願<small>全常駐星靈</small></button>
       </div>
 
       <div class="sub-pool-bar" id="subPoolBar" style="display:none"></div>
@@ -475,8 +514,8 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
         <div class="shade"></div>
         <div class="badge-left" id="wishBannerBadge">限定 UP</div>
         <div class="top-actions">
-          <button class="chip" id="btnPoolDetail">卡池詳情</button>
-          <button class="chip gold" id="btnWishHistory">祈願紀錄</button>
+          <button type="button" class="chip" id="btnPoolDetail">卡池詳情</button>
+          <button type="button" class="chip gold" id="btnWishHistory">祈願紀錄</button>
         </div>
         <div class="txt"><h2 id="wishBannerTitle">星冠聖女 機率UP！</h2><p id="wishBannerSub"></p></div>
       </div>
@@ -484,20 +523,20 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
       <div class="pity-box" id="pityBox"></div>
 
       <div class="wish-btns">
-        <button class="btn btn-cyan" id="btnWish1">祈願1次 <small id="wishCost1">消耗 1 糾纏</small></button>
-        <button class="btn btn-gold" id="btnWish10">祈願10次 <small id="wishCost10">消耗 10 糾纏</small></button>
+        <button type="button" class="btn btn-cyan" id="btnWish1">祈願1次 <small id="wishCost1">消耗 1 糾纏</small></button>
+        <button type="button" class="btn btn-gold" id="btnWish10">祈願10次 <small id="wishCost10">消耗 10 糾纏</small></button>
       </div>
 
       <div class="wish-exchange-bar">
         <span>✨ 星輝 <b id="resStar" style="color:var(--gold)">0</b> ｜ ✧ 星塵 <b id="resDust" style="color:var(--cyan)">0</b></span>
-        <button class="mini-btn purple" id="btnOpenExchange">餘輝補給兌換</button>
+        <button type="button" class="mini-btn purple" id="btnOpenExchange">餘輝補給兌換</button>
       </div>
     </section>
 
     <section id="view-char" class="view">
       <div class="tabs" id="charMainTabs">
-        <button class="active" data-ctab="chars">🃏 星靈名冊</button>
-        <button data-ctab="weapons">⚔ 武器裝備庫</button>
+        <button type="button" class="active" data-ctab="chars">🃏 星靈名冊</button>
+        <button type="button" data-ctab="weapons">⚔ 武器裝備庫</button>
       </div>
 
       <div class="res-strip">
@@ -513,9 +552,9 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
         <div class="section-head">
           <strong>制裁者名冊</strong>
           <div class="filter-bar" id="filterBar">
-            <button class="active" data-r="ALL">全部</button>
-            <button data-r="5">5★</button>
-            <button data-r="4">4★</button>
+            <button type="button" class="active" data-r="ALL">全部</button>
+            <button type="button" data-r="5">5★</button>
+            <button type="button" data-r="4">4★</button>
           </div>
         </div>
         <div class="char-grid" id="charGrid"></div>
@@ -524,15 +563,15 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
       <div id="charTabWeapons" style="display:none">
         <div class="dex-bar">
           <span>⚔ 軍械庫持有：<b id="wepCountTxt" style="color:var(--gold)">0/10</b></span>
-          <button class="mini-btn cyan" id="btnAutoEquipAll">一鍵配裝</button>
+          <button type="button" class="mini-btn cyan" id="btnAutoEquipAll">一鍵配裝</button>
         </div>
         <div class="section-head">
           <strong>戰術武裝（可強化／精煉）</strong>
           <div class="filter-bar" id="wepFilterBar">
-            <button class="active" data-wr="ALL">全部</button>
-            <button data-wr="5">5★</button>
-            <button data-wr="4">4★</button>
-            <button data-wr="3">3★</button>
+            <button type="button" class="active" data-wr="ALL">全部</button>
+            <button type="button" data-wr="5">5★</button>
+            <button type="button" data-wr="4">4★</button>
+            <button type="button" data-wr="3">3★</button>
           </div>
         </div>
         <div class="weapon-grid" id="weaponGrid"></div>
@@ -541,15 +580,15 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 
     <section id="view-battle" class="view">
       <div class="tabs" id="battleTabs">
-        <button class="active" data-btab="main">⚔ 裂隙主線</button>
-        <button data-btab="abyss">🌀 虛數深淵爬塔</button>
+        <button type="button" class="active" data-btab="main">⚔ 裂隙主線</button>
+        <button type="button" data-btab="abyss">🌀 虛數深淵爬塔</button>
       </div>
 
       <div id="battleTabMain">
         <div class="idle-box">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <strong style="font-size:13px;color:var(--cyan)">✦ 科芬艦隊掛機收益</strong>
-            <button class="mini-btn" id="btnClaimIdle">一鍵領取</button>
+            <button type="button" class="mini-btn" id="btnClaimIdle">一鍵領取</button>
           </div>
           <div class="idle-nums">
             <div>星塵 <b id="idleDust">0</b></div>
@@ -566,7 +605,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
             <div class="stage-title" id="battleStageTitle">裂隙作戰 1-1</div>
             <div style="display:flex;align-items:center;gap:6px">
               <span style="font-size:11px;color:#9fb0d8" id="battleStageSub">已通關 0 關</span>
-              <button class="mini-btn cyan" id="btnAutoTeam">一鍵最強</button>
+              <button type="button" class="mini-btn cyan" id="btnAutoTeam">一鍵最強</button>
             </div>
           </div>
           <div class="power-compare">
@@ -576,8 +615,8 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
           <div class="synergy-row" id="synergyRow"></div>
           <div class="team-strip" id="teamStrip"></div>
           <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px">
-            <button class="btn btn-gold" id="btnStartBattle">出擊作戰 <small>手動/自動必殺</small></button>
-            <button class="btn btn-dark" id="btnQuickSweep">掃蕩資源 <small id="sweepLeftTxt">今日剩餘5次</small></button>
+            <button type="button" class="btn btn-gold" id="btnStartBattle">出擊作戰 <small>手動/自動必殺</small></button>
+            <button type="button" class="btn btn-dark" id="btnQuickSweep">掃蕩資源 <small id="sweepLeftTxt">今日剩餘5次</small></button>
           </div>
         </div>
         <div class="battle-card">
@@ -604,8 +643,8 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
           </div>
           <div style="font-size:11.5px;color:var(--gold);margin:6px 0 10px" id="abyssRewardPreview">本層首通獎勵：✦ 120 ｜ ✨星輝 1</div>
           <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px">
-            <button class="btn btn-purple" id="btnStartAbyss">挑戰深淵本層</button>
-            <button class="btn btn-dark" id="btnAbyssAutoTeam">調整編隊</button>
+            <button type="button" class="btn btn-purple" id="btnStartAbyss">挑戰深淵本層</button>
+            <button type="button" class="btn btn-dark" id="btnAbyssAutoTeam">調整編隊</button>
           </div>
         </div>
         <div class="battle-card">
@@ -617,25 +656,31 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 
     <section id="view-welfare" class="view">
       <div class="tabs" id="welfareTabs">
-        <button class="active" data-wtab="daily">📅 簽到與任務</button>
-        <button data-wtab="supply">🎁 免費資源兌換所</button>
+        <button type="button" class="active" data-wtab="daily">📅 簽到與任務</button>
+        <button type="button" data-wtab="supply">🎁 免費資源兌換所</button>
       </div>
 
       <div id="welfareTabDaily">
         <div class="battle-card">
           <div class="section-head" style="margin-top:0"><strong>七日特遣簽到</strong><span style="font-size:11px;color:var(--gold)" id="signinStatus">第1天</span></div>
           <div class="signin-grid" id="signinGrid"></div>
-          <button class="btn btn-gold" id="btnSignin" style="width:100%">領取今日簽到</button>
+          <button type="button" class="btn btn-gold" id="btnSignin" style="width:100%">領取今日簽到</button>
         </div>
         <div class="battle-card">
-          <div class="section-head" style="margin-top:0"><strong>每日特遣任務</strong><span style="font-size:11px;color:#9fb0d8">每日0點重置</span></div>
+          <div class="section-head" style="margin-top:0">
+            <strong>每日特遣任務</strong>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="mini-btn green" id="btnClaimAllQuests" style="display:none">領取全部</button>
+              <span style="font-size:10.5px;color:#9fb0d8" id="dailyResetHint">每日0點重置</span>
+            </div>
+          </div>
           <div id="questList"></div>
         </div>
         <div class="battle-card">
           <div class="section-head" style="margin-top:0"><strong>管理局兌換碼</strong></div>
           <div style="display:flex;gap:8px">
-            <input id="codeInput" placeholder="輸入兌換碼" style="flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:10px;color:#fff;font-size:13px;outline:none">
-            <button class="mini-btn" id="btnRedeem">兌換</button>
+            <input id="codeInput" placeholder="輸入兌換碼" style="flex:1;min-height:44px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:10px;color:#fff;font-size:13px;outline:none">
+            <button type="button" class="mini-btn" id="btnRedeem">兌換</button>
           </div>
           <small style="display:block;margin-top:6px;color:#9aa8ca">可用：STAR2026 / WELCOME / VIP666 / COFFIN</small>
         </div>
@@ -643,7 +688,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 
       <div id="welfareTabSupply" style="display:none">
         <div class="battle-card" style="margin-bottom:8px;font-size:11.5px;color:#b8d4ff">
-          免儲值・純遊戲內資源兌換（支援以 <b>星輝／祈願星塵／金幣</b> 兌換抽卡券、強化物資與 4★／5★ 專武級裝備）
+          純遊戲內資源兌換（支援以 <b>星輝／祈願星塵／金幣</b> 兌換抽卡券、強化物資與 4★／5★ 專武級裝備）
         </div>
         <div id="supplyList"></div>
       </div>
@@ -651,17 +696,17 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 
     <section id="view-rank" class="view">
       <div class="tabs" id="rankTabs">
-        <button class="active" data-rtab="power">🏆 綜合戰力榜</button>
-        <button data-rtab="abyss">🌀 虛數深淵榜</button>
+        <button type="button" class="active" data-rtab="power">🏆 綜合戰力榜</button>
+        <button type="button" data-rtab="abyss">🌀 虛數深淵榜</button>
       </div>
       <div class="battle-card">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <strong id="rankTitleTxt">星域特遣綜合榜</strong>
-          <button class="mini-btn" id="btnUploadScore">刷新戰績</button>
+          <button type="button" class="mini-btn" id="btnUploadScore">刷新戰績</button>
         </div>
         <div class="aff-wrap" style="margin:8px 0 4px">
           <span>社長稱號</span>
-          <input id="rankNameInput" value="科芬社長" style="flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#fff;font-size:12px;outline:none">
+          <input id="rankNameInput" value="科芬社長" style="flex:1;min-height:38px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#fff;font-size:12px;outline:none">
         </div>
         <small id="rankMySummary" style="display:block;color:#9aa8ca">目前綜合評分計算中...</small>
       </div>
@@ -669,27 +714,27 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
     </section>
   </main>
 
-  <nav>
-    <button class="active" data-view="lobby"><span class="ico">🏠</span>大廳</button>
-    <button data-view="wish"><span class="ico">✦</span>祈願<span class="red-dot" id="dotWish"></span></button>
-    <button data-view="char"><span class="ico">🃏</span>星靈<span class="red-dot" id="dotChar"></span></button>
-    <button data-view="battle"><span class="ico">⚔</span>作戰</button>
-    <button data-view="welfare"><span class="ico">📜</span>福利<span class="red-dot" id="dotWelfare"></span></button>
-    <button data-view="rank"><span class="ico">🏆</span>排行</button>
+  <nav aria-label="主導覽列">
+    <button type="button" class="active" data-view="lobby"><span class="ico">🏠</span>大廳</button>
+    <button type="button" data-view="wish"><span class="ico">✦</span>祈願<span class="red-dot" id="dotWish"></span></button>
+    <button type="button" data-view="char"><span class="ico">🃏</span>星靈<span class="red-dot" id="dotChar"></span></button>
+    <button type="button" data-view="battle"><span class="ico">⚔</span>作戰</button>
+    <button type="button" data-view="welfare"><span class="ico">📜</span>福利<span class="red-dot" id="dotWelfare"></span></button>
+    <button type="button" data-view="rank"><span class="ico">🏆</span>排行</button>
   </nav>
 </div>
 
 <div id="wishOverlay"></div>
 <div id="storyOverlay"></div>
-<div id="modal" class="modal"></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true"></div>
 <div id="battleOverlay"></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <!-- ===== 第 1 段結束，直接緊接第 2 段 ===== -->
 <script>
 (function(){
 "use strict";
 
-/* ========== 15位角色資料 ========== */
+/* ========== 15位角色資料（含個人專屬短篇故事與分支選項） ========== */
 const CHARS=[
 {
   id:1,name:"蒼翼弓使",rarity:5,role:"狙擊",gender:"F",color:"#7ad7ff",
@@ -703,6 +748,20 @@ const CHARS=[
     interact:"……這種距離的接觸並不在戰術手冊裡。不過，如果是你的話，可以破例三秒。",
     ult:"星盤同步率百分百——蒼穹貫星矢，全數貫穿！",
     win:"作戰結束，零失誤。回去後請批准我的休假申請，老闆。"
+  },
+  shortStory:{
+    title:"星盤校準之夜",tag:"科芬主艦・頂層觀測台",
+    lines:[
+      {text:"深夜的觀測台風勢偏強。老闆，你怎麼沒去休息，反而爬到這麼高的地方來？"},
+      {text:"我只是在重新校準星盤的折射角……上次裂隙偏移了零點三度，我絕不允許下一次失手。"},
+      {text:"其實，瞄準鏡裡能看清三公里外的敵人，卻總是測不準你下一步會做出多冒險的決策。",
+        choices:[
+          {text:"「因為我知道背後有妳盯著，才敢往前衝。」",reply:"……真是犯規的說法。好吧，今後你的視野死角，就由我全權接管。"},
+          {text:"「那今天不看敵人，陪我看看這片星空吧。」",reply:"偶爾關閉戰術濾鏡……確實也不算浪費時間。這杯熱可可，謝謝你。"}
+        ]
+      },
+      {text:"校準完成。無論裂隙開在哪裡，我的箭都會比威脅更早一步抵達。"}
+    ]
   }
 },
 {
@@ -717,6 +776,20 @@ const CHARS=[
     interact:"別靠太近，槍身還殘留著高壓雷弧。……真拿你沒辦法，小心點。",
     ult:"於紫雷中化為灰燼吧——紫雷破軍，貫穿！",
     win:"這種程度的侵蝕波，連熱身都算不上。我們繼續推進。"
+  },
+  shortStory:{
+    title:"舊特勤的餘雷",tag:"科芬主艦・格納庫夜間維護",
+    lines:[
+      {text:"還沒睡嗎，社長？槍管的高壓線圈過熱，我在做絕緣檢修。"},
+      {text:"以前在舊管理局，長官只把我們當成消耗品，根本沒人關心武裝會不會反噬使用者。"},
+      {text:"加入科芬特遣隊後，這是我第一次感覺到——自己不是工具，而是被託付背後的夥伴。",
+        choices:[
+          {text:"「以後線圈過載前就先報修，不准硬撐。」",reply:"呵……真像你會說的話。行，我把檢修表交給後勤部。"},
+          {text:"「你的雷槍救過大家很多次，辛苦了。」",reply:"少說這些客套話。不過……能替你開路，感覺確實不壞。"}
+        ]
+      },
+      {text:"檢修完畢。明天的突擊任務，依舊由我打頭陣。"}
+    ]
   }
 },
 {
@@ -731,6 +804,20 @@ const CHARS=[
     interact:"嗯？幫我整理斗篷嗎……謝謝老闆，這樣感覺精神都來了呢。",
     ult:"願草木生機治癒每一道傷痕——萬葉回春！",
     win:"太好了，全員平安歸隊！我也有幫上大家的忙對吧？"
+  },
+  shortStory:{
+    title:"溫室裡的翡翠處方",tag:"科芬醫療室・草藥溫室",
+    lines:[
+      {text:"老闆，快進來！這株抗侵蝕薄荷終於在人工日照下開花了。"},
+      {text:"前線的大家總是把小擦傷藏著不說，所以我試著把藥劑調成清甜的草茶口味。"},
+      {text:"說起來，老闆的黑眼圈也越來越重了，這杯特調安神茶得請你現在喝完才行喔。",
+        choices:[
+          {text:"「一口氣喝光——味道意外地清爽！」",reply:"太好了！那以後每天晚上我都幫你準備一杯，不准逃跑喔。"},
+          {text:"「你顧著照顧大家，自己也要早點睡。」",reply:"嘿嘿，被老闆反過來關心有點不好意思……好，我整理完藥箱就去睡。"}
+        ]
+      },
+      {text:"只要溫室還有一片綠葉，我就不會讓任何一位夥伴倒在歸途上。"}
+    ]
   }
 },
 {
@@ -745,6 +832,20 @@ const CHARS=[
     interact:"敲我的鎧甲可沒用——不過，想靠著喘口氣的話，這副肩膀隨時借你。",
     ult:"以榮光為盾，寸步不讓——聖耀壁壘，展開！",
     win:"漂亮的一仗！走吧，這場勝利值得全員好好慶祝。"
+  },
+  shortStory:{
+    title:"盾牌上的舊刻痕",tag:"科芬主艦・甲板閱兵台",
+    lines:[
+      {text:"你盯著這道裂痕看很久了？這是十年前大崩壞那晚，替撤離艦隊擋下侵蝕砲留下的。"},
+      {text:"當時我以為一切都結束了，沒想到十年後，還能跟著你重新舉起這面盾牌。"},
+      {text:"後勤部一直想幫我換一塊全新的合金盾，但我總覺得留著這些痕跡才踏實。",
+        choices:[
+          {text:"「這是守護過無數人的勳章，別換掉。」",reply:"哈哈，果然只有你懂！有這句話，這面盾還能再撐十年。"},
+          {text:"「我讓工匠幫你加固內層，外面的刻痕全保留。」",reply:"考慮得真周到啊，指揮官。那我可不能輸給你的信任。"}
+        ]
+      },
+      {text:"走吧，下一場風暴來臨時，我依然會站在最前面替你們開道。"}
+    ]
   }
 },
 {
@@ -759,6 +860,20 @@ const CHARS=[
     interact:"……切莫分神。不過，你的這份信任，我已銘記於心。",
     ult:"寸勁破空，影落無聲——無聲瞬影！",
     win:"威脅已除，不留餘患。請下達下一道指令。"
+  },
+  shortStory:{
+    title:"無聲的守望",tag:"表世界・高樓天台陰影處",
+    lines:[
+      {text:"腳步聲太明顯了，老闆。……不過，敢獨自走到這處暗哨來的，全艦也只有你。"},
+      {text:"方才我已清除潛伏在商業區外圍的三名裡界斥候，沒留下任何目擊者。"},
+      {text:"你總是把光明留給大家，卻很少有人知道你每晚都在核對這些陰暗的情報。",
+        choices:[
+          {text:"「所以你才是我最放心交託背後的暗刃。」",reply:"……失禮了，心跳竟亂了半拍。這把刃，只為你的意志出鞘。"},
+          {text:"「任務結束就下來吃碗熱拉麵吧，我請客。」",reply:"……在明處吃飯嗎？罷了，若與你同行，偶爾摘下面罩亦無妨。"}
+        ]
+      },
+      {text:"夜色尚深，我會繼續在影中護你周全。"}
+    ]
   }
 },
 {
@@ -773,6 +888,20 @@ const CHARS=[
     interact:"檢測到非必要接觸。心率……僅上升百分之二，屬於可忽略誤差。",
     ult:"構造解析完畢，絕對零度展開——永恆霜獄。",
     win:"敵方活動信號歸零。作戰效率符合預期。"
+  },
+  shortStory:{
+    title:"絕對零度的例外",tag:"科芬主艦・戰術解析室",
+    lines:[
+      {text:"冰晶不會說謊，數字也不會背叛。這是我從舊管理局時代就貫徹的信條。"},
+      {text:"然而自從與你共事，我的演算法卻屢屢出現無法收斂的變數——你總是在低勝率時選擇救人。"},
+      {text:"更不可思議的是，每一次你偏離最優解，最終的結果卻都比我的推演更好。",
+        choices:[
+          {text:"「因為我們守護的是活生生的人，不是報表。」",reply:"……確實。或許我該把『你的直覺』納入核心權重。"},
+          {text:"「那是因為有你的極冰控場替我兜底呀。」",reply:"……客觀評價，這句話讓我很受用。室溫已替你調回舒適的二十四度。"}
+        ]
+      },
+      {text:"推演更新完成。只要你下令，我便替你凍結一切不可能。"}
+    ]
   }
 },
 {
@@ -787,6 +916,20 @@ const CHARS=[
     interact:"哈哈，被老闆這麼誇我可是會燃起來的！等著看我下次打出更猛的連擊！",
     ult:"這份薪火由我點燃——赤龍崩拳，燃燒殆盡吧！",
     win:"痛快！大獲全勝！老闆，今晚食堂可以加份雙倍牛排嗎？"
+  },
+  shortStory:{
+    title:"不滅的熱血特訓",tag:"科芬主艦・模擬訓練場",
+    lines:[
+      {text:"喝啊——！第九百九十九拳！老闆你來得正好，剛好見證我打破沙袋的瞬間！"},
+      {text:"雖然大家老笑我只會往前衝，可面對黑潮時，總得有人先一拳把恐懼轟碎吧？"},
+      {text:"看著身後的夥伴越來越強，我也絕不能停在原地。老闆，要不要當我最後一輪的計時員？",
+        choices:[
+          {text:"「沒問題，打破紀錄的話今晚牛排加倍！」",reply:"喔喔喔！鬥志瞬間滿格！看我用三十秒轟完最後一百拳！"},
+          {text:"「打完記得冰敷手腕，明天的作戰還要靠你。」",reply:"哈哈，遵命！我可是特遣隊最硬的拳頭，絕不會輕易報銷的！"}
+        ]
+      },
+      {text:"呼——痛快！明天不管是魔王還是裂隙，通通交給我砸碎吧！"}
+    ]
   }
 },
 {
@@ -801,6 +944,20 @@ const CHARS=[
     interact:"請保持儀態……咳，如果是為了鼓舞士氣，這份鼓勵我收下了。",
     ult:"貫徹吾之劍道——蒼嵐劍雨，落！",
     win:"勝利源於平日的積累。接下來也不能有絲毫鬆懈。"
+  },
+  shortStory:{
+    title:"拂曉的劍誓",tag:"天空聖城舊址・晨霧高台",
+    lines:[
+      {text:"早安，老闆。離晨會還有一小時，我在這裡溫習基礎劍式。"},
+      {text:"許多人覺得在熱兵器與虛數科技盛行的時代，苦練劍術已經過時了。"},
+      {text:"但唯有心神合一的那一劍，能在通訊斷絕的絕境中斬開生路。你認同嗎？",
+        choices:[
+          {text:"「你的劍永遠是小隊最穩定的支柱。」",reply:"謝謝你的認可。為了不負這份評價，我會將劍道磨練至極致。"},
+          {text:"「偶爾也放自己一天假吧，太緊繃會斷的。」",reply:"……說得也是。張弛有度亦是修行，那週末就陪你去街區巡查吧。"}
+        ]
+      },
+      {text:"晨霧散開了。走吧，科芬特遣隊的新一天正等著我們。"}
+    ]
   }
 },
 {
@@ -815,6 +972,20 @@ const CHARS=[
     interact:"呵呵，想跟美少女拉近距離的話，可以直接說出來喔♪ 我永遠都喜歡你這一點呢。",
     ult:"將最純粹的愛與星光獻給這個世界——星河詠嘆，盛放吧♪",
     win:"完美的謝幕呢♪ 接下來，也要和我一起走過更浪漫的旅程喔！"
+  },
+  shortStory:{
+    title:"水晶與星冠的約定",tag:"科芬主艦・星光艦橋",
+    lines:[
+      {text:"嗨♪ 老闆，艦橋只剩我們兩個人了呢。要不要來場只屬於彼此的茶會？"},
+      {text:"大家都說『科芬協議』是為了對抗侵蝕才誕生的冰冷兵器，但我卻覺得它更像一封情書喔。"},
+      {text:"一封寫給這個不完美的世界、約定絕不放棄希望的浪漫情書。你說是吧♪",
+        choices:[
+          {text:"「而妳，就是這封信裡最耀眼的那顆星。」",reply:"哎呀，今天的老闆嘴巴好甜呢♪ 獎勵你一個最燦爛的微笑喔！"},
+          {text:"「只要有妳在，科芬艦隊就永遠不會迷航。」",reply:"呵呵，聽見你這麼說，我的星光好像變得更溫暖了呢♪"}
+        ]
+      },
+      {text:"拉鉤約定好囉——直到所有裂隙都化為星河的那一天，都要一直並肩走下去♪"}
+    ]
   }
 },
 {
@@ -829,6 +1000,20 @@ const CHARS=[
     interact:"哼哼，摸我頭的話要拿草莓布丁來換喔！兩份，不能少！",
     ult:"看我的超級無敵大絕招——地核震擊，全場起飛！",
     win:"大勝利！老闆快拍手，剛剛那一錘是不是超級帥氣！"
+  },
+  shortStory:{
+    title:"超級改裝大作戰",tag:"科芬主艦・重型鍛造工坊",
+    lines:[
+      {text:"鏘鏘鏘！老闆快看，我把大錘改裝成三段噴射推進版本了！"},
+      {text:"雖然剛剛試敲的時候差點把工坊地板震穿……但威力保證提升了百分之兩百喔！"},
+      {text:"哼哼，為了慶祝新武裝完工，老闆應該不會忘記答應過我的獎勵吧？",
+        choices:[
+          {text:"「兩份特製草莓布丁，已經幫妳冰好了。」",reply:"哇咿！老闆最棒了！看我明天把深淵魔王敲成煙火給你看！"},
+          {text:"「地板維修費要從布丁預算扣喔？」",reply:"咦？！不要啦老闆！我現在就把地板焊好，布丁絕對不能少！"}
+        ]
+      },
+      {text:"好耶！只要有老闆跟草莓布丁，本大爺就是宇宙最強工匠！"}
+    ]
   }
 },
 {
@@ -843,6 +1028,20 @@ const CHARS=[
     interact:"哈哈，老闆的眼力真好，一眼就看出我這雙劍的門道了？",
     ult:"清風拂水，青蓮綻放——青蓮雙絕，破！",
     win:"痛快！好久沒打過這麼酣暢淋漓的仗了！"
+  },
+  shortStory:{
+    title:"蓮池茶話",tag:"科芬主艦・休憩水閣",
+    lines:[
+      {text:"哈哈，沒想到這艘鋼鐵巨艦上，竟然還能闢出一隅這麼雅緻的蓮池呢。"},
+      {text:"我初入江湖時，師父常說雙劍易折，唯順水勢而動方能長久。"},
+      {text:"如今跟著老闆東奔西走，才發覺與志同道合之人同行，比獨自闖蕩痛快十倍！",
+        choices:[
+          {text:"「來，這盒剛買的桂花糕配新茶正好。」",reply:"哇，老闆你簡直是我肚子裡的蛔蟲！這份江湖情誼我記下了！"},
+          {text:"「有妳這把快劍在，再險的局都能破開。」",reply:"哈哈，承蒙誇獎！下次出陣，我再露一手壓箱底的青蓮劍法給你瞧瞧！"}
+        ]
+      },
+      {text:"茶已滿，劍已鳴。江湖路遠，咱們繼續闖他個天翻地覆！"}
+    ]
   }
 },
 {
@@ -857,6 +1056,20 @@ const CHARS=[
     interact:"真大膽呢，敢這樣觸碰危險的薔薇……小心被荊棘纏住，再也逃不掉喔。",
     ult:"沉溺在緋紅的夢境裡吧——薔薇心蝕，凋零吧！",
     win:"真是令人愉悅的實驗結果。老闆，下次也請讓我盡興喔。"
+  },
+  shortStory:{
+    title:"午夜薔薇實驗",tag:"科芬主艦・秘密生化研究室",
+    lines:[
+      {text:"呵呵……居然真的敢在午夜獨自敲響我的房門，小白鼠的膽子越來越大了呢。"},
+      {text:"別緊張，桌上這管緋紅結晶不是毒藥，而是我從裡界議會『借來』的進化樣本。"},
+      {text:"比起那些虛偽的議會老頑固，觀察你如何打破命運，可有趣得多了喔。",
+        choices:[
+          {text:"「只要不傷害隊員，妳的研究我全力支持。」",reply:"哎呀，真是寬容又危險的老闆呢……小心讓我徹底迷上你喔。"},
+          {text:"「少賣關子，下次借東西記得先報備。」",reply:"呵呵，連管教的口氣都這麼迷人。好吧，這次就乖乖聽你的。"}
+        ]
+      },
+      {text:"那麼，明天的戰場就當作下一次實驗的舞台吧，親愛的老闆。"}
+    ]
   }
 },
 {
@@ -871,6 +1084,20 @@ const CHARS=[
     interact:"你的決心，我已充分感受到。安心將背後交給我吧，指揮官。",
     ult:"天元聖光，審判降臨——白鴿聖域，開啟！",
     win:"黑潮已退，曙光將至。這是屬於全體特遣隊的榮耀。"
+  },
+  shortStory:{
+    title:"白鴿飛越黑潮",tag:"科芬主艦・聖堂走廊",
+    lines:[
+      {text:"指揮官，剛才在甲板上停駐的那隻白鴿，竟然穿透了外圍的侵蝕迷霧飛回來了。"},
+      {text:"人們總仰望女武神的鎧甲，卻很少知道，我之所以披上重甲，只是為了護住這些微小的生命。"},
+      {text:"與你並肩作戰的這段日子，我終於確信——黑潮終有退去的一天。",
+        choices:[
+          {text:"「屆時妳就能卸下重甲，享受真正的和平。」",reply:"若那一天來臨，請允許我以普通人的身分，與你一同漫步在陽光下。"},
+          {text:"「我們會一起守護到最後一刻。」",reply:"嗯。以聖翼之名起誓，我永遠不會背棄你的信任。"}
+        ]
+      },
+      {text:"聖槍已拭亮。隨時準備隨你迎接下一道黎明。"}
+    ]
   }
 },
 {
@@ -885,6 +1112,20 @@ const CHARS=[
     interact:"呵呵，你聽見風鈴的聲音了嗎？它正在替我傳達心意喔。",
     ult:"淨化一切濁氣吧——櫻風鈴語，散落吧！",
     win:"紛爭平息了呢。願這份寧靜，能一直延續下去。"
+  },
+  shortStory:{
+    title:"櫻風祈願籤",tag:"表世界・舊城櫻花鳥居",
+    lines:[
+      {text:"叮鈴……老闆，聽見了嗎？今天神社的風鈴響得特別清脆呢。"},
+      {text:"我幫特遣隊的大家求了平安御守，也偷偷替你多寫了一張祈願籤喔。"},
+      {text:"你問上面寫了什麼？呵呵，寫的是願你在守護世界之餘，也能被世界溫柔以待。",
+        choices:[
+          {text:"「有妳的祝福，感覺全身都充滿力量了。」",reply:"太好了呢。那這個櫻花御守，請你一定要貼身帶著喔。"},
+          {text:"「等戰事平息，再一起來看滿開的櫻花吧。」",reply:"嗯！我會把這個約定，好好掛在風鈴下面珍藏起來。"}
+        ]
+      },
+      {text:"微風吹散了陰霾，願平安常伴你左右。"}
+    ]
   }
 },
 {
@@ -899,69 +1140,53 @@ const CHARS=[
     interact:"真是一位溫柔的聽眾呢。只要你需要，我的歌聲永遠只為你而唱。",
     ult:"潮汐起落，黃金之歌永不止息——潮汐珍珠，共鳴吧！",
     win:"多麼動人的終章。來吧，舉起酒杯，敬我們閃耀的未來。"
+  },
+  shortStory:{
+    title:"月下潮音獨奏",tag:"科芬主艦・月光音樂廳",
+    lines:[
+      {text:"歡迎光臨，親愛的。今晚的演奏會只有你一位貴賓，請隨意入座吧。"},
+      {text:"舊時代的許多旋律早已隨著崩壞沉入海底，唯有這首『歸航曲』，我一直牢記在心。"},
+      {text:"每當看見你獨自承擔重擔的背影，我就想用歌聲撫平你眉間的疲憊。",
+        choices:[
+          {text:"「聽著妳的歌聲，彷彿整個世界都安靜下來了。」",reply:"呵呵，這就是對歌姬最高的讚美。今夜的月光與旋律，都只屬於你。"},
+          {text:"「下次勝利慶功宴，能請妳為大家獻唱一曲嗎？」",reply:"當然樂意之至。能替我們閃耀的時代伴奏，是我的榮幸。"}
+        ]
+      },
+      {text:"潮汐永不止息，而我的歌聲，也會永遠陪著你航向黎明。"}
+    ]
   }
 }
 ];
 const CMAP={}; CHARS.forEach(c=>CMAP[c.id]=c);
 const FIVE_STAR_IDS=CHARS.filter(c=>c.rarity===5).map(c=>c.id);
 
-/* ========== 10把真實武器裝備（祈願3★入庫精煉 + 4★/5★高階武裝） ========== */
+/* ========== 10把真實武器裝備 ========== */
 const WEAPONS=[
-  {
-    id:"w1",name:"科芬制式步槍",rarity:3,basePow:340,atkPct:6,hpPct:0,critPct:3,energyAdd:0,
-    perk:"均衡射擊：提升全隊攻擊與暴擊",source:"祈願獲得",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M8 38l10-10h24l5-4h10v6h-8l-4 4v9h-5v-7H27l-5 5H10l-2-3z" fill="#7ce8ff" stroke="#e4fbff" stroke-width="2"/><rect x="24" y="21" width="14" height="4" rx="2" fill="#ffd866"/><circle cx="38" cy="31" r="2.5" fill="#091833"/></svg>`
-  },
-  {
-    id:"w2",name:"抗侵蝕戰刃",rarity:3,basePow:360,atkPct:8,hpPct:0,critPct:2,energyAdd:0,
-    perk:"破甲斬擊：強化輸出傷害",source:"祈願獲得",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M52 10L24 38l4 4L54 16l-2-6z" fill="#9bf0ff" stroke="#fff" stroke-width="2"/><path d="M18 34l12 12-4 4-4-4-8 8-4-4 8-8-4-4 4-4z" fill="#ffd866" stroke="#fff" stroke-width="1.5"/><path d="M32 30l14-14" stroke="#38bdf8" stroke-width="2.5"/></svg>`
-  },
-  {
-    id:"w3",name:"星輝觀測鏡",rarity:3,basePow:340,atkPct:4,hpPct:0,critPct:6,energyAdd:2,
-    perk:"弱點鎖定：大幅提升暴擊率",source:"祈願獲得",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="21" stroke="#7ce8ff" stroke-width="3" stroke-dasharray="6 4"/><circle cx="32" cy="32" r="13" fill="rgba(92,225,255,.22)" stroke="#e6fcff" stroke-width="2.5"/><path d="M32 14v8M32 42v8M14 32h8M42 32h8" stroke="#ffd866" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffd866"/></svg>`
-  },
-  {
-    id:"w4",name:"伊特尼姆長槍",rarity:3,basePow:350,atkPct:5,hpPct:9,critPct:0,energyAdd:0,
-    perk:"前線突刺：兼顧生命與攻擊",source:"祈願獲得",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M12 52L44 20" stroke="#c8f4ff" stroke-width="3.5" stroke-linecap="round"/><path d="M54 10l-18 6 6 6 6 6 6-18z" fill="#7ce8ff" stroke="#fff" stroke-width="2"/><circle cx="38" cy="26" r="4" fill="#ffd866"/><path d="M10 48l6 6" stroke="#ffd866" stroke-width="3" stroke-linecap="round"/></svg>`
-  },
-  {
-    id:"w5",name:"虛數法球",rarity:3,basePow:340,atkPct:4,hpPct:4,critPct:0,energyAdd:5,
-    perk:"能量共振：每回合額外恢復必殺能量",source:"祈願獲得",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(-28 32 32)" stroke="#ffd866" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(28 32 32)" stroke="#7ce8ff" stroke-width="2.2"/><circle cx="32" cy="32" r="10" fill="#7ce8ff" stroke="#fff" stroke-width="2"/><circle cx="29" cy="29" r="3" fill="#fff"/></svg>`
-  },
-  {
-    id:"w6",name:"強化複合弓",rarity:3,basePow:350,atkPct:6,hpPct:0,critPct:5,energyAdd:0,
-    perk:"精準連射：穩定增傷與暴擊",source:"祈願獲得",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M18 12c20 4 30 14 34 34" stroke="#7ce8ff" stroke-width="4" stroke-linecap="round"/><path d="M18 12l34 34" stroke="#ffd866" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M16 48L48 16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M48 16l-8 2 6 6 2-8z" fill="#ffd866"/></svg>`
-  },
-  {
-    id:"w7",name:"虛數破曉雙刃",rarity:4,basePow:680,atkPct:12,hpPct:4,critPct:7,energyAdd:3,
-    perk:"紫電連斬：高階攻擊與暴擊增幅",source:"深淵5層 / 免費兌換所",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M52 10L26 36l4 4L54 16zM12 10l26 26-4 4L10 16z" fill="#c47dff" stroke="#f5e6ff" stroke-width="2"/><path d="M22 40l-8 10 4 4 10-8M42 40l8 10-4 4-10-8" stroke="#ffd866" stroke-width="3" stroke-linecap="round"/></svg>`
-  },
-  {
-    id:"w8",name:"科芬守護神盾",rarity:4,basePow:660,atkPct:6,hpPct:18,critPct:2,energyAdd:4,
-    perk:"絕對壁壘：大幅提升隊伍生命與回能",source:"免費兌換所",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M32 8L52 16v16c0 13-8.5 21-20 26-11.5-5-20-13-20-26V16L32 8z" fill="rgba(179,136,255,.35)" stroke="#d8b4fe" stroke-width="3"/><path d="M32 16v32M20 28h24" stroke="#ffd866" stroke-width="3" stroke-linecap="round"/></svg>`
-  },
-  {
-    id:"w9",name:"星河詠嘆權杖",rarity:5,basePow:1180,atkPct:18,hpPct:8,critPct:10,energyAdd:7,
-    perk:"星冠共鳴：頂級攻擊、暴擊與必殺充能",source:"深淵10層 / 免費兌換所",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M16 54L42 24" stroke="#ffd866" stroke-width="4" stroke-linecap="round"/><path d="M44 10l4 9 9 2-7 6 2 9-8-5-8 5 2-9-7-6 9-2 4-9z" fill="#ffe680" stroke="#fff" stroke-width="1.8"/><circle cx="44" cy="22" r="4" fill="#ff6b9d"/></svg>`
-  },
-  {
-    id:"w10",name:"天元審判聖槍",rarity:5,basePow:1220,atkPct:15,hpPct:20,critPct:8,energyAdd:5,
-    perk:"天元庇護：攻守兼備的頂級傳說武裝",source:"免費兌換所",
-    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M10 54L46 18" stroke="#ffe680" stroke-width="4" stroke-linecap="round"/><path d="M56 8L34 16l7 7 7 7 8-22z" fill="#ffd866" stroke="#fff" stroke-width="2"/><path d="M26 30l-8-2 2 8M34 38l2 8-8-2" stroke="#5ce1ff" stroke-width="2.5" stroke-linecap="round"/></svg>`
-  }
+  {id:"w1",name:"科芬制式步槍",rarity:3,basePow:340,atkPct:6,hpPct:0,critPct:3,energyAdd:0,perk:"均衡射擊：提升全隊攻擊與暴擊",source:"祈願獲得",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M8 38l10-10h24l5-4h10v6h-8l-4 4v9h-5v-7H27l-5 5H10l-2-3z" fill="#7ce8ff" stroke="#e4fbff" stroke-width="2"/><rect x="24" y="21" width="14" height="4" rx="2" fill="#ffd866"/><circle cx="38" cy="31" r="2.5" fill="#091833"/></svg>`},
+  {id:"w2",name:"抗侵蝕戰刃",rarity:3,basePow:360,atkPct:8,hpPct:0,critPct:2,energyAdd:0,perk:"破甲斬擊：強化輸出傷害",source:"祈願獲得",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M52 10L24 38l4 4L54 16l-2-6z" fill="#9bf0ff" stroke="#fff" stroke-width="2"/><path d="M18 34l12 12-4 4-4-4-8 8-4-4 8-8-4-4 4-4z" fill="#ffd866" stroke="#fff" stroke-width="1.5"/><path d="M32 30l14-14" stroke="#38bdf8" stroke-width="2.5"/></svg>`},
+  {id:"w3",name:"星輝觀測鏡",rarity:3,basePow:340,atkPct:4,hpPct:0,critPct:6,energyAdd:2,perk:"弱點鎖定：大幅提升暴擊率",source:"祈願獲得",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="21" stroke="#7ce8ff" stroke-width="3" stroke-dasharray="6 4"/><circle cx="32" cy="32" r="13" fill="rgba(92,225,255,.22)" stroke="#e6fcff" stroke-width="2.5"/><path d="M32 14v8M32 42v8M14 32h8M42 32h8" stroke="#ffd866" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffd866"/></svg>`},
+  {id:"w4",name:"伊特尼姆長槍",rarity:3,basePow:350,atkPct:5,hpPct:9,critPct:0,energyAdd:0,perk:"前線突刺：兼顧生命與攻擊",source:"祈願獲得",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M12 52L44 20" stroke="#c8f4ff" stroke-width="3.5" stroke-linecap="round"/><path d="M54 10l-18 6 6 6 6 6 6-18z" fill="#7ce8ff" stroke="#fff" stroke-width="2"/><circle cx="38" cy="26" r="4" fill="#ffd866"/><path d="M10 48l6 6" stroke="#ffd866" stroke-width="3" stroke-linecap="round"/></svg>`},
+  {id:"w5",name:"虛數法球",rarity:3,basePow:340,atkPct:4,hpPct:4,critPct:0,energyAdd:5,perk:"能量共振：每回合額外恢復必殺能量",source:"祈願獲得",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(-28 32 32)" stroke="#ffd866" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(28 32 32)" stroke="#7ce8ff" stroke-width="2.2"/><circle cx="32" cy="32" r="10" fill="#7ce8ff" stroke="#fff" stroke-width="2"/><circle cx="29" cy="29" r="3" fill="#fff"/></svg>`},
+  {id:"w6",name:"強化複合弓",rarity:3,basePow:350,atkPct:6,hpPct:0,critPct:5,energyAdd:0,perk:"精準連射：穩定增傷與暴擊",source:"祈願獲得",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M18 12c20 4 30 14 34 34" stroke="#7ce8ff" stroke-width="4" stroke-linecap="round"/><path d="M18 12l34 34" stroke="#ffd866" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M16 48L48 16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M48 16l-8 2 6 6 2-8z" fill="#ffd866"/></svg>`},
+  {id:"w7",name:"虛數破曉雙刃",rarity:4,basePow:680,atkPct:12,hpPct:4,critPct:7,energyAdd:3,perk:"紫電連斬：高階攻擊與暴擊增幅",source:"深淵5層 / 免費兌換所",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M52 10L26 36l4 4L54 16zM12 10l26 26-4 4L10 16z" fill="#c47dff" stroke="#f5e6ff" stroke-width="2"/><path d="M22 40l-8 10 4 4 10-8M42 40l8 10-4 4-10-8" stroke="#ffd866" stroke-width="3" stroke-linecap="round"/></svg>`},
+  {id:"w8",name:"科芬守護神盾",rarity:4,basePow:660,atkPct:6,hpPct:18,critPct:2,energyAdd:4,perk:"絕對壁壘：大幅提升隊伍生命與回能",source:"免費兌換所",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M32 8L52 16v16c0 13-8.5 21-20 26-11.5-5-20-13-20-26V16L32 8z" fill="rgba(179,136,255,.35)" stroke="#d8b4fe" stroke-width="3"/><path d="M32 16v32M20 28h24" stroke="#ffd866" stroke-width="3" stroke-linecap="round"/></svg>`},
+  {id:"w9",name:"星河詠嘆權杖",rarity:5,basePow:1180,atkPct:18,hpPct:8,critPct:10,energyAdd:7,perk:"星冠共鳴：頂級攻擊、暴擊與必殺充能",source:"深淵10層 / 免費兌換所",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M16 54L42 24" stroke="#ffd866" stroke-width="4" stroke-linecap="round"/><path d="M44 10l4 9 9 2-7 6 2 9-8-5-8 5 2-9-7-6 9-2 4-9z" fill="#ffe680" stroke="#fff" stroke-width="1.8"/><circle cx="44" cy="22" r="4" fill="#ff6b9d"/></svg>`},
+  {id:"w10",name:"天元審判聖槍",rarity:5,basePow:1220,atkPct:15,hpPct:20,critPct:8,energyAdd:5,perk:"天元庇護：攻守兼備的頂級傳說武裝",source:"免費兌換所",
+    svg:`<svg class="w-ico" viewBox="0 0 64 64" fill="none"><path d="M10 54L46 18" stroke="#ffe680" stroke-width="4" stroke-linecap="round"/><path d="M56 8L34 16l7 7 7 7 8-22z" fill="#ffd866" stroke="#fff" stroke-width="2"/><path d="M26 30l-8-2 2 8M34 38l2 8-8-2" stroke="#5ce1ff" stroke-width="2.5" stroke-linecap="round"/></svg>`}
 ];
 const WMAP={}; WEAPONS.forEach(w=>WMAP[w.id]=w);
 const GACHA_WEAPONS=WEAPONS.filter(w=>w.rarity===3);
 
-/* ========== 四組限定UP池 + 新手30抽自選池 + 常駐池 ========== */
+/* ========== 卡池與任務配置 ========== */
 const LIMITED_BANNERS=[
   {key:"lim_9",short:"星冠聖女",name:"星河聖詠・星冠聖女 UP",badge:"限定 UP・第1期",up5:9,up4:[10,11,14],banner:"9.jpg",sub:"爆裂核心 UP！5★角色 50% 為星冠聖女（歪了下次必中）；四組限定池共享保底"},
   {key:"lim_12",short:"緋月魅魔",name:"薔薇深淵・緋月魅魔 UP",badge:"限定 UP・第2期",up5:12,up4:[2,5,7],banner:"12.jpg",sub:"暗夜爆裂 UP！5★角色 50% 為緋月魅魔（歪了下次必中）；四組限定池共享保底"},
@@ -971,11 +1196,12 @@ const LIMITED_BANNERS=[
 const STANDARD_BANNER={key:"standard",name:"科芬常駐・制裁者招募",badge:"常駐祈願",banner:"6.jpg",sub:"全常駐星靈均分機率，90抽必出5★、10抽必出4★（保底獨立計算）"};
 const NOVICE_MAX_PULLS=30;
 
+/* 降低低價值任務摩擦：互動 1 次即完成，並支援一鍵領取全部 */
 const DAILY_QUESTS=[
-  {key:"wish",label:"進行 1 次星靈祈願",target:1,reward:{gems:160},claimedKey:"q_wish"},
-  {key:"interact",label:"與大廳秘書互動 3 次",target:3,reward:{gems:80,dust:100},claimedKey:"q_interact"},
-  {key:"battle",label:"完成 1 次作戰、深淵或掃蕩",target:1,reward:{fate:1},claimedKey:"q_battle"},
-  {key:"upgrade",label:"強化星靈或武裝 1 次",target:1,reward:{gold:3000},claimedKey:"q_upgrade"}
+  {id:"dq_interact",key:"interact",label:"與大廳秘書互動 1 次",target:1,reward:{gems:80,dust:100},claimedKey:"q_interact"},
+  {id:"dq_wish",key:"wish",label:"進行 1 次星靈祈願",target:1,reward:{gems:160},claimedKey:"q_wish"},
+  {id:"dq_battle",key:"battle",label:"完成 1 次作戰、深淵或掃蕩",target:1,reward:{fate:1},claimedKey:"q_battle"},
+  {id:"dq_upgrade",key:"upgrade",label:"強化星靈或武裝 1 次",target:1,reward:{gold:3000},claimedKey:"q_upgrade"}
 ];
 
 /* ========== 科芬檔案・主線劇情 ========== */
@@ -990,8 +1216,8 @@ const STORY_CHAPTERS=[
       {speaker:"星冠聖女",tag:"科芬核心・星靈",charId:9,text:"哎呀呀，一開場就這麼熱鬧呢♪ 不過別擔心，我們最可靠的老闆不是正坐在指揮席上嗎？"},
       {speaker:"星冠聖女",tag:"科芬核心・星靈",charId:9,text:"管理局在十年前『大崩壞』後瓦解，如今只剩我們這家民間特遣公司還握有『科芬協議』的最高權限喔。",
         choices:[
-          {text:"「啟動科芬主艦，全體制裁者出擊！」",reply:"呵呵，我就喜歡你這種乾脆俐落的氣勢呢♪ 星光同步率，全開！",aff:15},
-          {text:"「先確認平民撤離路線，我來指揮斷後。」",reply:"果然還是那麼溫柔呢♪ 好吧，這份溫柔就由我的星辰一起守護吧。",aff:15}
+          {text:"「啟動科芬主艦，全體制裁者出擊！」",reply:"呵呵，我就喜歡你這種乾脆俐落的氣勢呢♪ 星光同步率，全開！",aff:15,gems:20},
+          {text:"「先確認平民撤離路線，我來指揮斷後。」",reply:"果然還是那麼溫柔呢♪ 好吧，這份溫柔就由我的星辰一起守護吧。",aff:15,gems:20}
         ]
       },
       {speaker:"星冠聖女",tag:"科芬核心・星靈",charId:9,fx:"flash",text:"星域終端機連線成功！老闆，把這場侵蝕災厄，變成我們科芬公司最華麗的初陣吧♪"}
@@ -1007,8 +1233,8 @@ const STORY_CHAPTERS=[
       {speaker:"炎拳武尊",tag:"前線突擊班",charId:7,fx:"shake",text:"管他是誰搞的鬼！前面那群侵蝕體已經衝過來了，老闆，讓我直接砸碎它們吧！"},
       {speaker:"極冰法師",tag:"戰術觀測部",charId:6,text:"冷靜。盲目突進會讓核心失控，必須同時凍結四個虛數節點。老闆，你的判斷是？",
         choices:[
-          {text:"「極冰負責封鎖節點，炎拳趁隙突破核心。」",reply:"戰術最優解，勝率提升至百分之九十四。執行絕對零度封鎖。",aff:15},
-          {text:"「先搶回舊管理局的機密檔案，我來掩護。」",reply:"……真是典型的『社長風格』。明白，已啟動防禦冰壁。",aff:15}
+          {text:"「極冰負責封鎖節點，炎拳趁隙突破核心。」",reply:"戰術最優解，勝率提升至百分之九十四。執行絕對零度封鎖。",aff:15,gems:20},
+          {text:"「先搶回舊管理局的機密檔案，我來掩護。」",reply:"……真是典型的『社長風格』。明白，已啟動防禦冰壁。",aff:15,gems:20}
         ]
       },
       {speaker:"極冰法師",tag:"戰術觀測部",charId:6,text:"檔案已下載完成。裡面記載著……十年前管理局刻意隱藏的『老闆真實身分』。"}
@@ -1024,8 +1250,8 @@ const STORY_CHAPTERS=[
       {speaker:"聖翼女武神",tag:"女武神統領",charId:13,fx:"flash",text:"退後，平民由我護送撤離。以聖翼立誓，黑潮絕不可能越過這道防波堤。"},
       {speaker:"聖翼女武神",tag:"女武神統領",charId:13,text:"老闆，剛才那頭高階侵蝕體……在臨死前呼喊了人類的名字。我們對抗的，或許不只是怪物。",
         choices:[
-          {text:"「即便如此，為了還活著的人，我們必須守住這裡。」",reply:"正是這份覺悟，才讓我願意將長槍託付給你。全軍，隨我迎擊！",aff:15},
-          {text:"「查清財團背後的『裡界議會』，我絕不放過幕後黑手。」",reply:"明白。待擊退黑潮後，我親自帶隊清算那些背叛人類之人。",aff:15}
+          {text:"「即便如此，為了還活著的人，我們必須守住這裡。」",reply:"正是這份覺悟，才讓我願意將長槍託付給你。全軍，隨我迎擊！",aff:15,gems:20},
+          {text:"「查清財團背後的『裡界議會』，我絕不放過幕後黑手。」",reply:"明白。待擊退黑潮後，我親自帶隊清算那些背叛人類之人。",aff:15,gems:20}
         ]
       },
       {speaker:"聖翼女武神",tag:"女武神統領",charId:13,fx:"shake",text:"天元聖光已就緒！老闆，請下達反攻信號！"}
@@ -1041,8 +1267,8 @@ const STORY_CHAPTERS=[
       {speaker:"緋月魅魔",tag:"神秘訪客",charId:12,text:"呵呵，真稀奇呢。消失了十年的『前管理局總管』，竟然化身為民間小公司的社長回來了。"},
       {speaker:"緋月魅魔",tag:"神秘訪客",charId:12,text:"把科芬協議交給我，我可以告訴你『世界毀滅的倒數時間』喔？怎麼樣，小白鼠？",
         choices:[
-          {text:"「倒數時間我比你清楚——但命運由我們改寫。」",reply:"哎呀……真是危險又迷人的眼神呢。好吧，我改主意了，站到你這邊似乎更有趣喔。",aff:15},
-          {text:"「少賣關子，要交易就先拿出你的誠意。」",reply:"呵呵，不愧是老狐狸呢。這份『利維坦座標』，就當作見面禮吧。",aff:15}
+          {text:"「倒數時間我比你清楚——但命運由我們改寫。」",reply:"哎呀……真是危險又迷人的眼神呢。好吧，我改主意了，站到你這邊似乎更有趣喔。",aff:15,gems:20},
+          {text:"「少賣關子，要交易就先拿出你的誠意。」",reply:"呵呵，不愧是老狐狸呢。這份『利維坦座標』，就當作見面禮吧。",aff:15,gems:20}
         ]
       },
       {speaker:"緋月魅魔",tag:"神秘訪客",charId:12,fx:"flash",text:"舞會才正要開始，敬請期待深海裡甦醒的那位『神明』吧，老闆。"}
@@ -1058,8 +1284,8 @@ const STORY_CHAPTERS=[
       {speaker:"星冠聖女",tag:"科芬核心・星靈",charId:9,text:"所有星靈都已經集結在甲板上了喔♪ 無論這是不是最後一戰，我們都會陪著你走到終點！"},
       {speaker:"海韻人魚",tag:"深海共振歌姬",charId:15,text:"老闆，共振頻率即將達到頂點。請奏響屬於我們時代的終章指令吧。",
         choices:[
-          {text:"「科芬艦隊全員——星域共振，全彈發射！」",reply:"真是壯麗的號令……就讓這首黃金之歌，宣告人類的反擊吧！",aff:15},
-          {text:"「大家一個都不能少，打完這仗一起回家！」",reply:"呵呵，這一定是最溫柔的約定。潮汐將護送我們所有人歸航。",aff:15}
+          {text:"「科芬艦隊全員——星域共振，全彈發射！」",reply:"真是壯麗的號令……就讓這首黃金之歌，宣告人類的反擊吧！",aff:15,gems:20},
+          {text:"「大家一個都不能少，打完這仗一起回家！」",reply:"呵呵，這一定是最溫柔的約定。潮汐將護送我們所有人歸航。",aff:15,gems:20}
         ]
       },
       {speaker:"海韻人魚",tag:"深海共振歌姬",charId:15,fx:"flash",text:"潮汐珍珠全面共鳴！劃破黑夜的黎明——由科芬特遣隊親手開啟！"}
@@ -1067,16 +1293,69 @@ const STORY_CHAPTERS=[
   }
 ];
 
+/* ========== 啟動配置防呆校驗（有異常於 console 警告並自癒，絕不白屏） ========== */
+function validateGameConfig(){
+  const warn=(msg)=>console.warn("[幻域星靈錄・配置檢查]",msg);
+  const seenChar=new Set();
+  CHARS.forEach(c=>{
+    if(seenChar.has(c.id)) warn("重複角色 ID: "+c.id);
+    seenChar.add(c.id);
+    if(!c.shortStory||!Array.isArray(c.shortStory.lines)) warn("角色缺少短篇故事: "+c.id);
+  });
+  const seenWep=new Set();
+  WEAPONS.forEach(w=>{
+    if(seenWep.has(w.id)) warn("重複武器 ID: "+w.id);
+    seenWep.add(w.id);
+  });
+  const seenPool=new Set();
+  LIMITED_BANNERS.forEach(b=>{
+    if(seenPool.has(b.key)) warn("重複卡池 key: "+b.key);
+    seenPool.add(b.key);
+    if(!CMAP[b.up5]){ warn(`卡池 ${b.key} 的 UP5 角色 ${b.up5} 不存在，已降級為 9`); b.up5=9; }
+    b.up4=(b.up4||[]).filter(id=>{
+      if(!CMAP[id]){ warn(`卡池 ${b.key} 的 UP4 角色 ${id} 不存在，已略過`); return false; }
+      return true;
+    });
+    if(!b.up4.length) b.up4=[10,11,14];
+  });
+  const seenStory=new Set();
+  STORY_CHAPTERS.forEach(ch=>{
+    if(seenStory.has(ch.id)) warn("重複主線章節 ID: "+ch.id);
+    seenStory.add(ch.id);
+    if(!CMAP[ch.charId]){ warn(`章節 ${ch.id} charId ${ch.charId} 不存在`); ch.charId=9; }
+  });
+  const seenQ=new Set();
+  DAILY_QUESTS.forEach(q=>{
+    if(seenQ.has(q.claimedKey)) warn("重複每日任務 claimedKey: "+q.claimedKey);
+    seenQ.add(q.claimedKey);
+  });
+}
+
 const SUPABASE_URL="",SUPABASE_KEY="";
 const KEY="huanYuRPG_v10";
+const SCHEMA_VERSION=2;
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const $=id=>document.getElementById(id);
+
+/* K / M / B / T 數字縮寫 */
 function fmtNum(n){
-  n=Math.floor(Number(n)||0);
-  if(n>=1000000) return (n/1000000).toFixed(1)+"M";
-  if(n>=100000) return (n/1000).toFixed(0)+"k";
-  return n.toLocaleString();
+  const v=Number(n);
+  if(!Number.isFinite(v)) return "0";
+  const abs=Math.abs(v),sign=v<0?"-":"";
+  if(abs>=1e12) return sign+(abs/1e12).toFixed(2).replace(/\.?0+$/,"")+"T";
+  if(abs>=1e9) return sign+(abs/1e9).toFixed(2).replace(/\.?0+$/,"")+"B";
+  if(abs>=1e6) return sign+(abs/1e6).toFixed(2).replace(/\.?0+$/,"")+"M";
+  if(abs>=1e4) return sign+(abs/1e3).toFixed(1).replace(/\.0$/,"")+"K";
+  return sign+Math.floor(abs).toLocaleString();
+}
+function safeNum(v,def,min,max){
+  const n=Number(v);
+  if(!Number.isFinite(n)) return def;
+  let r=n;
+  if(typeof min==="number") r=Math.max(min,r);
+  if(typeof max==="number") r=Math.min(max,r);
+  return r;
 }
 
 const FALLBACK_CACHE={};
@@ -1108,6 +1387,7 @@ function decodeSave(str){
 
 function defState(){
   return{
+    schemaVersion:SCHEMA_VERSION,
     playerLv:1,playerExp:0,
     gems:1600,fate:10,acq:10,starglitter:0,stardust:0,gold:12000,dust:800,
     stage:1,clearedStage:0,abyssBest:0,
@@ -1127,48 +1407,66 @@ function defState(){
     mutedSfx:false,mutedBgm:false,voiceOn:true,voiceMode:"online",voiceLangPref:"auto",voiceBaseUrl:"",
     autoUlt:true,battleSpeed:1,
     playerName:"科芬社長",playerId:"P"+Math.random().toString(36).slice(2,8).toUpperCase(),
-    bestScore:0,storyDone:{}
+    bestScore:0,storyDone:{},charStoriesDone:{}
   };
 }
 let state=defState();
 let welfareTab="daily",charMainTab="chars",rankTab="power";
 
+/* 具 schemaVersion 明確遷移與非法值防呆檢查的存檔正規化 */
 function normalize(s){
   const d=defState();
   if(!s||typeof s!=="object") return d;
+  const fromVer=safeNum(s.schemaVersion,0,0,99);
+  if(fromVer<SCHEMA_VERSION){
+    console.info(`[幻域星靈錄・存檔遷移] v${fromVer} → v${SCHEMA_VERSION}`);
+  }
   const o=Object.assign(d,s);
-  o.playerLv=Math.max(1,Math.min(60,Number(o.playerLv)||1));
-  o.playerExp=Math.max(0,Number(o.playerExp)||0);
-  o.stage=Math.max(1,Math.min(50,Number(o.stage)||1));
-  o.clearedStage=Math.max(0,Math.min(50,typeof s.clearedStage==="number"?s.clearedStage:Math.max(0,o.stage-1)));
-  o.abyssBest=Math.max(0,Math.min(100,Number(o.abyssBest)||0));
+  o.schemaVersion=SCHEMA_VERSION;
+  o.playerLv=Math.floor(safeNum(o.playerLv,1,1,60));
+  o.playerExp=Math.floor(safeNum(o.playerExp,0,0,1e9));
+  o.gems=safeNum(o.gems,1600,0,1e12);
+  o.fate=Math.floor(safeNum(o.fate,0,0,1e7));
+  o.acq=Math.floor(safeNum(o.acq,0,0,1e7));
+  o.starglitter=Math.floor(safeNum(o.starglitter,0,0,1e7));
+  o.stardust=Math.floor(safeNum(o.stardust,0,0,1e9));
+  o.gold=safeNum(o.gold,12000,0,1e12);
+  o.dust=safeNum(o.dust,800,0,1e12);
+  o.idleGold=safeNum(o.idleGold,0,0,1e11);
+  o.idleDust=safeNum(o.idleDust,0,0,1e11);
+  o.idleGems=safeNum(o.idleGems,0,0,1e9);
+  o.lastIdleTs=safeNum(o.lastIdleTs,Date.now(),0,Date.now()+60000);
+  o.stage=Math.floor(safeNum(o.stage,1,1,50));
+  o.clearedStage=Math.floor(safeNum(typeof s.clearedStage==="number"?s.clearedStage:Math.max(0,o.stage-1),0,0,50));
+  o.abyssBest=Math.floor(safeNum(o.abyssBest,0,0,100));
+
   if(!o.owned||typeof o.owned!=="object") o.owned=d.owned;
   Object.keys(o.owned).forEach(k=>{
     const id=Number(k),v=o.owned[k];
-    if(!v||typeof v!=="object"||!CMAP[id]){ delete o.owned[k]; return; }
-    o.owned[k]={level:Math.max(1,Math.min(200,Number(v.level)||1)),con:Math.max(0,Math.min(6,Number(v.con)||0)),aff:Math.max(0,Number(v.aff)||0)};
+    if(!v||typeof v!=="object"||!CMAP[id]){ console.warn("[存檔清理] 移除無效角色 ID:",k); delete o.owned[k]; return; }
+    o.owned[k]={
+      level:Math.floor(safeNum(v.level,1,1,200)),
+      con:Math.floor(safeNum(v.con,0,0,6)),
+      aff:Math.floor(safeNum(v.aff,0,0,1e6))
+    };
   });
   if(!Object.keys(o.owned).length) o.owned=d.owned;
 
-  /* 武器裝備庫遷移與正規化 */
   if(!o.ownedWeapons||typeof o.ownedWeapons!=="object") o.ownedWeapons={w1:{level:1,refine:1}};
   const cleanW={};
   Object.keys(o.ownedWeapons).forEach(wid=>{
     const v=o.ownedWeapons[wid];
-    if(!WMAP[wid]||!v||typeof v!=="object") return;
-    cleanW[wid]={level:Math.max(1,Math.min(80,Number(v.level)||1)),refine:Math.max(1,Math.min(5,Number(v.refine)||1))};
+    if(!WMAP[wid]||!v||typeof v!=="object"){ console.warn("[存檔清理] 移除無效武器 ID:",wid); return; }
+    cleanW[wid]={level:Math.floor(safeNum(v.level,1,1,80)),refine:Math.floor(safeNum(v.refine,1,1,5))};
   });
   if(!Object.keys(cleanW).length) cleanW.w1={level:1,refine:1};
   o.ownedWeapons=cleanW;
 
-  const cleanEq={};
-  const usedW=new Set();
+  const cleanEq={},usedW=new Set();
   if(o.equipped&&typeof o.equipped==="object"){
     Object.keys(o.equipped).forEach(cid=>{
       const wid=o.equipped[cid];
-      if(o.owned[cid]&&o.ownedWeapons[wid]&&!usedW.has(wid)){
-        cleanEq[cid]=wid; usedW.add(wid);
-      }
+      if(o.owned[cid]&&o.ownedWeapons[wid]&&!usedW.has(wid)){ cleanEq[cid]=wid; usedW.add(wid); }
     });
   }
   o.equipped=cleanEq;
@@ -1182,12 +1480,17 @@ function normalize(s){
   if(!o.pools||typeof o.pools!=="object") o.pools=d.pools;
   ["limited","standard"].forEach(k=>{
     const p=Object.assign({pity5:0,pity4:0,total:0,history:[]},o.pools[k]||{});
+    p.pity5=Math.floor(safeNum(p.pity5,0,0,89));
+    p.pity4=Math.floor(safeNum(p.pity4,0,0,9));
+    p.total=Math.floor(safeNum(p.total,0,0,1e7));
     if(k==="limited") p.guar5=!!(o.pools.limited&&o.pools.limited.guar5);
     p.history=Array.isArray(p.history)?p.history.slice(0,100):[];
     o.pools[k]=p;
   });
   const nv=Object.assign({pity5:0,pity4:0,total:0,targetId:12,claimed:false,history:[]},o.pools.novice||{});
-  nv.total=Math.max(0,Math.min(NOVICE_MAX_PULLS,Number(nv.total)||0));
+  nv.total=Math.floor(safeNum(nv.total,0,0,NOVICE_MAX_PULLS));
+  nv.pity5=Math.floor(safeNum(nv.pity5,0,0,29));
+  nv.pity4=Math.floor(safeNum(nv.pity4,0,0,9));
   nv.targetId=FIVE_STAR_IDS.includes(Number(nv.targetId))?Number(nv.targetId):12;
   nv.claimed=!!nv.claimed;
   nv.history=Array.isArray(nv.history)?nv.history.slice(0,100):[];
@@ -1195,10 +1498,11 @@ function normalize(s){
 
   o.daily=Object.assign({wish:0,interact:0,battle:0,upgrade:0,sweepUsed:0,claimed:{}},o.daily||{});
   if(!o.daily.claimed) o.daily.claimed={};
-  if(typeof s.signinCount!=="number") o.signinCount=Math.max(0,Math.min(7,(Number(s.signinDay)||1)-1));
-  o.signinCount=Math.max(0,Math.min(7,Number(o.signinCount)||0));
+  if(typeof s.signinCount!=="number") o.signinCount=Math.floor(safeNum((Number(s.signinDay)||1)-1,0,0,7));
+  o.signinCount=Math.floor(safeNum(o.signinCount,0,0,7));
   if(!o.codesUsed) o.codesUsed={};
   if(!o.storyDone) o.storyDone={};
+  if(!o.charStoriesDone||typeof o.charStoriesDone!=="object") o.charStoriesDone={};
   o.battleSpeed=o.battleSpeed===2?2:1;
   o.autoUlt=o.autoUlt!==false;
   o.voiceMode=o.voiceMode==="local"?"local":"online";
@@ -1223,7 +1527,7 @@ function loadState(){
   try{
     const raw=localStorage.getItem(KEY)||localStorage.getItem("huanYuRPG_v9");
     if(raw) state=normalize(JSON.parse(raw));
-  }catch(e){ state=defState(); }
+  }catch(e){ console.warn("[存檔讀取失敗，已重建預設檔]",e); state=defState(); }
   if(state.dailyDate!==todayStr()){
     state.dailyDate=todayStr();
     state.daily={wish:0,interact:0,battle:0,upgrade:0,sweepUsed:0,claimed:{}};
@@ -1243,7 +1547,7 @@ function loadState(){
 }
 function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
 
-/* ========== 武器數值計算、入庫精煉與配裝查詢 ========== */
+/* ========== 武器計算與入庫 ========== */
 function weaponStats(wid){
   const w=WMAP[wid],ow=state.ownedWeapons[wid];
   if(!w) return {power:0,atkPct:0,hpPct:0,critPct:0,energyAdd:0,level:1,refine:1};
@@ -1294,6 +1598,9 @@ function hasEquipOpportunity(){
   const unequipped=Object.keys(state.ownedWeapons).filter(wid=>!getWeaponHolder(wid));
   if(!unequipped.length) return false;
   return state.team.some(cid=>cid&&state.owned[cid]&&!state.equipped[cid]);
+}
+function hasUnreadCharStory(){
+  return Object.keys(state.owned).some(cid=>CMAP[cid]&&!state.charStoriesDone[cid]);
 }
 
 /* ========== 音效、BGM、三層自動連線抓取語音引擎 ========== */
@@ -1472,7 +1779,7 @@ function playAudioQueue(sources,idx,id,text,hooks,seq){
     if(currentAudioEl===a) currentAudioEl=null;
     playAudioQueue(sources,idx+1,id,text,hooks,seq);
   };
-  const timeout=setTimeout(fallback,1600);
+  const timeout=setTimeout(fallback,1400);
   a.onplay=()=>{ clearTimeout(timeout); if(seq===speakSeq&&hooks&&hooks.onstart) hooks.onstart(); };
   a.onended=()=>{ clearTimeout(timeout); if(currentAudioEl===a) currentAudioEl=null; if(seq===speakSeq&&hooks&&hooks.onend) hooks.onend(); };
   a.onerror=()=>{ clearTimeout(timeout); fallback(); };
@@ -1491,13 +1798,13 @@ function speakChar(id,text,hooks,slot){
   return runLocalTts(id,text,hooks,mySeq);
 }
 
-/* ========== 戰力（含真實武器加成）、共鳴與 Toast ========== */
+/* ========== 戰力、共鳴與 Toast ========== */
 let toastT=null;
 function clearToast(){ clearTimeout(toastT); const el=$("toast"); if(el) el.classList.remove("show"); }
 function toast(msg){
   const el=$("toast"); if(!el) return;
   el.textContent=msg; el.classList.add("show");
-  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),1850);
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),1900);
 }
 function affLevel(aff){ return Math.min(10,1+Math.floor((Number(aff)||0)/50)); }
 function dexBonusPct(){ return Object.keys(state.owned).length * 2; }
@@ -1547,7 +1854,7 @@ function teamPower(){
 function enemyPower(stage){ return Math.floor(820+stage*460+Math.pow(stage,1.32)*58); }
 function abyssEnemyPower(floor){ return Math.floor(2400+floor*950+Math.pow(floor,1.42)*110); }
 function calcIdleRate(){ return {gold:10+state.stage*12,dust:3+state.stage*2.8,gems:.06+state.stage*.02}; }
-function hasClaimableQuest(){ return DAILY_QUESTS.some(q=>(state.daily[q.key]||0)>=q.target&&!state.daily.claimed[q.claimedKey]); }
+function getClaimableQuests(){ return DAILY_QUESTS.filter(q=>(state.daily[q.key]||0)>=q.target&&!state.daily.claimed[q.claimedKey]); }
 function hasUnreadStory(){ return STORY_CHAPTERS.some(ch=>state.stage>=ch.stage&&!state.storyDone[ch.id]); }
 function canClaimNovice5(){ return state.pools.novice.total>=NOVICE_MAX_PULLS&&!state.pools.novice.claimed; }
 
@@ -1555,17 +1862,17 @@ function getCurrentGuide(){
   if(canClaimNovice5()) return {txt:"新手30抽達成！立即領取自選 5★ 星靈",btn:"領取",act:()=>{ currentPool="novice"; switchView("wish"); }};
   if(!state.storyDone[1]) return {txt:"閱讀 EP.1《科芬啟航》領 ✦320 + 🎀1",btn:"前往",act:()=>startStory(STORY_CHAPTERS[0])};
   if(hasEquipOpportunity()) return {txt:"軍械庫有閒置武裝可配戴，立即提升全隊戰力",btn:"配裝",act:()=>{ charMainTab="weapons"; switchView("char"); }};
+  if(getClaimableQuests().length>0) return {txt:`有 ${getClaimableQuests().length} 項每日任務獎勵可一鍵領取`,btn:"全領",act:()=>{ welfareTab="daily"; switchView("welfare"); }};
   if(state.lastSigninDate!==todayStr()) return {txt:"領取今日七日特遣簽到獎勵",btn:"簽到",act:()=>{ welfareTab="daily"; switchView("welfare"); }};
   if(!state.pools.novice.claimed&&state.pools.novice.total<NOVICE_MAX_PULLS) return {txt:`新手特惠 8 折（${state.pools.novice.total}/30）滿30抽自選5★`,btn:"祈願",act:()=>{ currentPool="novice"; switchView("wish"); }};
   if(state.clearedStage<1) return {txt:"通關 1-1 裂隙作戰，解鎖更多獎勵",btn:"出擊",act:()=>switchView("battle")};
-  if(hasClaimableQuest()) return {txt:"有每日特遣任務獎勵待領取",btn:"領取",act:()=>{ welfareTab="daily"; switchView("welfare"); }};
   const nextStory=STORY_CHAPTERS.find(ch=>state.stage>=ch.stage&&!state.storyDone[ch.id]);
   if(nextStory) return {txt:`新主線解鎖：${nextStory.title}`,btn:"閱讀",act:()=>startStory(nextStory)};
   return {txt:`推進裂隙 1-${state.stage} 或挑戰深淵第 ${state.abyssBest+1} 層`,btn:"作戰",act:()=>switchView("battle")};
 }
 
 function updateTopBar(){
-  $("topPower").textContent=`Lv.${state.playerLv} ｜ 戰力 ${teamPower().toLocaleString()}`;
+  $("topPower").textContent=`Lv.${state.playerLv} ｜ 戰力 ${fmtNum(teamPower())}`;
   $("topStage").textContent=`主線 1-${state.stage} ｜ 深淵 ${state.abyssBest} 層`;
   $("lvFill").style.width=Math.min(100,Math.round(state.playerExp/expNeed(state.playerLv)*100))+"%";
   $("resGold").textContent=fmtNum(state.gold);
@@ -1573,8 +1880,8 @@ function updateTopBar(){
   $("resFate").textContent=state.fate;
   $("resAcq").textContent=state.acq;
   $("dotWish").classList.toggle("show",canClaimNovice5()||state.fate>0||state.acq>0||state.gems>=160);
-  $("dotChar").classList.toggle("show",hasEquipOpportunity());
-  $("dotWelfare").classList.toggle("show",state.lastSigninDate!==todayStr()||hasClaimableQuest());
+  $("dotChar").classList.toggle("show",hasEquipOpportunity()||hasUnreadCharStory());
+  $("dotWelfare").classList.toggle("show",state.lastSigninDate!==todayStr()||getClaimableQuests().length>0);
   $("dotStory").classList.toggle("show",hasUnreadStory());
   const g=getCurrentGuide();
   $("guideText").textContent=g.txt;
@@ -1661,7 +1968,7 @@ $("lobbyArt").onclick=interactSecretary;
 $("btnLobbyInteract").onclick=e=>interactSecretary(e);
 $("btnLobbyStory").onclick=()=>{ sfx("click"); openStoryMenu(); };
 $("btnLobbyWish").onclick=()=>{ sfx("click"); switchView("wish"); };
-$("btnLobbyVoiceLib").onclick=()=>{ sfx("click"); openCharDetail(state.secretary,"voice"); };
+$("btnLobbyVoiceLib").onclick=()=>{ sfx("click"); openCharDetail(state.secretary,state.charStoriesDone[state.secretary]?"voice":"story"); };
 $("lobbySwitchTop").onclick=()=>{ sfx("click"); openSecretaryPicker(); };
 $("lobbySettingBtn").onclick=()=>{ sfx("click"); openSettingsModal(); };
 $("lobbyPureBtn").onclick=()=>{ sfx("click"); $("lobbyStage").classList.add("pure-mode"); toast("已進入純淨鑑賞模式"); };
@@ -1696,50 +2003,50 @@ $("lobbyCrystalBtn").onclick=e=>{
 };
 setInterval(spawnLobbyCrystal,12000);
 
-/* 系統設定彈窗（整合語音設定＋跨裝置存檔繼承碼＋重置檔案） */
+/* 系統設定彈窗（檔案＋語音＋存檔版本資訊） */
 function openSettingsModal(tab){
   const cur=tab||"voice";
   const voiceTab=`
     <div class="battle-card" style="margin-bottom:8px;font-size:12px;line-height:1.7">
       <div>社長稱號：<b>${state.playerName}</b>（編號 ${state.playerId}）</div>
       <div>等級：Lv.${state.playerLv} ｜ 主線：1-${state.stage} ｜ 深淵：${state.abyssBest} 層</div>
-      <div>資產：🪙 ${Math.floor(state.gold).toLocaleString()} ｜ ✨強化星塵 ${Math.floor(state.dust).toLocaleString()}</div>
-      <div>圖鑑：星靈 ${Object.keys(state.owned).length}/${CHARS.length} ｜ 武裝 ${Object.keys(state.ownedWeapons).length}/${WEAPONS.length}</div>
+      <div>資產：🪙 ${fmtNum(state.gold)} ｜ ✨強化星塵 ${fmtNum(state.dust)}</div>
+      <div>圖鑑：星靈 ${Object.keys(state.owned).length}/${CHARS.length} ｜ 武裝 ${Object.keys(state.ownedWeapons).length}/${WEAPONS.length} ｜ 檔案版本 v${state.schemaVersion}</div>
     </div>
     <div class="battle-card" style="margin-bottom:8px">
       <div style="font-size:12px;font-weight:800;margin-bottom:6px">語音連線模式</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
-        <button class="btn ${state.voiceMode==="online"?"btn-cyan":"btn-dark"}" id="setVoiceOnline">自動連線抓音</button>
-        <button class="btn ${state.voiceMode==="local"?"btn-cyan":"btn-dark"}" id="setVoiceLocal">僅裝置語音</button>
+        <button type="button" class="btn ${state.voiceMode==="online"?"btn-cyan":"btn-dark"}" id="setVoiceOnline">自動連線抓音</button>
+        <button type="button" class="btn ${state.voiceMode==="local"?"btn-cyan":"btn-dark"}" id="setVoiceLocal">僅裝置語音</button>
       </div>
       <div style="font-size:11.5px;font-weight:800;margin-bottom:5px">語音聲線語言</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
-        <button class="btn ${state.voiceLangPref==="auto"?"btn-gold":"btn-dark"}" id="setVoiceTw">繁中聲線</button>
-        <button class="btn ${state.voiceLangPref==="cn"?"btn-gold":"btn-dark"}" id="setVoiceCn">標準中文</button>
+        <button type="button" class="btn ${state.voiceLangPref==="auto"?"btn-gold":"btn-dark"}" id="setVoiceTw">繁中聲線</button>
+        <button type="button" class="btn ${state.voiceLangPref==="cn"?"btn-gold":"btn-dark"}" id="setVoiceCn">標準中文</button>
       </div>
       <div style="font-size:11px;color:#aebbd9;margin-bottom:4px">自訂外部語音網址（選填）</div>
-      <input id="voiceUrlInput" value="${(state.voiceBaseUrl||"").replace(/"/g,"&quot;")}" placeholder="例如 https://你的網域/voices" style="width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:#fff;font-size:11.5px;outline:none">
+      <input id="voiceUrlInput" value="${(state.voiceBaseUrl||"").replace(/"/g,"&quot;")}" placeholder="例如 https://你的網域/voices" style="width:100%;min-height:40px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:#fff;font-size:11.5px;outline:none">
     </div>
-    <button class="btn btn-purple" id="testSecVoice" style="width:100%">🔊 試聽目前秘書語音</button>`;
+    <button type="button" class="btn btn-purple" id="testSecVoice" style="width:100%">🔊 試聽目前秘書語音</button>`;
 
   const saveTab=`
     <div class="battle-card" style="margin-bottom:8px">
-      <strong style="font-size:12.5px">跨裝置存檔繼承碼</strong>
+      <strong style="font-size:12.5px">跨裝置存檔繼承碼（Schema v${state.schemaVersion}）</strong>
       <textarea id="saveCodeArea" rows="4" placeholder="點擊匯出產生繼承碼，或貼上繼承碼後點擊匯入" style="width:100%;margin-top:8px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px;color:#fff;font-size:11px;outline:none;resize:vertical"></textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <button class="btn btn-cyan" id="btnExportSave">匯出繼承碼</button>
-        <button class="btn btn-gold" id="btnImportSave">匯入繼承碼</button>
+        <button type="button" class="btn btn-cyan" id="btnExportSave">匯出繼承碼</button>
+        <button type="button" class="btn btn-gold" id="btnImportSave">匯入繼承碼</button>
       </div>
     </div>
     <div class="battle-card">
       <strong style="font-size:12.5px">重置本機檔案</strong>
-      <button class="btn btn-red" id="btnResetSave" style="width:100%;margin-top:8px">清除進度並重新開始</button>
+      <button type="button" class="btn btn-red" id="btnResetSave" style="width:100%;margin-top:8px">清除進度並重新開始</button>
     </div>`;
 
-  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="tabs" style="margin-right:34px">
-      <button class="${cur==="voice"?"active":""}" id="setTabVoice">⚙ 檔案與語音</button>
-      <button class="${cur==="save"?"active":""}" id="setTabSave">💾 存檔管理</button>
+  const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
+    <div class="tabs" style="margin-right:38px">
+      <button type="button" class="${cur==="voice"?"active":""}" id="setTabVoice">⚙ 檔案與語音</button>
+      <button type="button" class="${cur==="save"?"active":""}" id="setTabSave">💾 存檔管理</button>
     </div>
     ${cur==="voice"?voiceTab:saveTab}
   </div>`;
@@ -1769,7 +2076,7 @@ function openSettingsModal(tab){
       try{
         state=normalize(decodeSave(raw));
         saveState(); updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderRank(); closeModal();
-        toast("存檔繼承成功");
+        toast("存檔繼承成功（v"+state.schemaVersion+"）");
       }catch(e){ toast("繼承碼格式錯誤"); }
     };
     $("btnResetSave").onclick=()=>{
@@ -1784,9 +2091,9 @@ function openSettingsModal(tab){
 
 function openSecretaryPicker(){
   const ids=Object.keys(state.owned).map(Number).filter(id=>CMAP[id]);
-  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 10px">選擇艦橋秘書</h3><div class="char-grid">${ids.map(id=>{
+  const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 10px">選擇艦橋秘書</h3><div class="char-grid">${ids.map(id=>{
     const c=CMAP[id];
-    return `<div class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.epithet}</div></div></div>`;
+    return `<button type="button" class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.epithet}</div></div></button>`;
   }).join("")}</div></div>`;
   openModal(html);
   document.querySelectorAll("[data-sec]").forEach(el=>{
@@ -1799,12 +2106,13 @@ function openSecretaryPicker(){
   });
 }
 
-/* ========== 科芬檔案主線劇情 ========== */
+/* ========== 統一對話播放器（主線 EP 與 15 位星靈個人短篇共用） ========== */
 let storyState={chapter:null,idx:0,typing:false,fullText:"",timer:null,auto:false,autoTimer:null,waitingChoice:false,log:[],tempReply:null};
+
 function openStoryMenu(){
-  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">📖 科芬檔案・主線劇情</h3><p style="margin:0 0 10px;font-size:11px;color:#9eb5df">表世界與裡世界的邊界正在崩解。以「社長」身分指揮星靈，揭開舊管理局的真相。</p>${STORY_CHAPTERS.map(ch=>{
+  const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 8px">📖 科芬檔案・主線劇情</h3><p style="margin:0 0 10px;font-size:11px;color:#9eb5df">點擊章節直接展開對話演出；選擇分支回應可即時獲得好感與原石獎勵。</p>${STORY_CHAPTERS.map(ch=>{
     const done=!!state.storyDone[ch.id],stageOk=state.stage>=ch.stage;
-    return `<div class="story-list-item"><div><b>${ch.title}</b><small>進度 1-${ch.stage} 解鎖 ｜ 獎勵 ✦${ch.reward.gems} 🎀${ch.reward.fate} ｜ ${done?"已完成":"首通獎勵"}</small></div><button class="mini-btn ${stageOk?"":"disabled"}" data-story="${ch.id}">${done?"重溫":"開始"}</button></div>`;
+    return `<div class="story-list-item"><div><b>${ch.title}</b><small>進度 1-${ch.stage} 解鎖 ｜ 獎勵 ✦${ch.reward.gems} 🎀${ch.reward.fate} ｜ ${done?"已完成":"首通獎勵"}</small></div><button type="button" class="mini-btn ${stageOk?"":"disabled"}" data-story="${ch.id}">${done?"重溫":"播放"}</button></div>`;
   }).join("")}</div>`;
   openModal(html);
   document.querySelectorAll("[data-story]").forEach(btn=>{
@@ -1816,6 +2124,26 @@ function openStoryMenu(){
     };
   });
 }
+
+/* 由角色個人短篇組裝標準劇本，複用同一套對話播放器 */
+function startCharStory(cid){
+  const c=CMAP[cid];
+  if(!c||!c.shortStory||!state.owned[cid]) return;
+  const st=c.shortStory;
+  const chapter={
+    type:"char",id:cid,ep:`${c.name}・羈絆短篇`,
+    title:`${c.name}｜${st.title}`,charId:cid,
+    sceneBg:`radial-gradient(circle at 50% 24%,${c.color}44,transparent 58%),linear-gradient(180deg,#0c1732 0%,#040712 100%)`,
+    reward:{gems:120,aff:20,exp:60},
+    lines:st.lines.map(l=>({
+      speaker:c.name,tag:st.tag,charId:cid,text:l.text,
+      choices:l.choices?l.choices.map(ch=>({text:ch.text,reply:ch.reply,aff:15,gems:20})):null
+    }))
+  };
+  closeModal();
+  startStory(chapter);
+}
+
 function clearStoryTimers(){
   if(storyState.timer){ clearInterval(storyState.timer); storyState.timer=null; }
   if(storyState.autoTimer){ clearTimeout(storyState.autoTimer); storyState.autoTimer=null; }
@@ -1830,9 +2158,9 @@ function startStory(ch){
     <div class="story-top">
       <div class="story-title">${ch.title}</div>
       <div class="story-top-btns">
-        <button class="story-skip" id="storyLogBtn">紀錄</button>
-        <button class="story-skip" id="storyAutoBtn">自動</button>
-        <button class="story-skip" id="storySkipBtn">跳過</button>
+        <button type="button" class="story-skip" id="storyLogBtn">紀錄</button>
+        <button type="button" class="story-skip" id="storyAutoBtn">自動</button>
+        <button type="button" class="story-skip" id="storySkipBtn">跳過</button>
       </div>
     </div>
     <div class="story-stage" id="storyStage">
@@ -1849,8 +2177,8 @@ function startStory(ch){
       </div>
       <div class="story-text" id="storyText"></div>
       <div class="story-controls">
-        <button class="story-voice" id="storyVoiceBtn">🔊 重播語音</button>
-        <button class="story-next" id="storyNextBtn">下一句 ▶</button>
+        <button type="button" class="story-voice" id="storyVoiceBtn">🔊 重播語音</button>
+        <button type="button" class="story-next" id="storyNextBtn">下一句 ▶</button>
       </div>
     </div>`;
   $("storySkipBtn").onclick=finishStory;
@@ -1869,7 +2197,7 @@ function startStory(ch){
     storyState.auto=false;
     const ab=$("storyAutoBtn"); if(ab) ab.classList.remove("on");
     const rows=storyState.log.map(l=>`<div style="margin-bottom:8px;font-size:12px"><b style="color:var(--gold)">${l.speaker}</b><div style="color:#dce5ff;margin-top:2px">${l.text}</div></div>`).join("");
-    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 10px">對話紀錄</h3>${rows||"<div style='color:#9aa8ca;font-size:12px'>尚無紀錄</div>"}</div>`);
+    openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 10px">對話紀錄</h3>${rows||"<div style='color:#9aa8ca;font-size:12px'>尚無紀錄</div>"}</div>`);
   };
   $("storyVoiceBtn").onclick=()=>{
     const cur=storyState.tempReply||ch.lines[storyState.idx];
@@ -1915,7 +2243,7 @@ function renderStoryEntry(entry){
       return;
     }
     txt.textContent+=storyState.fullText[i++];
-  },24);
+  },22);
   playStoryVoice(entry);
 }
 function showStoryChoices(entry){
@@ -1923,7 +2251,7 @@ function showStoryChoices(entry){
   const stage=$("storyStage"); if(stage) stage.classList.add("dimmed");
   const box=$("storyChoices");
   box.style.display="flex";
-  box.innerHTML=entry.choices.map((ch,idx)=>`<button class="story-choice-btn" data-cidx="${idx}">${ch.text}</button>`).join("");
+  box.innerHTML=entry.choices.map((ch,idx)=>`<button type="button" class="story-choice-btn" data-cidx="${idx}">${ch.text}</button>`).join("");
   box.querySelectorAll("[data-cidx]").forEach(btn=>{
     btn.onclick=e=>{
       e.stopPropagation();
@@ -1932,10 +2260,13 @@ function showStoryChoices(entry){
       if(stage) stage.classList.remove("dimmed");
       storyState.waitingChoice=false;
       storyState.log.push({speaker:state.playerName,text:pick.text});
+      const fb=[];
       if(entry.charId&&state.owned[entry.charId]){
-        state.owned[entry.charId].aff+=(pick.aff||15);
-        toast(`${CMAP[entry.charId].name} 好感度 +${pick.aff||15}`);
+        const a=pick.aff||15; state.owned[entry.charId].aff+=a; fb.push(`${CMAP[entry.charId].name} 好感 +${a}`);
       }
+      if(pick.gems){ state.gems+=pick.gems; fb.push(`原石 +${pick.gems}`); }
+      if(fb.length) toast(fb.join(" ｜ "));
+      saveState(); updateTopBar();
       storyState.tempReply={speaker:entry.speaker,tag:entry.tag,charId:entry.charId,text:pick.reply};
       sfx("up");
       renderStoryEntry(storyState.tempReply);
@@ -1985,22 +2316,32 @@ function finishStory(){
   clearStoryTimers(); stopSpeak();
   const ov=$("storyOverlay"); ov.classList.remove("show"); ov.innerHTML="";
   if(!ch) return;
-  const first=!state.storyDone[ch.id];
-  state.storyDone[ch.id]=true;
-  if(first&&ch.reward){
-    if(ch.reward.gems) state.gems+=ch.reward.gems;
-    if(ch.reward.fate) state.fate+=ch.reward.fate;
-    if(ch.reward.exp) addExp(ch.reward.exp);
-    sfx("ssr");
-    toast(`${ch.ep} 通關！獲得 ✦${ch.reward.gems} 🎀${ch.reward.fate}`);
+  if(ch.type==="char"){
+    const first=!state.charStoriesDone[ch.id];
+    state.charStoriesDone[ch.id]=true;
+    if(first&&ch.reward){
+      if(ch.reward.gems) state.gems+=ch.reward.gems;
+      if(ch.reward.aff&&state.owned[ch.id]) state.owned[ch.id].aff+=ch.reward.aff;
+      if(ch.reward.exp) addExp(ch.reward.exp);
+      sfx("ssr");
+      toast(`${CMAP[ch.id].name} 短篇完成！獲得 ✦${ch.reward.gems}・好感+${ch.reward.aff}`);
+    }else toast(`已重溫 ${CMAP[ch.id].name} 個人短篇`);
   }else{
-    toast(`已重溫 ${ch.ep}`);
+    const first=!state.storyDone[ch.id];
+    state.storyDone[ch.id]=true;
+    if(first&&ch.reward){
+      if(ch.reward.gems) state.gems+=ch.reward.gems;
+      if(ch.reward.fate) state.fate+=ch.reward.fate;
+      if(ch.reward.exp) addExp(ch.reward.exp);
+      sfx("ssr");
+      toast(`${ch.ep} 通關！獲得 ✦${ch.reward.gems} 🎀${ch.reward.fate}`);
+    }else toast(`已重溫 ${ch.ep}`);
   }
   storyState.chapter=null;
-  saveState(); updateTopBar(); renderLobby(); renderBattle();
+  saveState(); updateTopBar(); renderLobby(); renderBattle(); renderChars();
 }
 
-/* ========== 祈願系統（抽到的3★武裝真實入庫與精煉＋結算快捷續抽） ========== */
+/* ========== 祈願系統（含可負擔缺額顯示） ========== */
 let currentPool="novice";
 
 function getActiveLimitedBanner(){
@@ -2018,13 +2359,15 @@ function calcWishCost(poolKey,count){
   const haveTickets=state[ticketKey]||0;
   const ticketsUsed=Math.min(haveTickets,needTickets);
   const gemsUsed=(needTickets-ticketsUsed)*160;
-  const canAfford=state.gems>=gemsUsed;
+  const deficitGems=Math.max(0,Math.ceil(gemsUsed-state.gems));
+  const canAfford=deficitGems===0;
   let txt="";
-  if(ticketsUsed>0&&gemsUsed>0) txt=`${ticketsUsed}${ticketLabel} + ${gemsUsed}原石`;
+  if(!canAfford) txt=`缺 ✦${fmtNum(deficitGems)}`;
+  else if(ticketsUsed>0&&gemsUsed>0) txt=`${ticketsUsed}${ticketLabel} + ${fmtNum(gemsUsed)}原石`;
   else if(ticketsUsed>0) txt=`消耗 ${ticketsUsed} ${ticketLabel}`;
-  else txt=`消耗 ${gemsUsed} 原石`;
-  if(poolKey==="novice"&&count===10) txt+=" (8折)";
-  return {ticketKey,ticketLabel,needTickets,ticketsUsed,gemsUsed,canAfford,txt};
+  else txt=`消耗 ${fmtNum(gemsUsed)} 原石`;
+  if(canAfford&&poolKey==="novice"&&count===10) txt+=" (8折)";
+  return {ticketKey,ticketLabel,needTickets,ticketsUsed,gemsUsed,deficitGems,canAfford,txt};
 }
 function useCurrency(poolKey,count){
   const c=calcWishCost(poolKey,count);
@@ -2062,6 +2405,7 @@ function renderWish(){
   const subBar=$("subPoolBar"),nvPanel=$("novicePanel"),bg=$("wishBannerBg");
   const btn1=$("btnWish1"),btn10=$("btnWish10");
   btn1.disabled=false; btn10.disabled=false;
+  btn1.classList.remove("unaffordable"); btn10.classList.remove("unaffordable");
 
   const c1=calcWishCost(currentPool,1),c10=calcWishCost(currentPool,10);
 
@@ -2069,7 +2413,7 @@ function renderWish(){
     subBar.style.display="grid"; nvPanel.style.display="none";
     subBar.innerHTML=LIMITED_BANNERS.map(b=>{
       const act=b.key===state.activeLimitedKey;
-      return `<div class="sub-pool-item ${act?"active":""}" data-lim="${b.key}"><span class="up-dot">UP</span><img src="${b.up5}.jpg" onerror="imgErr(this,${b.up5})" alt=""><b>${b.short}</b></div>`;
+      return `<button type="button" class="sub-pool-item ${act?"active":""}" data-lim="${b.key}"><span class="up-dot">UP</span><img src="${b.up5}.jpg" onerror="imgErr(this,${b.up5})" alt=""><b>${b.short}</b></button>`;
     }).join("");
     subBar.querySelectorAll("[data-lim]").forEach(el=>{
       el.onclick=()=>{ state.activeLimitedKey=el.dataset.lim; saveState(); sfx("click"); renderWish(); };
@@ -2082,6 +2426,8 @@ function renderWish(){
     $("wishBannerSub").textContent=b.sub;
     $("wishCost1").textContent=c1.txt;
     $("wishCost10").textContent=c10.txt;
+    if(!c1.canAfford) btn1.classList.add("unaffordable");
+    if(!c10.canAfford) btn10.classList.add("unaffordable");
     const p5=Math.max(1,90-ps.pity5),p4=Math.max(1,10-ps.pity4);
     $("pityBox").innerHTML=`
       <div>5★保底（四池共享）：<b>再 ${p5} 抽</b>（已墊 ${ps.pity5} 抽）｜ 4★保底：<b>再 ${p4} 抽</b></div>
@@ -2101,7 +2447,7 @@ function renderWish(){
             <small>${target.role}・${target.epithet} ${state.owned[target.id]?`（已持有・命座${state.owned[target.id].con}）`:"（未持有）"}</small>
           </div>
         </div>
-        ${nv.claimed?'<span class="syn-tag" style="border-color:var(--green);color:var(--green)">已領取</span>':'<button class="mini-btn cyan" id="btnPickNoviceTarget">更換目標</button>'}
+        ${nv.claimed?'<span class="syn-tag" style="border-color:var(--green);color:var(--green)">已領取</span>':'<button type="button" class="mini-btn cyan" id="btnPickNoviceTarget">更換目標</button>'}
       </div>
       <div class="novice-prog">
         <div class="novice-prog-row">
@@ -2110,7 +2456,7 @@ function renderWish(){
         </div>
         <div class="aff-bar" style="height:7px"><div class="aff-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--cyan),var(--gold))"></div></div>
       </div>
-      ${canClaimNovice5()?`<button class="novice-claim-btn" id="btnClaimNovice5">🎁 已達 30 抽！立即領取自選 5★【${target.name}】</button>`:""}`;
+      ${canClaimNovice5()?`<button type="button" class="novice-claim-btn" id="btnClaimNovice5">🎁 已達 30 抽！立即領取自選 5★【${target.name}】</button>`:""}`;
 
     const pickBtn=$("btnPickNoviceTarget");
     if(pickBtn) pickBtn.onclick=()=>{ sfx("click"); openNoviceSelectorModal(false); };
@@ -2128,16 +2474,19 @@ function renderWish(){
       $("wishCost10").textContent=nv.claimed?"新手池已圓滿完成":"請領取上方自選5★";
     }else if(rem<10){
       btn10.disabled=true;
-      $("wishCost1").textContent=c1.txt+`（餘${rem}抽）`;
+      $("wishCost1").textContent=c1.txt+(c1.canAfford?`（餘${rem}抽）`:"");
       $("wishCost10").textContent="剩餘不足10抽";
+      if(!c1.canAfford) btn1.classList.add("unaffordable");
     }else{
       $("wishCost1").textContent=c1.txt;
       $("wishCost10").textContent=c10.txt;
+      if(!c1.canAfford) btn1.classList.add("unaffordable");
+      if(!c10.canAfford) btn10.classList.add("unaffordable");
     }
     const p4=Math.max(1,10-nv.pity4);
     $("pityBox").innerHTML=`
       <div>剩餘可抽：<b>${rem} / ${NOVICE_MAX_PULLS} 抽</b> ｜ 4★保底：<b>再 ${p4} 抽</b></div>
-      <div>3★ 武裝會直接入庫軍械庫並可精煉強化；滿 30 抽再免費自選 5★</div>`;
+      <div>3★ 武裝直接入庫並自動精煉；滿 30 抽再免費自選 5★</div>`;
   }else{
     subBar.style.display="none"; nvPanel.style.display="none";
     const ps=state.pools.standard;
@@ -2147,6 +2496,8 @@ function renderWish(){
     $("wishBannerSub").textContent=STANDARD_BANNER.sub;
     $("wishCost1").textContent=c1.txt;
     $("wishCost10").textContent=c10.txt;
+    if(!c1.canAfford) btn1.classList.add("unaffordable");
+    if(!c10.canAfford) btn10.classList.add("unaffordable");
     const p5=Math.max(1,90-ps.pity5),p4=Math.max(1,10-ps.pity4);
     $("pityBox").innerHTML=`
       <div>5★保底：<b>再 ${p5} 抽</b>（已墊 ${ps.pity5} 抽）｜ 4★保底：<b>再 ${p4} 抽</b></div>
@@ -2164,7 +2515,7 @@ function openNoviceSelectorModal(isClaimMode){
   function renderPicker(){
     const listHtml=FIVE_STAR_IDS.map(id=>{
       const c=CMAP[id],own=state.owned[id],sel=pickedId===id;
-      return `<div class="pick5-card ${sel?"selected":""}" data-p5="${id}">
+      return `<div class="pick5-card ${sel?"selected":""}" data-p5="${id}" tabindex="0">
         <img src="${id}.jpg" onerror="imgErr(this,${id})" alt="">
         <div class="info">
           <b>${c.name} <span style="font-size:10px;color:${c.color}">${c.role}・${c.epithet}</span></b>
@@ -2173,11 +2524,11 @@ function openNoviceSelectorModal(isClaimMode){
         <span style="font-size:14px;color:${sel?"var(--gold)":"#647296"}">${sel?"✔":"○"}</span>
       </div>`;
     }).join("");
-    const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
+    const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
       <h3 style="margin:0 0 4px">${isClaimMode?"🎁 領取新手 30 抽自選 5★":"✦ 設定新手自選 5★ 目標"}</h3>
       <p style="margin:0 0 10px;font-size:11px;color:#9eb5df">${isClaimMode?"確認後立即加入特遣隊！":"全圖鑑 7 位 5★ 任選一位，抽滿 30 抽前隨時可更換。"}</p>
       ${listHtml}
-      <button class="btn btn-gold" id="btnConfirmPick5" style="width:100%;margin-top:6px;padding:11px">${isClaimMode?`確認領取【${CMAP[pickedId].name}】`:`鎖定目標【${CMAP[pickedId].name}】`}</button>
+      <button type="button" class="btn btn-gold" id="btnConfirmPick5" style="width:100%;margin-top:6px;padding:11px">${isClaimMode?`確認領取【${CMAP[pickedId].name}】`:`鎖定目標【${CMAP[pickedId].name}】`}</button>
     </div>`;
     openModal(html);
     document.querySelectorAll("[data-p5]").forEach(el=>{ el.onclick=()=>{ pickedId=Number(el.dataset.p5); sfx("click"); renderPicker(); }; });
@@ -2203,14 +2554,14 @@ $("btnPoolDetail").onclick=()=>{
     const b=getActiveLimitedBanner();
     const s5=CHARS.filter(c=>c.rarity===5).map(c=>`<span class="syn-tag" style="border-color:var(--gold);color:var(--gold)">${c.name}${b.up5===c.id?" (UP)":""}</span>`).join("");
     const s4=CHARS.filter(c=>c.rarity===4).map(c=>`<span class="syn-tag" style="border-color:var(--purple);color:#e2ccff">${c.name}${b.up4.includes(c.id)?" (UP)":""}</span>`).join("");
-    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">${b.name}・卡池詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.6;margin-bottom:8px">• 四組限定 UP 池共享 5★ 保底與大保底。<br>• 5★基礎 0.6%，第74抽起軟保底遞增，90抽必出；4★10抽必出且不因出金重置。<br>• 3★武裝直接進入軍械庫並自動精煉至 R5，同時贈送星塵×15。</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">5★ 名單</div><div class="synergy-row">${s5}</div><div style="font-size:12px;font-weight:800;color:var(--purple);margin:8px 0 6px">4★ 名單</div><div class="synergy-row">${s4}</div></div>`);
+    openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 8px">${b.name}・卡池詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.6;margin-bottom:8px">• 四組限定 UP 池共享 5★ 保底與大保底。<br>• 5★基礎 0.6%，第74抽起軟保底遞增，90抽必出；4★10抽必出且不因出金重置。<br>• 3★武裝直接進入軍械庫並自動精煉至 R5，同時贈送星塵×15。</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">5★ 名單</div><div class="synergy-row">${s5}</div><div style="font-size:12px;font-weight:800;color:var(--purple);margin:8px 0 6px">4★ 名單</div><div class="synergy-row">${s4}</div></div>`);
   }else if(currentPool==="novice"){
     const s5=CHARS.filter(c=>c.rarity===5).map(c=>`<span class="syn-tag" style="border-color:var(--gold);color:var(--gold)">${c.name}</span>`).join("");
-    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">新手30抽自選5★池・規則詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.65;margin-bottom:8px">• 限抽 30 次，十連 8 折（8 相遇之緣），支援緣＋原石自動混合扣款。<br>• 5★ 基礎機率 2.0%（20抽軟保底），滿 30 抽再免費自選 1 位 5★！</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">可自選 5★ 名單</div><div class="synergy-row">${s5}</div></div>`);
+    openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 8px">新手30抽自選5★池・規則詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.65;margin-bottom:8px">• 限抽 30 次，十連 8 折（8 相遇之緣），支援緣＋原石自動混合扣款。<br>• 5★ 基礎機率 2.0%（20抽軟保底），滿 30 抽再免費自選 1 位 5★！</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">可自選 5★ 名單</div><div class="synergy-row">${s5}</div></div>`);
   }else{
     const s5=CHARS.filter(c=>c.rarity===5).map(c=>`<span class="syn-tag" style="border-color:var(--gold);color:var(--gold)">${c.name}</span>`).join("");
     const s4=CHARS.filter(c=>c.rarity===4).map(c=>`<span class="syn-tag" style="border-color:var(--purple);color:#e2ccff">${c.name}</span>`).join("");
-    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">${STANDARD_BANNER.name}・卡池詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.6;margin-bottom:8px">• 全常駐 5★ 與 4★ 均分機率，90抽必出 5★，10抽必出 4★；3★武裝直接入庫精煉。</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">5★ 名單</div><div class="synergy-row">${s5}</div><div style="font-size:12px;font-weight:800;color:var(--purple);margin:8px 0 6px">4★ 名單</div><div class="synergy-row">${s4}</div></div>`);
+    openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 8px">${STANDARD_BANNER.name}・卡池詳情</h3><div style="font-size:12px;color:#cbd6f2;line-height:1.6;margin-bottom:8px">• 全常駐 5★ 與 4★ 均分機率，90抽必出 5★，10抽必出 4★；3★武裝直接入庫精煉。</div><div style="font-size:12px;font-weight:800;color:var(--gold);margin:6px 0">5★ 名單</div><div class="synergy-row">${s5}</div><div style="font-size:12px;font-weight:800;color:var(--purple);margin:8px 0 6px">4★ 名單</div><div class="synergy-row">${s4}</div></div>`);
   }
 };
 $("btnWishHistory").onclick=()=>{
@@ -2223,7 +2574,7 @@ $("btnWishHistory").onclick=()=>{
     const ts=`${String(dt.getMonth()+1).padStart(2,"0")}/${String(dt.getDate()).padStart(2,"0")} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
     return `<div class="rank-row" style="padding:7px 10px"><div style="color:${col};font-weight:900;width:30px">${h.rarity}★</div><div class="nm" style="color:${col}">${h.name}${h.banner?`<small style="display:block;color:#8fa3cb;font-size:9.5px">${h.banner}</small>`:""}</div><div style="font-size:10px;color:#9aa8ca">${ts}</div></div>`;
   }).join("");
-  openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 10px">${poolTitle}・祈願紀錄</h3>${rows||"<div style='color:#9aa8ca;font-size:12px'>尚無祈願紀錄</div>"}</div>`);
+  openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 10px">${poolTitle}・祈願紀錄</h3>${rows||"<div style='color:#9aa8ca;font-size:12px'>尚無祈願紀錄</div>"}</div>`);
 };
 
 function rollWish(poolKey,count){
@@ -2271,7 +2622,6 @@ function rollWish(poolKey,count){
       else{ const arr=CHARS.filter(c=>c.rarity===4); id=arr[rand(0,arr.length-1)].id; }
       item=grantCharacter(id,4);
     }else{
-      /* 3★ 武器真實入庫與自動精煉 */
       const w=GACHA_WEAPONS[rand(0,GACHA_WEAPONS.length-1)];
       item=grantWeapon(w.id,true);
     }
@@ -2294,7 +2644,9 @@ function startWish(count){
     if(rem<=0){ toast("新手池已完成 30 抽，請領取自選 5★！"); return; }
     if(count>rem){ toast(`新手池僅剩 ${rem} 抽，請使用單抽補齊`); return; }
   }
-  if(!useCurrency(currentPool,count)){ toast("原石與緣總量不足，可透過福利、劇情或深淵取得"); sfx("hit"); return; }
+  const cost=calcWishCost(currentPool,count);
+  if(!cost.canAfford){ toast(`尚缺 ✦${fmtNum(cost.deficitGems)} 原石，可透過劇情、深淵或任務取得`); sfx("hit"); return; }
+  useCurrency(currentPool,count);
   clearToast();
   lastWishCount=count;
   state.daily.wish=(state.daily.wish||0)+1;
@@ -2319,7 +2671,7 @@ function playWishSequence(runId){
   const ov=$("wishOverlay");
   ov.classList.add("show"); ov.onclick=null;
   const maxR=Math.max.apply(null,wishQueue.map(x=>x.rarity));
-  ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-charge"><div class="wish-star"></div><div class="wish-charge-txt">科芬星門展開中...</div></div>`;
+  ov.innerHTML=`<button type="button" class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-charge"><div class="wish-star"></div><div class="wish-charge-txt">科芬星門展開中...</div></div>`;
   $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
   sfx("charge");
   wishAutoTimer=setTimeout(()=>{ if(wishBusy&&runId===wishRunId) playMeteor(maxR,runId); },620);
@@ -2336,19 +2688,19 @@ function playMeteor(maxR,runId){
   const ov=$("wishOverlay");
   const gold=maxR===5,purple=maxR===4;
   if(gold){
-    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml("#b388ff",3,false)}</div><div class="wish-impact purple" style="animation-delay:460ms"></div></div>`;
+    ov.innerHTML=`<button type="button" class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml("#b388ff",3,false)}</div><div class="wish-impact purple" style="animation-delay:460ms"></div></div>`;
     $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
     sfx("beam");
     wishAutoTimer=setTimeout(()=>{
       if(!wishBusy||runId!==wishRunId) return;
-      ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky" style="background:radial-gradient(circle at 50% 45%,#5a3d10,#120d05 55%,#03050c 100%)">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml("#ffd866",6,true)}</div><div class="wish-impact gold" style="animation-delay:500ms"></div><div class="wish-flashV2" style="animation-delay:480ms"></div></div>`;
+      ov.innerHTML=`<button type="button" class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky" style="background:radial-gradient(circle at 50% 45%,#5a3d10,#120d05 55%,#03050c 100%)">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml("#ffd866",6,true)}</div><div class="wish-impact gold" style="animation-delay:500ms"></div><div class="wish-flashV2" style="animation-delay:480ms"></div></div>`;
       $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
       sfx("ssr");
       wishAutoTimer=setTimeout(()=>{ if(wishBusy&&runId===wishRunId) showWishHighlights(runId); },1080);
     },520);
   }else{
     const color=purple?"#c47dff":"#66d9ff";
-    ov.innerHTML=`<button class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml(color,purple?4:3,false)}</div><div class="wish-impact ${purple?"purple":"blue"}" style="animation-delay:480ms"></div></div>`;
+    ov.innerHTML=`<button type="button" class="wish-skip" id="wishSkipBtn">跳過</button><div class="wish-sky">${skyStarsHtml()}<div class="meteor-layer">${meteorHtml(color,purple?4:3,false)}</div><div class="wish-impact ${purple?"purple":"blue"}" style="animation-delay:480ms"></div></div>`;
     $("wishSkipBtn").onclick=()=>{ if(wishBusy&&runId===wishRunId) showWishSummary(runId); };
     sfx("beam");
     wishAutoTimer=setTimeout(()=>{ if(!wishBusy||runId!==wishRunId) return; sfx(purple?"sr":"click"); showWishHighlights(runId); },860);
@@ -2367,7 +2719,7 @@ function showCutin(item,runId){
   const ov=$("wishOverlay"),c=CMAP[item.id],is5=item.rarity===5;
   ov.onclick=null;
   ov.innerHTML=`
-    <button class="wish-skip" id="wishSkipBtn">跳過</button>
+    <button type="button" class="wish-skip" id="wishSkipBtn">跳過</button>
     <div class="wish-cutin ${is5?"rar5":"rar4"}">
       <div class="rays"></div><div class="shock"></div>
       <div class="cutin-card-frame"><img src="${item.id}.jpg" onerror="imgErr(this,${item.id})" alt="${c.name}"></div>
@@ -2413,8 +2765,8 @@ function showWishSummary(runId){
       <div class="sum-grid ${wishQueue.length===1?"single":""}">${cards}</div>
       <div style="font-size:11.5px;color:#cad6f6">5★ × ${got5} ｜ 4★ × ${got4} ｜ 武裝入庫/精煉 × ${gotW}</div>
       <div style="display:grid;grid-template-columns:${canAgain?"1fr 1fr":"1fr"};gap:8px;width:82%;max-width:320px">
-        ${canAgain?`<button class="btn btn-cyan" id="wishAgainBtn">再抽 ${lastWishCount} 次</button>`:""}
-        <button class="btn btn-gold" id="wishSummaryClose">收下全部</button>
+        ${canAgain?`<button type="button" class="btn btn-cyan" id="wishAgainBtn">再抽 ${lastWishCount} 次</button>`:""}
+        <button type="button" class="btn btn-gold" id="wishSummaryClose">收下全部</button>
       </div>
     </div>`;
   const ag=$("wishAgainBtn");
@@ -2433,7 +2785,54 @@ $("btnWish1").onclick=()=>{ sfx("click"); startWish(1); };
 $("btnWish10").onclick=()=>{ sfx("click"); startWish(10); };
 
 /* ===== 第 2 段結束，直接緊接第 3 段 ===== */
-/* ========== 星靈名冊、武器軍械庫、詳情配裝與語音鑑賞 ========== */
+/* ========== 升級成本與可負擔狀態計算（×1 / ×10 / Max） ========== */
+function calcUpgradePlan(curLv,maxLv,goldFn,dustFn,mode){
+  if(curLv>=maxLv){
+    return {steps:0,maxReached:true,gold:0,dust:0,defGold:0,defDust:0,canAfford:false};
+  }
+  const rem=maxLv-curLv;
+  if(mode==="max"){
+    let steps=0,gold=0,dust=0;
+    while(steps<rem){
+      const ng=goldFn(curLv+steps),nd=dustFn(curLv+steps);
+      if(gold+ng>state.gold||dust+nd>state.dust) break;
+      gold+=ng; dust+=nd; steps++;
+    }
+    if(steps===0){
+      const g1=goldFn(curLv),d1=dustFn(curLv);
+      return {
+        steps:0,maxReached:false,gold:g1,dust:d1,
+        defGold:Math.max(0,Math.ceil(g1-state.gold)),
+        defDust:Math.max(0,Math.ceil(d1-state.dust)),
+        canAfford:false
+      };
+    }
+    return {steps,maxReached:false,gold,dust,defGold:0,defDust:0,canAfford:true};
+  }
+  const steps=Math.min(Number(mode)||1,rem);
+  let gold=0,dust=0;
+  for(let k=0;k<steps;k++){
+    gold+=goldFn(curLv+k);
+    dust+=dustFn(curLv+k);
+  }
+  const defGold=Math.max(0,Math.ceil(gold-state.gold));
+  const defDust=Math.max(0,Math.ceil(dust-state.dust));
+  return {steps,maxReached:false,gold,dust,defGold,defDust,canAfford:defGold===0&&defDust===0};
+}
+function formatCostOrDeficit(plan){
+  if(plan.maxReached) return "已達滿級";
+  if(plan.canAfford) return `🪙${fmtNum(plan.gold)} / ✨${fmtNum(plan.dust)}`;
+  const miss=[];
+  if(plan.defGold>0) miss.push(`🪙${fmtNum(plan.defGold)}`);
+  if(plan.defDust>0) miss.push(`✨${fmtNum(plan.defDust)}`);
+  return `<span class="deficit">缺 ${miss.join(" ")}</span>`;
+}
+const charGoldCost=lv=>lv*300+360;
+const charDustCost=lv=>lv*10+18;
+const wepGoldCost=lv=>lv*220+260;
+const wepDustCost=lv=>lv*8+12;
+
+/* ========== 星靈名冊、武器軍械庫、詳情配裝、短篇故事與語音鑑賞 ========== */
 let charFilter="ALL",wepFilter="ALL";
 
 document.querySelectorAll("#charMainTabs button").forEach(b=>{
@@ -2450,10 +2849,9 @@ function renderChars(){
   document.querySelectorAll("#charMainTabs button").forEach(b=>b.classList.toggle("active",b.dataset.ctab===charMainTab));
   $("charTabChars").style.display=charMainTab==="chars"?"block":"none";
   $("charTabWeapons").style.display=charMainTab==="weapons"?"block":"none";
-  $("charGoldNum").textContent=Math.floor(state.gold).toLocaleString();
-  $("charDustNum").textContent=Math.floor(state.dust).toLocaleString();
+  $("charGoldNum").textContent=fmtNum(state.gold);
+  $("charDustNum").textContent=fmtNum(state.dust);
 
-  /* 星靈名冊 */
   const ownedCnt=Object.keys(state.owned).length;
   $("dexCount").textContent=`${ownedCnt}/${CHARS.length}`;
   $("dexBuffTxt").textContent=`全隊圖鑑加成 +${dexBonusPct()}%`;
@@ -2462,15 +2860,16 @@ function renderChars(){
     const own=state.owned[c.id];
     const inTeam=state.team.includes(c.id);
     const eqWid=state.equipped[c.id];
-    const d=document.createElement("div");
+    const hasStory=own&&!state.charStoriesDone[c.id];
+    const d=document.createElement("button");
+    d.type="button";
     d.className=`char-card rarity-${c.rarity} ${own?"":"locked"}`;
-    d.innerHTML=`<img class="card-main" src="${c.id}.jpg" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">命座${own.con}｜${c.role}</div>`:""}</div>`;
+    d.innerHTML=`<img class="card-main" src="${c.id}.jpg" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}${hasStory?'<span class="c-story-dot">📖短篇</span>':""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">命座${own.con}｜${c.role}</div>`:""}</div>`;
     if(own) d.onclick=()=>{ sfx("click"); openCharDetail(c.id,"info"); };
     else d.onclick=()=>toast(`尚未招募「${c.name}」，可透過祈願或新手自選獲得`);
     grid.appendChild(d);
   });
 
-  /* 武器軍械庫 */
   const ownedWepCnt=Object.keys(state.ownedWeapons).length;
   $("wepCountTxt").textContent=`${ownedWepCnt}/${WEAPONS.length}`;
   const wgrid=$("weaponGrid"); wgrid.innerHTML="";
@@ -2483,9 +2882,10 @@ function renderChars(){
     const own=state.ownedWeapons[w.id];
     const ws=weaponStats(w.id);
     const holder=getWeaponHolder(w.id);
-    const d=document.createElement("div");
+    const d=document.createElement("button");
+    d.type="button";
     d.className=`wep-card r${w.rarity} ${own?"":"locked"}`;
-    const statLine=`戰力+${ws.power}${ws.atkPct?`・攻+${ws.atkPct}%`:""}${ws.critPct?`・暴+${ws.critPct}%`:""}${ws.hpPct?`・血+${ws.hpPct}%`:""}${ws.energyAdd?`・回能+${ws.energyAdd}`:""}`;
+    const statLine=`戰力+${fmtNum(ws.power)}${ws.atkPct?`・攻+${ws.atkPct}%`:""}${ws.critPct?`・暴+${ws.critPct}%`:""}${ws.hpPct?`・血+${ws.hpPct}%`:""}${ws.energyAdd?`・回能+${ws.energyAdd}`:""}`;
     d.innerHTML=`
       <div class="wep-head">
         <div class="wep-ico-box">${w.svg}</div>
@@ -2505,7 +2905,6 @@ function renderChars(){
   });
 }
 
-/* 一鍵自動配裝：依序將最強武器優先配給出戰隊伍 */
 $("btnAutoEquipAll").onclick=()=>{
   const weps=Object.keys(state.ownedWeapons).sort((a,b)=>weaponStats(b).power-weaponStats(a).power);
   if(!weps.length){ toast("軍械庫尚無可配戴武裝"); return; }
@@ -2513,24 +2912,20 @@ $("btnAutoEquipAll").onclick=()=>{
   const otherCids=Object.keys(state.owned).map(Number).filter(id=>!teamCids.includes(id)).sort((a,b)=>charPower(b)-charPower(a));
   const targets=teamCids.concat(otherCids);
   state.equipped={};
-  for(let i=0;i<Math.min(weps.length,targets.length);i++){
-    state.equipped[targets[i]]=weps[i];
-  }
+  for(let i=0;i<Math.min(weps.length,targets.length);i++) state.equipped[targets[i]]=weps[i];
   sfx("up"); saveState(); updateTopBar(); renderChars(); renderBattle();
-  toast("已完成一鍵最佳配裝！全隊戰力 "+teamPower().toLocaleString());
+  toast("已完成一鍵最佳配裝！全隊戰力 "+fmtNum(teamPower()));
 };
 
-/* 武器詳情：強化＋精煉效果＋指派星靈 */
+/* 武器詳情（含 ×1 / ×10 / Max 可負擔缺額判斷） */
 function openWeaponDetail(wid){
   const w=WMAP[wid],ow=state.ownedWeapons[wid]; if(!w||!ow) return;
-  const ws=weaponStats(wid);
-  const holder=getWeaponHolder(wid);
-  const upGold=ow.level*220+260,upDust=ow.level*8+12;
-  let up5Gold=0,up5Dust=0;
-  for(let k=0;k<5;k++){ up5Gold+=(ow.level+k)*220+260; up5Dust+=(ow.level+k)*8+12; }
-  const maxLv=ow.level>=80;
+  const ws=weaponStats(wid),holder=getWeaponHolder(wid);
+  const p1=calcUpgradePlan(ow.level,80,wepGoldCost,wepDustCost,1);
+  const p10=calcUpgradePlan(ow.level,80,wepGoldCost,wepDustCost,10);
+  const pMax=calcUpgradePlan(ow.level,80,wepGoldCost,wepDustCost,"max");
 
-  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
+  const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
       <div class="wep-ico-box" style="width:62px;height:62px;border-color:${w.rarity===5?"var(--gold)":w.rarity===4?"var(--purple)":"#53c5ff"}">${w.svg}</div>
       <div>
@@ -2540,41 +2935,43 @@ function openWeaponDetail(wid){
       </div>
     </div>
     <div class="battle-card" style="margin-bottom:8px;font-size:12px;line-height:1.7">
-      <div>武裝戰力：<b style="color:var(--gold)">+${ws.power.toLocaleString()}</b></div>
+      <div>武裝戰力：<b style="color:var(--gold)">+${fmtNum(ws.power)}</b></div>
       <div>實戰詞條：${ws.atkPct?`攻擊 +${ws.atkPct}% `:""}${ws.hpPct?`生命 +${ws.hpPct}% `:""}${ws.critPct?`暴擊 +${ws.critPct}% `:""}${ws.energyAdd?`回合回能 +${ws.energyAdd}`:""}</div>
       <div style="color:#a7d9ff;font-size:11px">${w.perk}（重複取得自動精煉，最高 R5）</div>
-      <div style="color:#9aa8ca;font-size:10.5px;margin-top:4px">持有：🪙 ${Math.floor(state.gold).toLocaleString()} ｜ ✨ ${Math.floor(state.dust).toLocaleString()}</div>
+      <div style="color:#9aa8ca;font-size:10.5px;margin-top:4px">持有：🪙 ${fmtNum(state.gold)} ｜ ✨ ${fmtNum(state.dust)}</div>
+    </div>
+    <div class="upg-row">
+      <button type="button" class="btn btn-cyan ${p1.canAfford?"":"unaffordable"}" id="btnWepUp1" ${p1.maxReached?"disabled":""}>強化 ×1<small>${formatCostOrDeficit(p1)}</small></button>
+      <button type="button" class="btn btn-gold ${p10.canAfford?"":"unaffordable"}" id="btnWepUp10" ${p10.maxReached?"disabled":""}>連升 ×${p10.steps||10}<small>${formatCostOrDeficit(p10)}</small></button>
+      <button type="button" class="btn btn-green ${pMax.canAfford?"":"unaffordable"}" id="btnWepUpMax" ${pMax.maxReached?"disabled":""}>${pMax.canAfford?`Max (+${pMax.steps})`:"Max"}<small>${formatCostOrDeficit(pMax)}</small></button>
     </div>
     <div class="detail-actions">
-      <button class="btn btn-cyan" id="btnWepUp1" ${maxLv?"disabled":""}>強化 +1 <small>${maxLv?"已滿級":`🪙${upGold} / ✨${upDust}`}</small></button>
-      <button class="btn btn-gold" id="btnWepUp5" ${ow.level>75?"disabled":""}>連升 +5 <small>${ow.level>75?"接近上限":`🪙${up5Gold} / ✨${up5Dust}`}</small></button>
-      <button class="btn btn-purple" id="btnWepAssign">${holder?"更換裝備星靈":"裝備給星靈"}</button>
-      <button class="btn btn-dark" id="btnWepUnequip" ${holder?"":"disabled"}>卸下武裝</button>
+      <button type="button" class="btn btn-purple" id="btnWepAssign">${holder?"更換裝備星靈":"裝備給星靈"}</button>
+      <button type="button" class="btn btn-dark" id="btnWepUnequip" ${holder?"":"disabled"}>卸下武裝</button>
     </div>
   </div>`;
   openModal(html);
 
-  $("btnWepUp1").onclick=()=>{
-    if(ow.level>=80) return;
-    if(state.gold<upGold||state.dust<upDust){ toast("金幣或強化星塵不足"); sfx("hit"); return; }
-    state.gold-=upGold; state.dust-=upDust; ow.level++;
+  const applyWepUpgrade=(plan)=>{
+    if(plan.maxReached){ toast("武裝已達滿級"); return; }
+    if(!plan.canAfford){
+      const m=[]; if(plan.defGold>0) m.push(`金幣 ${fmtNum(plan.defGold)}`); if(plan.defDust>0) m.push(`星塵 ${fmtNum(plan.defDust)}`);
+      toast("尚缺 "+m.join("、")); sfx("hit"); return;
+    }
+    state.gold-=plan.gold; state.dust-=plan.dust; ow.level+=plan.steps;
     state.daily.upgrade=(state.daily.upgrade||0)+1;
-    addExp(10); sfx("up"); saveState(); updateTopBar(); renderChars(); renderBattle(); renderWelfare(); openWeaponDetail(wid);
-    toast(`${w.name} 強化至 Lv.${ow.level}`);
+    addExp(10*plan.steps); sfx("up"); saveState(); updateTopBar(); renderChars(); renderBattle(); renderWelfare(); openWeaponDetail(wid);
+    toast(`${w.name} 強化 +${plan.steps}（Lv.${ow.level}）`);
   };
-  $("btnWepUp5").onclick=()=>{
-    if(ow.level>75) return;
-    if(state.gold<up5Gold||state.dust<up5Dust){ toast("金幣或強化星塵不足"); sfx("hit"); return; }
-    state.gold-=up5Gold; state.dust-=up5Dust; ow.level+=5;
-    state.daily.upgrade=(state.daily.upgrade||0)+1;
-    addExp(40); sfx("up"); saveState(); updateTopBar(); renderChars(); renderBattle(); renderWelfare(); openWeaponDetail(wid);
-    toast(`${w.name} 連升至 Lv.${ow.level}`);
-  };
+  $("btnWepUp1").onclick=()=>applyWepUpgrade(p1);
+  $("btnWepUp10").onclick=()=>applyWepUpgrade(p10);
+  $("btnWepUpMax").onclick=()=>applyWepUpgrade(pMax);
+
   $("btnWepAssign").onclick=()=>{
     const cids=Object.keys(state.owned).map(Number).filter(id=>CMAP[id]).sort((a,b)=>charPower(b)-charPower(a));
     const listHtml=cids.map(cid=>{
       const c=CMAP[cid],curW=state.equipped[cid];
-      return `<div class="pick5-card ${holder===cid?"selected":""}" data-eqc="${cid}">
+      return `<div class="pick5-card ${holder===cid?"selected":""}" data-eqc="${cid}" tabindex="0">
         <img src="${cid}.jpg" onerror="imgErr(this,${cid})" alt="">
         <div class="info">
           <b>${c.name} <span style="font-size:10px;color:${c.color}">${c.role}</span></b>
@@ -2583,7 +2980,7 @@ function openWeaponDetail(wid){
         <span style="font-size:11px;color:var(--gold)">${holder===cid?"已裝備":"選擇"}</span>
       </div>`;
     }).join("");
-    openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><h3 style="margin:0 0 8px">選擇裝備「${w.name}」的星靈</h3>${listHtml}</div>`);
+    openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 8px">選擇裝備「${w.name}」的星靈</h3>${listHtml}</div>`);
     document.querySelectorAll("[data-eqc]").forEach(el=>{
       el.onclick=()=>{
         const cid=Number(el.dataset.eqc);
@@ -2601,26 +2998,25 @@ function openWeaponDetail(wid){
   };
 }
 
-/* 從角色詳情頁挑選武器 */
 function openCharWeaponPicker(cid){
   const c=CMAP[cid]; if(!c) return;
   const curWid=state.equipped[cid]||"";
   const wids=Object.keys(state.ownedWeapons).sort((a,b)=>weaponStats(b).power-weaponStats(a).power);
   const rows=wids.map(wid=>{
     const w=WMAP[wid],ws=weaponStats(wid),holder=getWeaponHolder(wid);
-    return `<div class="pick5-card ${curWid===wid?"selected":""}" data-pickw="${wid}">
+    return `<div class="pick5-card ${curWid===wid?"selected":""}" data-pickw="${wid}" tabindex="0">
       <div class="wep-ico-box" style="width:48px;height:48px">${w.svg}</div>
       <div class="info">
         <b>${w.name} <span style="font-size:10px;color:var(--gold)">${"★".repeat(w.rarity)} R${ws.refine}</span></b>
-        <small>Lv.${ws.level} ｜ 戰力+${ws.power} ${ws.atkPct?`攻+${ws.atkPct}%`:""} ${ws.critPct?`暴+${ws.critPct}%`:""}</small>
+        <small>Lv.${ws.level} ｜ 戰力+${fmtNum(ws.power)} ${ws.atkPct?`攻+${ws.atkPct}%`:""} ${ws.critPct?`暴+${ws.critPct}%`:""}</small>
         <small style="color:#8ee7ff">${holder===cid?"目前穿戴中":(holder&&CMAP[holder]?`裝備於 ${CMAP[holder].name}（點擊替換）`:"閒置可用")}</small>
       </div>
     </div>`;
   }).join("");
-  openModal(`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
+  openModal(`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
     <h3 style="margin:0 0 8px">為 ${c.name} 選擇武裝</h3>
     ${rows||"<div style='color:#9aa8ca;font-size:12px'>尚無可用武裝，可透過祈願或免費兌換所取得</div>"}
-    ${curWid?'<button class="btn btn-dark" id="btnRemoveCharWep" style="width:100%;margin-top:6px">卸下目前武裝</button>':""}
+    ${curWid?'<button type="button" class="btn btn-dark" id="btnRemoveCharWep" style="width:100%;margin-top:6px">卸下目前武裝</button>':""}
   </div>`);
   document.querySelectorAll("[data-pickw]").forEach(el=>{
     el.onclick=()=>{
@@ -2634,42 +3030,59 @@ function openCharWeaponPicker(cid){
   if(rm) rm.onclick=()=>{ delete state.equipped[cid]; sfx("click"); saveState(); updateTopBar(); renderChars(); renderBattle(); openCharDetail(cid,"info"); toast("已卸下武裝"); };
 }
 
+/* 星靈詳情（三頁籤：養成 ×1/×10/Max ＋ 個人短篇故事 ＋ 語音鑑賞） */
 function openCharDetail(id,tab){
   const c=CMAP[id],own=state.owned[id]; if(!c||!own) return;
   const curTab=tab||"info";
   const power=charPower(id);
-  const lvGold=own.level*300+360,lvDust=own.level*10+18;
-  let lv5Gold=0,lv5Dust=0;
-  for(let k=0;k<5;k++){ lv5Gold+=(own.level+k)*300+360; lv5Dust+=(own.level+k)*10+18; }
+  const p1=calcUpgradePlan(own.level,200,charGoldCost,charDustCost,1);
+  const p10=calcUpgradePlan(own.level,200,charGoldCost,charDustCost,10);
+  const pMax=calcUpgradePlan(own.level,200,charGoldCost,charDustCost,"max");
   const aLv=affLevel(own.aff);
-  const eqWid=state.equipped[id];
-  const eqW=eqWid?WMAP[eqWid]:null;
-  const eqWs=eqWid?weaponStats(eqWid):null;
+  const eqWid=state.equipped[id],eqW=eqWid?WMAP[eqWid]:null,eqWs=eqWid?weaponStats(eqWid):null;
 
   const equipHtml=eqW?`
-    <div class="equip-slot-bar" id="btnCharEquipSlot">
-      <div class="equip-slot-left">${eqW.svg}<div><b>⚔ ${eqW.name}（Lv.${eqWs.level}・R${eqWs.refine}）</b><small>戰力+${eqWs.power}${eqWs.atkPct?`・攻+${eqWs.atkPct}%`:""}${eqWs.critPct?`・暴+${eqWs.critPct}%`:""}${eqWs.energyAdd?`・回能+${eqWs.energyAdd}`:""}</small></div></div>
+    <button type="button" class="equip-slot-bar" id="btnCharEquipSlot">
+      <div class="equip-slot-left">${eqW.svg}<div><b>⚔ ${eqW.name}（Lv.${eqWs.level}・R${eqWs.refine}）</b><small>戰力+${fmtNum(eqWs.power)}${eqWs.atkPct?`・攻+${eqWs.atkPct}%`:""}${eqWs.critPct?`・暴+${eqWs.critPct}%`:""}${eqWs.energyAdd?`・回能+${eqWs.energyAdd}`:""}</small></div></div>
       <span class="mini-btn cyan">更換</span>
-    </div>`:`
-    <div class="equip-slot-bar" id="btnCharEquipSlot">
+    </button>`:`
+    <button type="button" class="equip-slot-bar" id="btnCharEquipSlot">
       <div class="equip-slot-left"><div><b>⚔ 尚未裝備戰術武裝</b><small>點擊從軍械庫裝配武器，立即提升戰力與實戰加成</small></div></div>
       <span class="mini-btn">裝備</span>
-    </div>`;
+    </button>`;
 
   const infoPane=`
     <div class="detail-img-wrap" style="border-color:${c.color}"><img class="detail-img" src="${id}.jpg" onerror="imgErr(this,${id})" alt="${c.name}"></div>
     <div class="detail-body">
       <h3>${c.name} <span style="font-size:11px;color:${c.color}">${c.rarity}★ ｜ ${c.role}・${c.epithet}</span></h3>
-      <div style="color:var(--gold);font-weight:800">命座 ${own.con}/6 ｜ Lv.${own.level} ｜ 戰力 ${power.toLocaleString()}</div>
+      <div style="color:var(--gold);font-weight:800">命座 ${own.con}/6 ｜ Lv.${own.level}/200 ｜ 戰力 ${fmtNum(power)}</div>
       ${equipHtml}
       <div style="color:#ffe484;margin-bottom:3px">必殺技：<b>${c.skill}</b> ｜ 好感 Lv.${aLv}（戰力+${aLv*110}）</div>
-      <div style="font-size:10.5px;color:#9aa8ca">持有：🪙 ${Math.floor(state.gold).toLocaleString()} ｜ ✨ ${Math.floor(state.dust).toLocaleString()}</div>
+      <div style="font-size:10.5px;color:#9aa8ca">持有：🪙 ${fmtNum(state.gold)} ｜ ✨ ${fmtNum(state.dust)}</div>
+    </div>
+    <div class="upg-row">
+      <button type="button" class="btn btn-cyan ${p1.canAfford?"":"unaffordable"}" id="btnLvUp1" ${p1.maxReached?"disabled":""}>升級 ×1<small>${formatCostOrDeficit(p1)}</small></button>
+      <button type="button" class="btn btn-gold ${p10.canAfford?"":"unaffordable"}" id="btnLvUp10" ${p10.maxReached?"disabled":""}>連升 ×${p10.steps||10}<small>${formatCostOrDeficit(p10)}</small></button>
+      <button type="button" class="btn btn-green ${pMax.canAfford?"":"unaffordable"}" id="btnLvUpMax" ${pMax.maxReached?"disabled":""}>${pMax.canAfford?`Max (+${pMax.steps})`:"Max"}<small>${formatCostOrDeficit(pMax)}</small></button>
     </div>
     <div class="detail-actions">
-      <button class="btn btn-cyan" id="btnLvUp">升級 +1 <small>🪙${lvGold} / ✨${lvDust}</small></button>
-      <button class="btn btn-gold" id="btnLvUp5">連升 +5 <small>🪙${lv5Gold} / ✨${lv5Dust}</small></button>
-      <button class="btn btn-purple" id="btnSetSec">設為艦橋秘書</button>
-      <button class="btn btn-dark" id="btnSetTeam">${state.team.includes(id)?"移出編隊":"加入編隊"}</button>
+      <button type="button" class="btn btn-purple" id="btnSetSec">設為艦橋秘書</button>
+      <button type="button" class="btn btn-dark" id="btnSetTeam">${state.team.includes(id)?"移出編隊":"加入編隊"}</button>
+    </div>`;
+
+  const st=c.shortStory;
+  const stDone=!!state.charStoriesDone[id];
+  const storyPane=`
+    <div class="detail-img-wrap" style="border-color:${c.color};height:24vh;min-height:155px"><img class="detail-img" src="${id}.jpg" onerror="imgErr(this,${id})" alt="${c.name}"></div>
+    <div class="battle-card" style="margin:9px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <strong style="font-size:14px;color:var(--gold)">📖 ${st?st.title:"星靈檔案"}</strong>
+        <span class="syn-tag" style="border-color:${stDone?"var(--green)":"var(--gold)"};color:${stDone?"var(--green)":"var(--gold)"}">${stDone?"已閱讀":"首通 ✦120"}</span>
+      </div>
+      <div style="font-size:11px;color:#9eb5df;margin-bottom:6px">場景：${st?st.tag:"科芬主艦"}</div>
+      <p style="margin:0 0 10px;font-size:12px;color:#dce5ff;line-height:1.6">${c.desc}</p>
+      <div style="font-size:11px;color:#ffe484;margin-bottom:10px">首通獎勵：✦原石 ×120 ｜ 好感度 +20 ｜ 分支互動再贈 ✦20</div>
+      <button type="button" class="btn btn-gold" id="btnPlayCharStory" style="width:100%">▶ ${stDone?"重溫個人短篇故事":"開啟個人短篇故事"}</button>
     </div>`;
 
   const voiceSlots=[
@@ -2684,34 +3097,38 @@ function openCharDetail(id,tab){
       <b>${c.name}</b> ｜ <span style="color:var(--gold)">${c.role}・${c.epithet}</span><br>
       <span style="font-size:10.5px;color:#cbd6f2">點擊任意條目即可收聽角色專屬語音</span>
     </div>
-    ${voiceSlots.map(v=>`<div class="voice-line-item" data-vkey="${v.k}"><div><b>${v.t}</b><span>「${c.voices[v.k]}」</span></div><button class="mini-btn cyan">🔊</button></div>`).join("")}`;
+    ${voiceSlots.map(v=>`<div class="voice-line-item" data-vkey="${v.k}" tabindex="0"><div><b>${v.t}</b><span>「${c.voices[v.k]}」</span></div><button type="button" class="mini-btn cyan">🔊</button></div>`).join("")}`;
 
-  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="tabs" style="margin-right:34px">
-      <button class="${curTab==="info"?"active":""}" id="dtTabInfo">星靈養成</button>
-      <button class="${curTab==="voice"?"active":""}" id="dtTabVoice">語音鑑賞 (5)</button>
+  const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
+    <div class="tabs" style="margin-right:38px">
+      <button type="button" class="${curTab==="info"?"active":""}" id="dtTabInfo">養成</button>
+      <button type="button" class="${curTab==="story"?"active":""}" id="dtTabStory">短篇${stDone?"":" ●"}</button>
+      <button type="button" class="${curTab==="voice"?"active":""}" id="dtTabVoice">語音(5)</button>
     </div>
-    ${curTab==="info"?infoPane:voicePane}
+    ${curTab==="info"?infoPane:(curTab==="story"?storyPane:voicePane)}
   </div>`;
   openModal(html);
 
   $("dtTabInfo").onclick=()=>{ stopSpeak(); sfx("click"); openCharDetail(id,"info"); };
+  $("dtTabStory").onclick=()=>{ stopSpeak(); sfx("click"); openCharDetail(id,"story"); };
   $("dtTabVoice").onclick=()=>{ sfx("click"); openCharDetail(id,"voice"); };
 
   if(curTab==="info"){
     $("btnCharEquipSlot").onclick=()=>{ sfx("click"); openCharWeaponPicker(id); };
-    $("btnLvUp").onclick=()=>{
-      if(state.gold<lvGold||state.dust<lvDust){ toast("金幣或星塵不足，可領取掛機收益或掃蕩"); sfx("hit"); return; }
-      state.gold-=lvGold; state.dust-=lvDust; own.level++;
+    const applyCharUpgrade=(plan)=>{
+      if(plan.maxReached){ toast("星靈已達滿級 Lv.200"); return; }
+      if(!plan.canAfford){
+        const m=[]; if(plan.defGold>0) m.push(`金幣 ${fmtNum(plan.defGold)}`); if(plan.defDust>0) m.push(`星塵 ${fmtNum(plan.defDust)}`);
+        toast("資源不足，尚缺 "+m.join("、")); sfx("hit"); return;
+      }
+      state.gold-=plan.gold; state.dust-=plan.dust; own.level+=plan.steps;
       state.daily.upgrade=(state.daily.upgrade||0)+1;
-      addExp(12); sfx("up"); saveState(); updateTopBar(); renderBattle(); renderChars(); renderWelfare(); openCharDetail(id,"info"); toast("強化成功 Lv."+own.level);
+      addExp(12*plan.steps); sfx("up"); saveState(); updateTopBar(); renderBattle(); renderChars(); renderWelfare(); openCharDetail(id,"info");
+      toast(`${c.name} 升級 +${plan.steps}（Lv.${own.level}）`);
     };
-    $("btnLvUp5").onclick=()=>{
-      if(state.gold<lv5Gold||state.dust<lv5Dust){ toast("金幣或星塵不足"); sfx("hit"); return; }
-      state.gold-=lv5Gold; state.dust-=lv5Dust; own.level+=5;
-      state.daily.upgrade=(state.daily.upgrade||0)+1;
-      addExp(45); sfx("up"); saveState(); updateTopBar(); renderBattle(); renderChars(); renderWelfare(); openCharDetail(id,"info"); toast("連升5級！Lv."+own.level);
-    };
+    $("btnLvUp1").onclick=()=>applyCharUpgrade(p1);
+    $("btnLvUp10").onclick=()=>applyCharUpgrade(p10);
+    $("btnLvUpMax").onclick=()=>applyCharUpgrade(pMax);
     $("btnSetSec").onclick=()=>{ state.secretary=id; saveState(); sfx("click"); closeModal(); renderLobby(); speakChar(id,c.line,null,"interact"); toast(c.name+" 已就任艦橋秘書"); };
     $("btnSetTeam").onclick=()=>{
       const idx=state.team.indexOf(id);
@@ -2719,6 +3136,8 @@ function openCharDetail(id,tab){
       else{ const empty=state.team.indexOf(0); if(empty>=0){ state.team[empty]=id; toast("已加入出戰編隊"); } else{ state.team[4]=id; toast("已替換第5位隊員"); } }
       sfx("click"); saveState(); updateTopBar(); renderBattle(); renderChars(); closeModal();
     };
+  }else if(curTab==="story"){
+    $("btnPlayCharStory").onclick=()=>{ sfx("click"); startCharStory(id); };
   }else{
     document.querySelectorAll("[data-vkey]").forEach(el=>{
       el.onclick=()=>{
@@ -2768,16 +3187,16 @@ function autoBestTeam(silent){
   while(best.length<5) best.push(0);
   state.team=best;
   saveState(); updateTopBar(); renderBattle(); renderChars();
-  if(!silent){ sfx("up"); toast("已配置最強共鳴編隊！戰力 "+teamPower().toLocaleString()); }
+  if(!silent){ sfx("up"); toast("已配置最強共鳴編隊！戰力 "+fmtNum(teamPower())); }
 }
 
 function openTeamModal(){
   const ids=Object.keys(state.owned).map(Number).filter(id=>CMAP[id]);
   const syn=getTeamSynergies();
-  const html=`<div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin:0 34px 6px 0">
+  const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:0 38px 6px 0">
       <h3 style="margin:0">出戰編隊（最多5人）</h3>
-      <button class="mini-btn cyan" id="modalAutoTeamBtn">一鍵最強</button>
+      <button type="button" class="mini-btn cyan" id="modalAutoTeamBtn">一鍵最強</button>
     </div>
     <div class="synergy-row">${syn.syn.map(s=>`<span class="syn-tag">${s}</span>`).join("")||'<span class="syn-tag">搭配多職階可啟動共鳴</span>'}</div>
     <div class="team-strip" style="margin-bottom:10px">${state.team.map((id,idx)=>{
@@ -2786,7 +3205,7 @@ function openTeamModal(){
     }).join("")}</div>
     <div class="char-grid" style="margin-top:6px">${ids.map(id=>{
       const c=CMAP[id],inT=state.team.includes(id);
-      return `<div class="char-card rarity-${c.rarity}" data-pick="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag">${c.rarity}★</span>${inT?'<span class="c-team">出戰</span>':""}<div class="c-foot">${c.name}<div class="c-star">${c.role}</div></div></div>`;
+      return `<button type="button" class="char-card rarity-${c.rarity}" data-pick="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag">${c.rarity}★</span>${inT?'<span class="c-team">出戰</span>':""}<div class="c-foot">${c.name}<div class="c-star">${c.role}</div></div></button>`;
     }).join("")}</div>
   </div>`;
   openModal(html);
@@ -2802,7 +3221,124 @@ function openTeamModal(){
   });
 }
 
-/* ========== 作戰與虛數深淵（吃滿武器暴擊與回能＋5/10層送專武） ========== */
+/* ========== 大廳秘書動態卡關診斷系統 ========== */
+function buildDefeatDiagnosis(enemyPow){
+  const secId=state.secretary,sec=CMAP[secId]||CMAP[9];
+  const teamIds=state.team.filter(id=>id&&state.owned[id]&&CMAP[id]);
+  const ownedCnt=Object.keys(state.owned).length;
+  const items=[];
+
+  /* 1. 隊伍尚有空位 */
+  if(teamIds.length<Math.min(5,ownedCnt)){
+    items.push({
+      title:"出戰編隊還有空位未補滿",
+      desc:`目前只派了 ${teamIds.length} 人，還有閒置星靈可上陣啟動共鳴`,
+      btn:"一鍵編隊",btnCls:"cyan",
+      act:()=>{ autoBestTeam(false); renderBattle(); }
+    });
+  }
+  /* 2. 有武器未裝 */
+  if(hasEquipOpportunity()){
+    items.push({
+      title:"軍械庫有閒置武裝尚未配戴",
+      desc:"裝上武器可立刻提升戰力、暴擊率與必殺回能",
+      btn:"去配裝",btnCls:"purple",
+      act:()=>{ charMainTab="weapons"; switchView("char"); }
+    });
+  }
+  /* 3. 離線／掛機收益豐厚可領 */
+  if(state.idleGold>=250||state.idleDust>=50||state.idleGems>=10){
+    items.push({
+      title:`艦隊掛機收益可領（🪙${fmtNum(state.idleGold)}・✨${fmtNum(state.idleDust)}）`,
+      desc:"先領取累積的養成物資，立刻就能強化隊伍",
+      btn:"一鍵領取",btnCls:"green",
+      act:()=>{ $("btnClaimIdle").click(); switchView("battle"); }
+    });
+  }
+  /* 4. 出戰隊伍有角色目前資源夠升級 */
+  const upgCharId=teamIds.slice().sort((a,b)=>state.owned[a].level-state.owned[b].level).find(cid=>calcUpgradePlan(state.owned[cid].level,200,charGoldCost,charDustCost,1).canAfford);
+  if(upgCharId){
+    const c=CMAP[upgCharId],plan=calcUpgradePlan(state.owned[upgCharId].level,200,charGoldCost,charDustCost,"max");
+    items.push({
+      title:`${c.name} 可直接連升 +${plan.steps} 級`,
+      desc:`目前金幣與星塵充足，升級主力是最快的破關方式`,
+      btn:"去升級",btnCls:"",
+      act:()=>{ charMainTab="chars"; switchView("char"); openCharDetail(upgCharId,"info"); }
+    });
+  }
+  /* 5. 隊伍已裝備的武器可強化 */
+  const upgWid=teamIds.map(cid=>state.equipped[cid]).find(wid=>wid&&state.ownedWeapons[wid]&&calcUpgradePlan(state.ownedWeapons[wid].level,80,wepGoldCost,wepDustCost,1).canAfford);
+  if(upgWid){
+    const w=WMAP[upgWid];
+    items.push({
+      title:`武裝「${w.name}」目前資源足夠強化`,
+      desc:"強化已裝備的武器可同步拉高單體與全隊戰力",
+      btn:"強化武器",btnCls:"cyan",
+      act:()=>{ charMainTab="weapons"; switchView("char"); openWeaponDetail(upgWid); }
+    });
+  }
+  /* 6. 保底接近或可抽卡／自選可領 */
+  if(canClaimNovice5()){
+    items.push({
+      title:"新手 30 抽已完成，自選 5★ 尚未領取！",
+      desc:"立刻免費領一位 5★ 主力入隊，戰力會瞬間大漲",
+      btn:"去領5★",btnCls:"",
+      act:()=>{ currentPool="novice"; switchView("wish"); }
+    });
+  }else if(state.pools.limited.pity5>=68&&calcWishCost("limited",1).canAfford){
+    items.push({
+      title:`限定池已墊 ${state.pools.limited.pity5} 抽，接近 5★ 保底`,
+      desc:"只差幾抽就進入 5★ 軟保底區間，有機會補進強力主力",
+      btn:"去祈願",btnCls:"purple",
+      act:()=>{ currentPool="limited"; switchView("wish"); }
+    });
+  }else if(calcWishCost(currentPool,10).canAfford){
+    items.push({
+      title:"目前資源足夠進行一次十連招募",
+      desc:"招募新星靈或提升命座與武裝精煉，可同時觸發圖鑑加成",
+      btn:"去祈願",btnCls:"purple",
+      act:()=>{ switchView("wish"); }
+    });
+  }
+  /* 7. 兜底建議：掃蕩／每日福利／短篇拿原石 */
+  if(items.length<2){
+    const gap=Math.max(0,enemyPow-teamPower());
+    if((state.daily.sweepUsed||0)<5&&state.clearedStage>=1){
+      items.push({
+        title:`戰力尚落後約 ${fmtNum(gap)}，先掃蕩累積素材`,
+        desc:`今日還剩 ${5-(state.daily.sweepUsed||0)} 次掃蕩，可快速取得金幣與星塵`,
+        btn:"去掃蕩",btnCls:"cyan",
+        act:()=>{ battleTab="main"; switchView("battle"); }
+      });
+    }
+    if(getClaimableQuests().length>0||state.lastSigninDate!==todayStr()){
+      items.push({
+        title:"福利頁還有未領取的簽到或每日獎勵",
+        desc:"領完原石、金幣與星塵後再回來挑戰吧",
+        btn:"領福利",btnCls:"green",
+        act:()=>{ welfareTab="daily"; switchView("welfare"); }
+      });
+    }
+  }
+  if(!items.length){
+    items.push({
+      title:"先閱讀角色短篇或主線檔案領取原石",
+      desc:"每位星靈個人短篇首通皆贈送 ✦120 與好感度加成",
+      btn:"看短篇",btnCls:"cyan",
+      act:()=>{ charMainTab="chars"; switchView("char"); openCharDetail(secId,"story"); }
+    });
+  }
+
+  let opener="別氣餒，老闆！我幫你檢查過隊伍狀態了，先處理這幾項很快就能打贏：";
+  if(secId===9) opener="沒關係喔，親愛的老闆♪ 我剛幫你看了戰報，只要先做這幾件事，下一次一定能華麗反擊：";
+  else if(secId===6) opener="戰敗數據解析完畢。優先處理以下項目，下回合勝率將大幅提升：";
+  else if(secId===12) opener="哎呀，真可惜呢小白鼠……不過只要補齊這幾個缺口，就能漂亮地反咬回去喔：";
+  else if(sec.gender==="M") opener="別硬拚，老闆。戰局我都看在眼裡，先照這幾個方向補強再打吧：";
+
+  return {sec,opener,items:items.slice(0,3)};
+}
+
+/* ========== 作戰與虛數深淵 ========== */
 let battleTab="main",battleTimer=null,battleBusy=false;
 function clearBattle(){ if(battleTimer){ clearInterval(battleTimer); battleTimer=null; } battleBusy=false; }
 
@@ -2827,34 +3363,12 @@ function abyssReward(floor){
 }
 
 function bossSvgHtml(isAbyss){
-  const c1=isAbyss?"#c47dff":"#ff5277";
-  const c2=isAbyss?"#5ce1ff":"#ffd866";
-  const core=isAbyss?"#2a0d4d":"#420c22";
+  const c1=isAbyss?"#c47dff":"#ff5277",c2=isAbyss?"#5ce1ff":"#ffd866",core=isAbyss?"#2a0d4d":"#420c22";
   return `<svg class="boss-svg" viewBox="0 0 200 200" fill="none">
-    <defs>
-      <radialGradient id="bCoreG" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="35%" stop-color="${c1}"/>
-        <stop offset="100%" stop-color="${core}"/>
-      </radialGradient>
-    </defs>
-    <g class="boss-ring-a">
-      <circle cx="100" cy="100" r="84" stroke="${c1}" stroke-width="2" stroke-dasharray="14 8" opacity=".8"/>
-      <polygon points="100,12 110,30 90,30" fill="${c2}"/>
-      <polygon points="100,188 110,170 90,170" fill="${c2}"/>
-      <polygon points="12,100 30,110 30,90" fill="${c2}"/>
-      <polygon points="188,100 170,110 170,90" fill="${c2}"/>
-    </g>
-    <g class="boss-ring-b">
-      <polygon points="100,26 164,63 164,137 100,174 36,137 36,63" stroke="${c2}" stroke-width="1.8" opacity=".75"/>
-      <circle cx="100" cy="100" r="62" stroke="${c1}" stroke-width="3" stroke-dasharray="4 7" opacity=".85"/>
-    </g>
-    <g class="boss-eye">
-      <polygon points="100,46 142,100 100,154 58,100" fill="url(#bCoreG)" stroke="#fff" stroke-width="2.2"/>
-      <path d="M68 100 Q100 72 132 100 Q100 128 68 100 Z" fill="#090612" stroke="${c2}" stroke-width="2"/>
-      <ellipse cx="100" cy="100" rx="9" ry="15" fill="${c1}"/>
-      <circle cx="100" cy="96" r="3.5" fill="#fff"/>
-    </g>
+    <defs><radialGradient id="bCoreG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="${c1}"/><stop offset="100%" stop-color="${core}"/></radialGradient></defs>
+    <g class="boss-ring-a"><circle cx="100" cy="100" r="84" stroke="${c1}" stroke-width="2" stroke-dasharray="14 8" opacity=".8"/><polygon points="100,12 110,30 90,30" fill="${c2}"/><polygon points="100,188 110,170 90,170" fill="${c2}"/><polygon points="12,100 30,110 30,90" fill="${c2}"/><polygon points="188,100 170,110 170,90" fill="${c2}"/></g>
+    <g class="boss-ring-b"><polygon points="100,26 164,63 164,137 100,174 36,137 36,63" stroke="${c2}" stroke-width="1.8" opacity=".75"/><circle cx="100" cy="100" r="62" stroke="${c1}" stroke-width="3" stroke-dasharray="4 7" opacity=".85"/></g>
+    <g class="boss-eye"><polygon points="100,46 142,100 100,154 58,100" fill="url(#bCoreG)" stroke="#fff" stroke-width="2.2"/><path d="M68 100 Q100 72 132 100 Q100 128 68 100 Z" fill="#090612" stroke="${c2}" stroke-width="2"/><ellipse cx="100" cy="100" rx="9" ry="15" fill="${c1}"/><circle cx="100" cy="96" r="3.5" fill="#fff"/></g>
   </svg>`;
 }
 
@@ -2865,12 +3379,12 @@ function renderBattle(){
 
   $("battleStageTitle").textContent="裂隙作戰 1-"+state.stage;
   $("battleStageSub").textContent=`已通關 ${state.clearedStage} 關`;
-  $("teamPowerTxt").textContent=teamPower().toLocaleString();
-  $("enemyPowerTxt").textContent=enemyPower(state.stage).toLocaleString();
-  $("idleGold").textContent=Math.floor(state.idleGold);
-  $("idleDust").textContent=Math.floor(state.idleDust);
-  $("idleGems").textContent=Math.floor(state.idleGems);
-  $("curGoldDust").textContent=`持有：🪙${Math.floor(state.gold).toLocaleString()} ｜ ✨${Math.floor(state.dust).toLocaleString()}`;
+  $("teamPowerTxt").textContent=fmtNum(teamPower());
+  $("enemyPowerTxt").textContent=fmtNum(enemyPower(state.stage));
+  $("idleGold").textContent=fmtNum(state.idleGold);
+  $("idleDust").textContent=fmtNum(state.idleDust);
+  $("idleGems").textContent=fmtNum(state.idleGems);
+  $("curGoldDust").textContent=`持有：🪙${fmtNum(state.gold)} ｜ ✨${fmtNum(state.dust)}`;
   const sweepLeft=Math.max(0,5-(state.daily.sweepUsed||0));
   $("sweepLeftTxt").textContent=`今日剩餘 ${sweepLeft} 次`;
 
@@ -2899,7 +3413,7 @@ function renderBattle(){
   $("storyProgressTxt").textContent=`${doneCnt}/${STORY_CHAPTERS.length}`;
   sl.innerHTML=STORY_CHAPTERS.map(ch=>{
     const ok=state.stage>=ch.stage,done=!!state.storyDone[ch.id];
-    return `<div class="story-list-item"><div><b>${ch.title}</b><small>進度 1-${ch.stage} 解鎖 ｜ 獎勵 ✦${ch.reward.gems} 🎀${ch.reward.fate}</small></div><button class="mini-btn ${ok?"":"disabled"}" data-bstory="${ch.id}">${done?"重溫":"開始"}</button></div>`;
+    return `<div class="story-list-item"><div><b>${ch.title}</b><small>進度 1-${ch.stage} 解鎖 ｜ 獎勵 ✦${ch.reward.gems} 🎀${ch.reward.fate}</small></div><button type="button" class="mini-btn ${ok?"":"disabled"}" data-bstory="${ch.id}">${done?"重溫":"播放"}</button></div>`;
   }).join("");
   sl.querySelectorAll("[data-bstory]").forEach(btn=>{
     btn.onclick=()=>{
@@ -2914,8 +3428,8 @@ function renderBattle(){
   const rw=abyssReward(nextFloor);
   $("abyssFloorTitle").textContent=`🌀 虛數深淵・第 ${nextFloor} 層${nextFloor%5===0?"【魔王】":""}`;
   $("abyssBestTxt").textContent=`最高通關：${state.abyssBest} 層`;
-  $("abyssTeamPower").textContent=teamPower().toLocaleString();
-  $("abyssEnemyPower").textContent=abyssEnemyPower(nextFloor).toLocaleString();
+  $("abyssTeamPower").textContent=fmtNum(teamPower());
+  $("abyssEnemyPower").textContent=fmtNum(abyssEnemyPower(nextFloor));
   $("abyssRewardPreview").textContent=`首通獎勵：✦${rw.gems} ｜ ✨星輝 ${rw.starglitter}${rw.fate?` ｜ 🎀糾纏 ${rw.fate}`:""}${rw.weaponId?` ｜ ⚔${WMAP[rw.weaponId].name}`:""}`;
 
   const milestones=[5,10,15,20,30];
@@ -2938,7 +3452,7 @@ $("btnClaimIdle").onclick=()=>{
   if(g<=0&&d<=0&&gm<=0){ toast("尚無可領取收益"); return; }
   state.gold+=g; state.dust+=d; state.gems+=gm;
   state.idleGold-=g; state.idleDust-=d; state.idleGems-=gm;
-  sfx("up"); saveState(); updateTopBar(); renderBattle(); renderChars(); toast(`已領取 🪙${g} ✨${d} ✦${gm}`);
+  sfx("up"); saveState(); updateTopBar(); renderBattle(); renderChars(); toast(`已領取 🪙${fmtNum(g)} ✨${fmtNum(d)} ✦${fmtNum(gm)}`);
 };
 $("btnStartBattle").onclick=()=>{
   if(battleBusy) return;
@@ -2961,13 +3475,13 @@ $("btnQuickSweep").onclick=()=>{
     state.clearedStage=Math.max(state.clearedStage,prev);
     if(state.stage<50) state.stage++;
     addExp(35); sfx("up"); saveState(); updateTopBar(); renderBattle(); renderWelfare();
-    toast(`戰力碾壓直通 1-${prev}！獲得 🪙${rg} ✨${rd} ✦${rm}`);
+    toast(`戰力碾壓直通 1-${prev}！獲得 🪙${fmtNum(rg)} ✨${fmtNum(rd)} ✦${rm}`);
   }else{
     const lv=state.clearedStage;
     const rg=260+lv*65,rd=65+lv*16,rm=20+lv*3;
     state.gold+=rg; state.dust+=rd; state.gems+=rm;
     addExp(25); sfx("up"); saveState(); updateTopBar(); renderBattle(); renderWelfare();
-    toast(`掃蕩 1-${lv} 完成！獲得 🪙${rg} ✨${rd} ✦${rm}`);
+    toast(`掃蕩 1-${lv} 完成！獲得 🪙${fmtNum(rg)} ✨${fmtNum(rd)} ✦${rm}`);
   }
 };
 
@@ -2994,16 +3508,16 @@ function runBattle(mode){
     <div class="b-top">
       <span>${isAbyss?`🌀 虛數深淵・第 ${curLv} 層`:`⚔ 裂隙作戰 1-${curLv}`}</span>
       <div class="b-ctrl-row">
-        <button class="story-skip ${state.battleSpeed===2?"on":""}" id="bSpeedBtn">${state.battleSpeed}x 倍速</button>
-        <button class="story-skip ${state.autoUlt?"on":""}" id="bAutoBtn">自動大招</button>
-        <button class="story-skip" id="battleSkip">跳過</button>
+        <button type="button" class="story-skip ${state.battleSpeed===2?"on":""}" id="bSpeedBtn">${state.battleSpeed}x 倍速</button>
+        <button type="button" class="story-skip ${state.autoUlt?"on":""}" id="bAutoBtn">自動大招</button>
+        <button type="button" class="story-skip" id="battleSkip">跳過</button>
       </div>
     </div>
     <div class="b-enemy" id="bEnemyWrap">
       <div class="boss-core-wrap" id="bossOrb">${bossSvgHtml(isAbyss)}</div>
-      <div style="margin-top:6px;font-size:12px;color:#ffd0dc;font-weight:800">${isAbyss?`深淵侵蝕領主・第 ${curLv} 層`:`四級侵蝕體・星淵晶核`} ｜ 戰力 ${enemyPow.toLocaleString()}</div>
+      <div style="margin-top:6px;font-size:12px;color:#ffd0dc;font-weight:800">${isAbyss?`深淵侵蝕領主・第 ${curLv} 層`:`四級侵蝕體・星淵晶核`} ｜ 戰力 ${fmtNum(enemyPow)}</div>
       <div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div>
-      <div style="font-size:10.5px;color:#ffb4c7;margin-top:3px" id="bossHpTxt">${bossHp.toLocaleString()} / ${bossMaxHp.toLocaleString()}</div>
+      <div style="font-size:10.5px;color:#ffb4c7;margin-top:3px" id="bossHpTxt">${fmtNum(bossHp)} / ${fmtNum(bossMaxHp)}</div>
     </div>
     <div>
       <div class="b-hud-bars">
@@ -3013,7 +3527,7 @@ function runBattle(mode){
         <div class="hp-bar" style="width:100%;height:7px;margin-top:4px"><div class="hp-fill energy" id="ultFill" style="width:35%"></div></div>
       </div>
       <div class="b-ult-bar">
-        <button class="b-ult-btn" id="btnCastUlt">⚡ 星能充能中 (35%)</button>
+        <button type="button" class="b-ult-btn" id="btnCastUlt">⚡ 星能充能中 (35%)</button>
       </div>
       <div class="b-team-row">${teamIds.map(id=>`<div class="b-unit" id="bunit_${id}"><img src="${id}.jpg" onerror="imgErr(this,${id})" alt=""></div>`).join("")}</div>
       <div class="b-log" id="battleLog">科芬艦隊部署完畢！${syn.syn.length?"共鳴："+syn.syn.join("、"):""}</div>
@@ -3031,7 +3545,7 @@ function runBattle(mode){
   }
   function updateHud(){
     bossFill.style.width=Math.max(0,bossHp/bossMaxHp*100)+"%";
-    $("bossHpTxt").textContent=`${Math.max(0,Math.floor(bossHp)).toLocaleString()} / ${bossMaxHp.toLocaleString()}`;
+    $("bossHpTxt").textContent=`${fmtNum(Math.max(0,bossHp))} / ${fmtNum(bossMaxHp)}`;
     allyFill.style.width=Math.max(0,allyHp/allyMaxHp*100)+"%";
     $("allyHpTxt").textContent=Math.max(0,Math.round(allyHp/allyMaxHp*100))+"%";
     ultFill.style.width=Math.min(100,energy)+"%";
@@ -3054,8 +3568,8 @@ function runBattle(mode){
     cut.innerHTML=`<img src="${aceId}.jpg" onerror="imgErr(this,${aceId})" alt=""><div class="skill-banner">${c.name} ｜ ${c.skill}</div><div style="font-size:12px;color:#e4ecff;padding:0 18px;text-align:center">「${c.voices.ult}」</div>`;
     ov.appendChild(cut);
     sfx("ult"); speakChar(aceId,c.voices.ult,null,"ult");
-    popNum("-"+ultDmg.toLocaleString()+" 暴擊！","crit");
-    logEl.innerHTML=`<span style="color:var(--gold)">★ ${c.name} 施放必殺【${c.skill}】，造成 ${ultDmg.toLocaleString()} 巨額傷害！</span><br>${logEl.innerHTML}`;
+    popNum("-"+fmtNum(ultDmg)+" 暴擊！","crit");
+    logEl.innerHTML=`<span style="color:var(--gold)">★ ${c.name} 施放必殺【${c.skill}】，造成 ${fmtNum(ultDmg)} 巨額傷害！</span><br>${logEl.innerHTML}`;
     updateHud();
     setTimeout(()=>{
       cut.remove(); ultPaused=false;
@@ -3083,6 +3597,10 @@ function runBattle(mode){
     finish(win);
   }
 
+  function closeBattleOverlay(){
+    stopSpeak(); ov.classList.remove("show"); ov.innerHTML=""; clearBattle(); renderBattle();
+  }
+
   function finish(winFlag){
     if(settled) return; settled=true; ultPaused=false; clearBattle();
     const isWin=!!winFlag;
@@ -3102,7 +3620,7 @@ function runBattle(mode){
           const gW=grantWeapon(rw.weaponId,false);
           chips.push(`⚔ ${gW.name} (${gW.isNew?"新獲得":`R${gW.refineLv}`})`);
         }
-        chips.push(`✧ 星塵 +${rw.dust}`,`🪙 金幣 +${rw.gold}`);
+        chips.push(`✧ 星塵 +${fmtNum(rw.dust)}`,`🪙 金幣 +${fmtNum(rw.gold)}`);
       }else{
         const rg=340+curLv*85,rd=85+curLv*22,rm=45+curLv*6;
         state.gold+=rg; state.dust+=rd; state.gems+=rm;
@@ -3110,7 +3628,7 @@ function runBattle(mode){
         if(state.stage<50) state.stage++;
         state.daily.battle=(state.daily.battle||0)+1;
         addExp(65);
-        chips.push(`✦ 原石 +${rm}`,`🪙 金幣 +${rg}`,`✨ 星塵 +${rd}`,`經驗 +65`);
+        chips.push(`✦ 原石 +${rm}`,`🪙 金幣 +${fmtNum(rg)}`,`✨ 星塵 +${fmtNum(rd)}`,`經驗 +65`);
       }
       saveState(); updateTopBar(); renderWelfare(); renderChars();
       speakChar(aceId,CMAP[aceId].voices.win,null,"win");
@@ -3123,20 +3641,42 @@ function runBattle(mode){
         <p style="font-size:11.5px;color:#ffe484;margin:4px 0 8px">MVP ${CMAP[aceId].name}：「${CMAP[aceId].voices.win}」</p>
         <div class="reward-chips">${chips.map(c=>`<span class="reward-chip">${c}</span>`).join("")}</div>
         <div style="display:grid;grid-template-columns:${canContinue?"1fr 1fr":"1fr"};gap:8px">
-          ${canContinue?`<button class="btn ${isAbyss?"btn-purple":"btn-cyan"}" id="battleNextBtn">${nextLabel}</button>`:""}
-          <button class="btn btn-gold" id="battleCloseBtn">返回指揮部</button>
+          ${canContinue?`<button type="button" class="btn ${isAbyss?"btn-purple":"btn-cyan"}" id="battleNextBtn">${nextLabel}</button>`:""}
+          <button type="button" class="btn btn-gold" id="battleCloseBtn">返回指揮部</button>
         </div>
       </div>`;
       const nxt=$("battleNextBtn");
       if(nxt) nxt.onclick=()=>{ stopSpeak(); clearBattle(); runBattle(mode); };
+      $("battleCloseBtn").onclick=closeBattleOverlay;
     }else{
-      ov.innerHTML=`<div style="margin:auto;text-align:center;max-width:340px;width:100%">
-        <div style="font-size:28px;font-weight:900;color:#ff6b8a">作戰失利</div>
-        <p style="font-size:13px;color:#dce5ff;line-height:1.6">侵蝕強度過高！建議強化星靈等級、到「武器裝備庫」配戴並強化武裝，再前來挑戰。</p>
-        <button class="btn btn-gold" id="battleCloseBtn" style="width:100%;margin-top:14px">返回整頓編隊</button>
+      /* 由目前大廳秘書給出動態情境診斷與快捷跳轉 */
+      const diag=buildDefeatDiagnosis(enemyPow);
+      ov.innerHTML=`<div style="margin:auto;text-align:center;max-width:370px;width:100%">
+        <div style="font-size:26px;font-weight:900;color:#ff6b8a;letter-spacing:1px">作戰受挫</div>
+        <div style="font-size:11.5px;color:#b8c8eb;margin-top:3px">我方戰力 ${fmtNum(power)} ｜ 敵方戰力 ${fmtNum(enemyPow)}</div>
+        <div class="diag-card">
+          <div class="diag-head">
+            <img src="${diag.sec.id}.jpg" onerror="imgErr(this,${diag.sec.id})" alt="${diag.sec.name}">
+            <div>
+              <b>秘書 ${diag.sec.name} 的戰術建議</b>
+              <p>「${diag.opener}」</p>
+            </div>
+          </div>
+          <div class="diag-list">
+            ${diag.items.map((it,idx)=>`<div class="diag-item"><div><b>${it.title}</b><small>${it.desc}</small></div><button type="button" class="mini-btn ${it.btnCls||""}" data-diag="${idx}">${it.btn}</button></div>`).join("")}
+          </div>
+        </div>
+        <button type="button" class="btn btn-dark" id="battleCloseBtn" style="width:100%">返回指揮部</button>
       </div>`;
+      ov.querySelectorAll("[data-diag]").forEach(btn=>{
+        btn.onclick=()=>{
+          const it=diag.items[Number(btn.dataset.diag)];
+          closeBattleOverlay();
+          if(it&&typeof it.act==="function") it.act();
+        };
+      });
+      $("battleCloseBtn").onclick=closeBattleOverlay;
     }
-    $("battleCloseBtn").onclick=()=>{ stopSpeak(); ov.classList.remove("show"); ov.innerHTML=""; clearBattle(); renderBattle(); };
   }
 
   function step(){
@@ -3153,8 +3693,8 @@ function runBattle(mode){
     const orb=$("bossOrb");
     if(orb){ orb.classList.add("hit"); setTimeout(()=>orb.classList.remove("hit"),120); }
     sfx("hit");
-    popNum("-"+dmg.toLocaleString()+(isCrit?"!":""),isCrit?"crit":"");
-    logEl.innerHTML=`回合 ${round}：${c.name} 攻擊造成 ${dmg.toLocaleString()} 傷害。<br>${logEl.innerHTML}`;
+    popNum("-"+fmtNum(dmg)+(isCrit?"!":""),isCrit?"crit":"");
+    logEl.innerHTML=`回合 ${round}：${c.name} 攻擊造成 ${fmtNum(dmg)} 傷害。<br>${logEl.innerHTML}`;
 
     if(bossHp<=0){ updateHud(); finish(true); return; }
 
@@ -3163,8 +3703,8 @@ function runBattle(mode){
     if(syn.healTurn>0&&round%2===0&&allyHp>0){
       const heal=Math.floor(allyMaxHp*syn.healTurn);
       allyHp=Math.min(allyMaxHp,allyHp+heal);
-      popNum("+"+heal.toLocaleString(),"heal");
-      logEl.innerHTML=`<span style="color:var(--green)">生機共振觸發，全隊回復 ${heal.toLocaleString()} 生命。</span><br>${logEl.innerHTML}`;
+      popNum("+"+fmtNum(heal),"heal");
+      logEl.innerHTML=`<span style="color:var(--green)">生機共振觸發，全隊回復 ${fmtNum(heal)} 生命。</span><br>${logEl.innerHTML}`;
     }
     updateHud();
     if(allyHp<=0){ finish(false); return; }
@@ -3192,7 +3732,7 @@ function runBattle(mode){
   restartLoop();
 }
 
-/* ========== 福利（七日簽到＋每日任務＋純免儲值免費資源兌換所） ========== */
+/* ========== 福利（七日簽到＋每日任務一鍵領取全部＋免費兌換所） ========== */
 const SIGNIN_REWARDS=[
   {label:"原石×200",gems:200},{label:"糾纏×1",fate:1},{label:"星塵×300",dust:300},
   {label:"金幣×6000",gold:6000},{label:"原石×500",gems:500},{label:"相遇×2",acq:2},
@@ -3205,8 +3745,8 @@ const FREE_SUPPLY=[
   {id:"s_ga",name:"🔵 相遇之緣 ×1",desc:"新手特惠與常駐池專用",costKey:"gems",cost:160,costTxt:"160 原石",btn:"cyan",give:()=>{ state.acq++; return "獲得 相遇之緣 ×1"; }},
   {id:"s_sf",name:"🎀 糾纏之緣 ×1",desc:"使用抽卡回饋星輝兌換",costKey:"starglitter",cost:5,costTxt:"5 星輝",btn:"purple",give:()=>{ state.fate++; return "獲得 糾纏之緣 ×1"; }},
   {id:"s_sa",name:"🔵 相遇之緣 ×1",desc:"使用抽卡回饋星輝兌換",costKey:"starglitter",cost:5,costTxt:"5 星輝",btn:"purple",give:()=>{ state.acq++; return "獲得 相遇之緣 ×1"; }},
-  {id:"s_dp",name:"🪙 金幣×6000 + ✨星塵×150",desc:"強化星靈與武裝必備資源",costKey:"stardust",cost:45,costTxt:"45 祈願星塵",btn:"",give:()=>{ state.gold+=6000; state.dust+=150; return "獲得 🪙6000 + ✨150"; }},
-  {id:"s_gd",name:"✨ 強化星塵 ×120",desc:"將充裕金幣轉化為強化星塵",costKey:"gold",cost:6000,costTxt:"6000 金幣",btn:"",give:()=>{ state.dust+=120; return "獲得 強化星塵 ×120"; }},
+  {id:"s_dp",name:"🪙 金幣×6K + ✨星塵×150",desc:"強化星靈與武裝必備資源",costKey:"stardust",cost:45,costTxt:"45 祈願星塵",btn:"",give:()=>{ state.gold+=6000; state.dust+=150; return "獲得 🪙6K + ✨150"; }},
+  {id:"s_gd",name:"✨ 強化星塵 ×120",desc:"將充裕金幣轉化為強化星塵",costKey:"gold",cost:6000,costTxt:"6K 金幣",btn:"",give:()=>{ state.dust+=120; return "獲得 強化星塵 ×120"; }},
   {id:"s_w7",name:"⚔ 4★ 虛數破曉雙刃",desc:"高階輸出雙刃（已持有則自動精煉 R+1）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w7",false); return `虛數破曉雙刃：${r.status}`; }},
   {id:"s_w8",name:"🛡 4★ 科芬守護神盾",desc:"大幅強化生命與必殺回能（重複精煉）",costKey:"stardust",cost:90,costTxt:"90 祈願星塵",btn:"purple",give:()=>{ const r=grantWeapon("w8",false); return `科芬守護神盾：${r.status}`; }},
   {id:"s_w9",name:"✨ 5★ 星河詠嘆權杖",desc:"頂級輸出暴擊回能專武（重複精煉）",costKey:"starglitter",cost:25,costTxt:"25 星輝",btn:"",give:()=>{ const r=grantWeapon("w9",false); return `星河詠嘆權杖：${r.status}`; }},
@@ -3217,6 +3757,30 @@ document.querySelectorAll("#welfareTabs button").forEach(b=>{
   b.onclick=()=>{ welfareTab=b.dataset.wtab; sfx("click"); renderWelfare(); };
 });
 
+function claimQuestList(list){
+  if(!list.length) return;
+  const sum={gems:0,fate:0,acq:0,dust:0,gold:0};
+  list.forEach(q=>{
+    state.daily.claimed[q.claimedKey]=true;
+    if(q.reward.gems){ state.gems+=q.reward.gems; sum.gems+=q.reward.gems; }
+    if(q.reward.fate){ state.fate+=q.reward.fate; sum.fate+=q.reward.fate; }
+    if(q.reward.acq){ state.acq+=q.reward.acq; sum.acq+=q.reward.acq; }
+    if(q.reward.dust){ state.dust+=q.reward.dust; sum.dust+=q.reward.dust; }
+    if(q.reward.gold){ state.gold+=q.reward.gold; sum.gold+=q.reward.gold; }
+    addExp(22);
+  });
+  const parts=[];
+  if(sum.gems) parts.push(`✦${fmtNum(sum.gems)}`);
+  if(sum.fate) parts.push(`🎀${sum.fate}`);
+  if(sum.acq) parts.push(`🔵${sum.acq}`);
+  if(sum.dust) parts.push(`✨${fmtNum(sum.dust)}`);
+  if(sum.gold) parts.push(`🪙${fmtNum(sum.gold)}`);
+  sfx("up"); saveState(); updateTopBar(); renderWelfare();
+  toast(`已領取 ${list.length} 項任務：${parts.join(" ")}`);
+}
+
+$("btnClaimAllQuests").onclick=()=>claimQuestList(getClaimableQuests());
+
 function renderWelfare(){
   document.querySelectorAll("#welfareTabs button").forEach(b=>b.classList.toggle("active",b.dataset.wtab===welfareTab));
   $("welfareTabDaily").style.display=welfareTab==="daily"?"block":"none";
@@ -3226,9 +3790,7 @@ function renderWelfare(){
   const signed=state.lastSigninDate===todayStr();
   const nextDay=signed?state.signinCount:(state.signinCount%7)+1;
   SIGNIN_REWARDS.forEach((r,i)=>{
-    const day=i+1;
-    const done=day<=state.signinCount;
-    const today=!signed&&day===nextDay;
+    const day=i+1,done=day<=state.signinCount,today=!signed&&day===nextDay;
     const d=document.createElement("div");
     d.className="sign-day"+(day===7?" day7":"")+(done?" done":"")+(today?" today":"");
     d.innerHTML=`<b>第${day}天</b>${r.label}${done?"<br>✓":""}`;
@@ -3238,12 +3800,23 @@ function renderWelfare(){
   $("btnSignin").disabled=signed;
   $("btnSignin").textContent=signed?"今日已完成簽到":"領取今日簽到獎勵";
 
+  const claimable=getClaimableQuests();
+  const allBtn=$("btnClaimAllQuests");
+  if(claimable.length>0){
+    allBtn.style.display="inline-block";
+    allBtn.textContent=`領取全部（${claimable.length}）`;
+    $("dailyResetHint").style.display="none";
+  }else{
+    allBtn.style.display="none";
+    $("dailyResetHint").style.display="inline";
+  }
+
   const ql=$("questList"); ql.innerHTML="";
   DAILY_QUESTS.forEach(q=>{
     const cur=Math.min(q.target,state.daily[q.key]||0),claimed=!!state.daily.claimed[q.claimedKey],can=cur>=q.target&&!claimed;
-    const rt=Object.entries(q.reward).map(([k,v])=>k==="gems"?`✦${v}`:k==="fate"?`🎀${v}`:k==="acq"?`🔵${v}`:k==="dust"?`✨${v}`:`🪙${v}`).join(" ");
+    const rt=Object.entries(q.reward).map(([k,v])=>k==="gems"?`✦${v}`:k==="fate"?`🎀${v}`:k==="acq"?`🔵${v}`:k==="dust"?`✨${v}`:`🪙${fmtNum(v)}`).join(" ");
     const d=document.createElement("div"); d.className="quest-item";
-    d.innerHTML=`<div><b>${q.label}</b><small>進度 ${cur}/${q.target} ｜ 獎勵 ${rt}</small></div><button class="mini-btn ${can?"":"disabled"}" data-q="${q.claimedKey}">${claimed?"已領取":can?"領取":"未完成"}</button>`;
+    d.innerHTML=`<div><b>${q.label}</b><small>進度 ${cur}/${q.target} ｜ 獎勵 ${rt}</small></div><button type="button" class="mini-btn ${can?"":"disabled"}" data-q="${q.claimedKey}">${claimed?"已領取":can?"領取":"未完成"}</button>`;
     ql.appendChild(d);
   });
   ql.querySelectorAll("[data-q]").forEach(btn=>{
@@ -3251,27 +3824,21 @@ function renderWelfare(){
       const q=DAILY_QUESTS.find(x=>x.claimedKey===btn.dataset.q);
       if(!q||state.daily.claimed[q.claimedKey]) return;
       if((state.daily[q.key]||0)<q.target){ toast("尚未達成目標"); return; }
-      state.daily.claimed[q.claimedKey]=true;
-      if(q.reward.gems) state.gems+=q.reward.gems;
-      if(q.reward.fate) state.fate+=q.reward.fate;
-      if(q.reward.acq) state.acq+=q.reward.acq;
-      if(q.reward.dust) state.dust+=q.reward.dust;
-      if(q.reward.gold) state.gold+=q.reward.gold;
-      addExp(22); sfx("up"); saveState(); updateTopBar(); renderWelfare(); toast("已領取每日任務獎勵");
+      claimQuestList([q]);
     };
   });
 
-  /* 免費資源兌換所 */
   const sl=$("supplyList");
   sl.innerHTML=`<div class="res-strip" style="margin-bottom:8px"><span>✨星輝 <b>${state.starglitter}</b></span><span>✧祈願星塵 <b style="color:var(--cyan)">${state.stardust}</b></span><span>🪙金幣 <b>${fmtNum(state.gold)}</b></span></div>`+FREE_SUPPLY.map(item=>{
-    const ok=(state[item.costKey]||0)>=item.cost;
-    return `<div class="quest-item"><div><b>${item.name}</b><small>${item.desc}</small></div><button class="mini-btn ${item.btn} ${ok?"":"disabled"}" data-sup="${item.id}">${item.costTxt}</button></div>`;
+    const have=state[item.costKey]||0,ok=have>=item.cost;
+    const deficitTxt=ok?item.costTxt:`缺 ${fmtNum(item.cost-have)}`;
+    return `<div class="quest-item"><div><b>${item.name}</b><small>${item.desc}</small></div><button type="button" class="mini-btn ${item.btn} ${ok?"":"disabled"}" data-sup="${item.id}">${deficitTxt}</button></div>`;
   }).join("");
   sl.querySelectorAll("[data-sup]").forEach(btn=>{
     btn.onclick=()=>{
       const item=FREE_SUPPLY.find(x=>x.id===btn.dataset.sup);
       if(!item) return;
-      if((state[item.costKey]||0)<item.cost){ toast("資源不足"); sfx("hit"); return; }
+      if((state[item.costKey]||0)<item.cost){ toast(`資源不足（需 ${item.costTxt}）`); sfx("hit"); return; }
       state[item.costKey]-=item.cost;
       const msg=item.give();
       sfx("up"); saveState(); updateTopBar(); renderWelfare(); renderChars(); renderWish();
@@ -3306,7 +3873,7 @@ $("btnRedeem").onclick=()=>{
   sfx("up"); saveState(); updateTopBar(); renderWelfare(); toast("兌換碼領取成功！");
 };
 
-/* ========== 獨立星域排行榜（綜合戰力榜／虛數深淵榜） ========== */
+/* ========== 獨立星域排行榜 ========== */
 const AI_NAMES=["希爾德・科芬","柳美娜","周時雲","李秀妍","星河觀測官","銀翼指揮官","紫雷特勤","薪炎先鋒","天元騎士","深淵學者","黃金歌姬","青蓮劍客","櫻落巫女","芙莉蓮","菲倫","早坂愛","蕾姆"];
 function myScore(){
   return Math.floor(teamPower()*2 + state.clearedStage*2400 + state.abyssBest*3200 + Object.keys(state.owned).length*1800 + Object.keys(state.ownedWeapons).length*900);
@@ -3355,7 +3922,7 @@ async function renderRank(){
 
   $("rankTitleTxt").textContent="🏆 星域特遣綜合榜";
   const curSc=Math.max(state.bestScore||0,myScore());
-  $("rankMySummary").textContent=`目前綜合評分：${curSc.toLocaleString()}（戰力＋主線＋深淵＋圖鑑與武裝）`;
+  $("rankMySummary").textContent=`目前綜合評分：${fmtNum(curSc)}（戰力＋主線＋深淵＋圖鑑與武裝）`;
   let rows=[];
   if(SUPABASE_URL&&SUPABASE_KEY){
     try{ const res=await sbFetch("/rest/v1/leaderboard?select=name,score&order=score.desc&limit=50"); rows=await res.json(); rows=(rows||[]).map(r=>({name:r.name,score:r.score,me:r.name===state.playerName})); }catch(e){ rows=[]; }
@@ -3368,31 +3935,55 @@ async function renderRank(){
   }
   el.innerHTML=rows.map((r,i)=>{
     const topCls=i===0?" top1":i===1?" top2":i===2?" top3":"";
-    return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${String(r.name||"未知").replace(/</g,"&lt;")}</div><div class="sc">${Number(r.score||0).toLocaleString()}</div></div>`;
+    return `<div class="rank-row${topCls} ${r.me?"me":""}"><div class="no">${medal(i)}</div><div class="nm">${r.me?"★ ":""}${String(r.name||"未知").replace(/</g,"&lt;")}</div><div class="sc">${fmtNum(r.score)}</div></div>`;
   }).join("");
 }
 
-/* ========== 通用彈窗與系統初始化 ========== */
+/* ========== 通用彈窗、鍵盤無障礙（Esc 關閉）與系統初始化 ========== */
 const modal=$("modal");
-function openModal(html){ modal.innerHTML=html; modal.classList.add("show"); }
+let lastFocusedEl=null;
+function openModal(html){
+  if(!modal.classList.contains("show")) lastFocusedEl=document.activeElement;
+  modal.innerHTML=html;
+  modal.classList.add("show");
+  const focusable=modal.querySelector("button,input,textarea,[tabindex='0']");
+  if(focusable) setTimeout(()=>focusable.focus({preventScroll:true}),30);
+}
 window.closeModal=function(){
   if(!$("storyOverlay").classList.contains("show")) stopSpeak();
   modal.classList.remove("show");
   modal.innerHTML="";
+  if(lastFocusedEl&&typeof lastFocusedEl.focus==="function"){
+    try{ lastFocusedEl.focus({preventScroll:true}); }catch(e){}
+  }
+  lastFocusedEl=null;
 };
 modal.addEventListener("click",e=>{ if(e.target===modal) closeModal(); });
+modal.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.getAttribute("tabindex")==="0"){
+    e.preventDefault();
+    e.target.click();
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(modal.classList.contains("show")){ e.preventDefault(); closeModal(); }
+    else if($("lobbyStage").classList.contains("pure-mode")){ e.preventDefault(); $("lobbyStage").classList.remove("pure-mode"); }
+  }
+});
 document.addEventListener("contextmenu",e=>e.preventDefault());
 
 setInterval(()=>{
   const r=calcIdleRate(); state.idleGold+=r.gold; state.idleDust+=r.dust; state.idleGems+=r.gems;
   if($("view-battle").classList.contains("active")&&battleTab==="main"){
-    $("idleGold").textContent=Math.floor(state.idleGold);
-    $("idleDust").textContent=Math.floor(state.idleDust);
-    $("idleGems").textContent=Math.floor(state.idleGems);
+    $("idleGold").textContent=fmtNum(state.idleGold);
+    $("idleDust").textContent=fmtNum(state.idleDust);
+    $("idleGems").textContent=fmtNum(state.idleGems);
   }
 },1000);
 setInterval(()=>{ state.lastIdleTs=Date.now(); saveState(); },25000);
 
+validateGameConfig();
 loadState();
 currentPool=state.pools.novice.claimed?"limited":"novice";
 initLobbyFx(); updateTopBar(); renderLobby(); renderWish(); renderChars(); renderBattle(); renderWelfare(); renderRank();
