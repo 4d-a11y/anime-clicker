@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "runtime": {
+    "target": "Spine 2D runtime adapter",
+    "integration": "pending",
+    "note": "Do not load skeleton files until exported assets and a compatible runtime bundle are supplied."
+  },
+  "animationStates": [
+    "idle",
+    "attack",
+    "skill",
+    "ultimate",
+    "hit",
+    "defend",
+    "victory",
+    "defeat"
+  ],
+  "pilotCharacterId": 1,
+  "characters": [
+    {
+      "id": 1,
+      "name": "蒼翼弓使",
+      "sourcePortrait": "images/characters/1.webp",
+      "status": "pilot-art-prep",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "暗影紫槍",
+      "sourcePortrait": "images/characters/2.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "森語藥師",
+      "sourcePortrait": "images/characters/3.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "聖金騎士",
+      "sourcePortrait": "images/characters/4.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "夜刃刺客",
+      "sourcePortrait": "images/characters/5.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "極冰法師",
+      "sourcePortrait": "images/characters/6.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "炎拳武尊",
+      "sourcePortrait": "images/characters/7.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "蒼藍劍士",
+      "sourcePortrait": "images/characters/8.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "星冠聖女",
+      "sourcePortrait": "images/characters/9.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "熔岩鑄錘",
+      "sourcePortrait": "images/characters/10.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "碧水劍姬",
+      "sourcePortrait": "images/characters/11.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "緋月魅魔",
+      "sourcePortrait": "images/characters/12.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "聖翼女武神",
+      "sourcePortrait": "images/characters/13.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "花見風鈴",
+      "sourcePortrait": "images/characters/14.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "海韻人魚",
+      "sourcePortrait": "images/characters/15.webp",
+      "status": "planned",
+      "rig": "spine-2d",
+      "skeleton": null,
+      "atlas": null,
+      "texture": null,
+      "requiredAnimations": [
+        "idle",
+        "attack",
+        "skill",
+        "ultimate",
+        "hit",
+        "defend",
+        "victory",
+        "defeat"
+      ]
+    }
+  ]
+}
