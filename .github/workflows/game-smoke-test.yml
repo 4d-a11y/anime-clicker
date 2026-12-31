@@ -45,6 +45,9 @@ jobs:
           cat /tmp/game-server.log
           exit 1
 
+      - name: Test Spine asset validator fixtures
+        run: node scripts/test-spine-assets.mjs
+
       - name: Validate Spine pilot asset contract
         run: node scripts/validate-spine-assets.mjs
 
