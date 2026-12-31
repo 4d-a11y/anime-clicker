@@ -4,14 +4,17 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:4173"
 ]);
 
-const MAX_BODY_BYTES = 1024 * 1024;
-const ID_RE = /^[a-f0-9-]{8,80}$/i;
+const JOB_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ASSET_ID = JOB_ID;
+const MAX_WORKFLOW_BYTES = 2 * 1024 * 1024;
+const MAX_ASSET_BYTES = 20 * 1024 * 1024;
 
-function corsHeaders(origin) {
+function cors(origin) {
   return {
     "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Credentials": "true",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -23,92 +26,118 @@ function json(data, status, origin) {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
-      ...(origin ? corsHeaders(origin) : {})
+      ...(origin ? cors(origin) : {})
     }
   });
 }
 
-function allowedOrigin(request) {
-  const origin = request.headers.get("Origin") || "";
-  return ALLOWED_ORIGINS.has(origin) ? origin : null;
-}
-
-function getSafePath(url) {
-  const path = url.pathname.replace(/^\/api\/comfyui/, "");
-  if (path === "/system_stats" || path === "/queue") return path;
-  if (path === "/prompt" && url.search === "") return path;
-  const history = path.match(/^\/history\/([^/]+)$/);
-  if (history && ID_RE.test(history[1])) return path;
-  const view = path === "/view";
-  if (view) {
-    const filename = url.searchParams.get("filename") || "";
-    const type = url.searchParams.get("type") || "output";
-    const subfolder = url.searchParams.get("subfolder") || "";
-    if (!filename || filename.length > 180 || /[\\/]/.test(filename) ||
-        !["output", "temp", "input"].includes(type) ||
-        subfolder.length > 120 || subfolder.includes("..") ||
-        subfolder.startsWith("/") || subfolder.includes("\\")) return null;
-    return path;
+function resolveRoute(url) {
+  const path = url.pathname;
+  if (path === "/api/comfy/jobs" && url.search === "") {
+    return { upstream: "/api/v2/jobs", method: "POST", kind: "workflow" };
+  }
+  if (path === "/api/comfy/assets" && url.search === "") {
+    return { upstream: "/api/v2/assets", method: "POST", kind: "asset" };
+  }
+  let match = path.match(/^\/api\/comfy\/jobs\/([^/]+)$/);
+  if (match && JOB_ID.test(match[1]) && url.search === "") {
+    return { upstream: `/api/v2/jobs/${match[1]}`, method: "GET", kind: "read" };
+  }
+  match = path.match(/^\/api\/comfy\/jobs\/([^/]+)\/cancel$/);
+  if (match && JOB_ID.test(match[1]) && url.search === "") {
+    return { upstream: `/api/v2/jobs/${match[1]}/cancel`, method: "POST", kind: "cancel" };
+  }
+  match = path.match(/^\/api\/comfy\/assets\/([^/]+)$/);
+  if (match && ASSET_ID.test(match[1]) && url.search === "") {
+    return { upstream: `/api/v2/assets/${match[1]}`, method: "GET", kind: "read" };
+  }
+  match = path.match(/^\/api\/comfy\/assets\/([^/]+)\/content$/);
+  if (match && ASSET_ID.test(match[1]) && url.search === "") {
+    return { upstream: `/api/v2/assets/${match[1]}/content`, method: "GET", kind: "content" };
   }
   return null;
 }
 
+function getUpstreamBase(env) {
+  const base = new URL(env.COMFY_API_BASE || "https://cloud.comfy.org");
+  const validHost = base.hostname === "cloud.comfy.org" ||
+    (base.hostname.endsWith(".run.comfy.app") && base.hostname.length > ".run.comfy.app".length);
+  if (base.protocol !== "https:" || !validHost || base.pathname !== "/" || base.search || base.hash) {
+    throw new Error("Invalid COMFY_API_BASE");
+  }
+  return base;
+}
+
 export default {
   async fetch(request, env) {
-    const origin = allowedOrigin(request);
+    const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
-      if (!origin) return new Response(null, { status: 403 });
-      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+      if (!ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: cors(origin) });
     }
-    if (!origin) return json({ error: "origin_not_allowed" }, 403);
+    if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "origin_not_allowed" }, 403);
 
-    const incoming = new URL(request.url);
-    const path = getSafePath(incoming);
-    if (!path) return json({ error: "route_not_allowed" }, 404);
-
-    const methodAllowed =
-      (["/system_stats", "/queue", "/history/", "/view"].some(p => path === p || path.startsWith(p)) && request.method === "GET") ||
-      (path === "/prompt" && request.method === "POST");
-    if (!methodAllowed) return json({ error: "method_not_allowed" }, 405);
-
-    const upstream = new URL(path, env.COMFYUI_ORIGIN);
-    if (path === "/view") {
-      for (const key of ["filename", "type", "subfolder"]) {
-        const value = incoming.searchParams.get(key);
-        if (value !== null) upstream.searchParams.set(key, value);
-      }
+    // Put a Cloudflare Access application in front of this Worker hostname.
+    // Access validates the session and injects this assertion before the request
+    // reaches the Worker. CORS alone is not an authentication boundary.
+    if (!request.headers.get("Cf-Access-Jwt-Assertion")) {
+      return json({ error: "cloudflare_access_required" }, 401, origin);
     }
 
-    const headers = new Headers();
-    headers.set("Accept", request.headers.get("Accept") || "application/json");
-    if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) {
-      headers.set("CF-Access-Client-Id", env.CF_ACCESS_CLIENT_ID);
-      headers.set("CF-Access-Client-Secret", env.CF_ACCESS_CLIENT_SECRET);
-    } else {
-      return json({ error: "gateway_not_configured" }, 503);
-    }
+    const route = resolveRoute(new URL(request.url));
+    if (!route) return json({ error: "route_not_allowed" }, 404, origin);
+    if (request.method !== route.method) return json({ error: "method_not_allowed" }, 405, origin);
+    if (!env.COMFY_API_KEY) return json({ error: "gateway_not_configured" }, 503, origin);
 
     let body;
-    if (request.method === "POST") {
+    if (route.kind === "workflow") {
       const contentType = request.headers.get("Content-Type") || "";
       if (!contentType.toLowerCase().includes("application/json")) {
         return json({ error: "json_required" }, 415, origin);
       }
-      const declaredLength = Number(request.headers.get("Content-Length") || 0);
-      if (declaredLength > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413, origin);
+      const length = Number(request.headers.get("Content-Length") || 0);
+      if (length > MAX_WORKFLOW_BYTES) return json({ error: "payload_too_large" }, 413, origin);
       body = await request.text();
-      if (new TextEncoder().encode(body).byteLength > MAX_BODY_BYTES) {
+      if (new TextEncoder().encode(body).byteLength > MAX_WORKFLOW_BYTES) {
         return json({ error: "payload_too_large" }, 413, origin);
       }
       try {
         const payload = JSON.parse(body);
-        if (!payload || typeof payload !== "object" || !payload.prompt || typeof payload.prompt !== "object") {
-          return json({ error: "invalid_comfy_prompt" }, 400, origin);
+        if (!payload || typeof payload !== "object" ||
+            !payload.workflow || typeof payload.workflow !== "object" ||
+            Array.isArray(payload.workflow)) {
+          return json({ error: "workflow_object_required" }, 400, origin);
         }
       } catch {
         return json({ error: "invalid_json" }, 400, origin);
       }
-      headers.set("Content-Type", "application/json");
+    } else if (route.kind === "asset") {
+      const contentType = request.headers.get("Content-Type") || "";
+      if (!contentType.toLowerCase().startsWith("multipart/form-data;")) {
+        return json({ error: "multipart_required" }, 415, origin);
+      }
+      const length = Number(request.headers.get("Content-Length") || 0);
+      if (length > MAX_ASSET_BYTES) return json({ error: "payload_too_large" }, 413, origin);
+      body = await request.arrayBuffer();
+      if (body.byteLength > MAX_ASSET_BYTES) return json({ error: "payload_too_large" }, 413, origin);
+    }
+
+    let base;
+    try {
+      base = getUpstreamBase(env);
+    } catch {
+      return json({ error: "invalid_gateway_configuration" }, 500, origin);
+    }
+    const upstream = new URL(route.upstream, base);
+    const headers = new Headers({
+      "Authorization": `Bearer ${env.COMFY_API_KEY}`,
+      "Accept": request.headers.get("Accept") || "application/json"
+    });
+    if (route.kind === "workflow") headers.set("Content-Type", "application/json");
+    if (route.kind === "asset") headers.set("Content-Type", request.headers.get("Content-Type"));
+    const idempotencyKey = request.headers.get("Idempotency-Key");
+    if (idempotencyKey && /^[A-Za-z0-9._:-]{8,128}$/.test(idempotencyKey)) {
+      headers.set("Idempotency-Key", idempotencyKey);
     }
 
     let upstreamResponse;
@@ -118,19 +147,21 @@ export default {
         headers,
         body,
         redirect: "manual",
-        signal: AbortSignal.timeout(30000)
+        signal: AbortSignal.timeout(60000)
       });
     } catch {
-      return json({ error: "comfyui_unreachable" }, 502, origin);
+      return json({ error: "comfy_cloud_unreachable" }, 502, origin);
     }
 
     const responseHeaders = new Headers({
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      ...(origin ? corsHeaders(origin) : {})
+      ...(origin ? cors(origin) : {})
     });
-    const contentType = upstreamResponse.headers.get("Content-Type");
-    if (contentType) responseHeaders.set("Content-Type", contentType);
+    for (const name of ["Content-Type", "Retry-After", "Location", "Content-Range", "Accept-Ranges"]) {
+      const value = upstreamResponse.headers.get(name);
+      if (value) responseHeaders.set(name, value);
+    }
     return new Response(upstreamResponse.body, {
       status: upstreamResponse.status,
       headers: responseHeaders
