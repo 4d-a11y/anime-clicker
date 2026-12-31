@@ -1,0 +1,5 @@
+diffusers>=0.31.0,<1.0
+transformers>=4.44.0,<6.0
+accelerate>=0.34.0,<2.0
+safetensors>=0.4.5,<1.0
+Pillow>=10.0,<13.0
