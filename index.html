@@ -731,433 +731,38 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 <div id="toast" role="status" aria-live="polite"></div>
 <!-- ===== 第 1 段結束，直接緊接第 2 段 ===== -->
 <script>
-(function(){
+(async function(){
 "use strict";
 
 /* ========== 15位角色資料（含個人專屬短篇故事與分支選項） ========== */
-const CHARS=[
-{
-  id:1,name:"蒼翼弓使",rarity:5,role:"狙擊",gender:"F",color:"#7ad7ff",
-  skill:"蒼穹貫星矢",epithet:"蒼穹觀測者",
-  desc:"銀髮如霜的星域狙擊制裁者，手持觀測星盤與光束長弓，能從數公里外精準鎖定侵蝕核心。",
-  pitch:1.00,rate:.95,netRate:1.00,motif:[523.25,659.25,783.99],
-  line:"目標距離三點二公里，風速修正完畢——老闆，要直接清除嗎？",
-  voices:{
-    summon:"蒼翼弓使已接入科芬通訊網。所有侵蝕座標，由我負責鎖定。",
-    idle:"數據顯示你已經連續指揮三小時了。適當休息，才能維持最優決策效率。",
-    interact:"……這種距離的接觸並不在戰術手冊裡。不過，如果是你的話，可以破例三秒。",
-    ult:"星盤同步率百分百——蒼穹貫星矢，全數貫穿！",
-    win:"作戰結束，零失誤。回去後請批准我的休假申請，老闆。"
-  },
-  shortStory:{
-    title:"星盤校準之夜",tag:"科芬主艦・頂層觀測台",
-    lines:[
-      {text:"深夜的觀測台風勢偏強。老闆，你怎麼沒去休息，反而爬到這麼高的地方來？"},
-      {text:"我只是在重新校準星盤的折射角……上次裂隙偏移了零點三度，我絕不允許下一次失手。"},
-      {text:"其實，瞄準鏡裡能看清三公里外的敵人，卻總是測不準你下一步會做出多冒險的決策。",
-        choices:[
-          {text:"「因為我知道背後有妳盯著，才敢往前衝。」",reply:"……真是犯規的說法。好吧，今後你的視野死角，就由我全權接管。"},
-          {text:"「那今天不看敵人，陪我看看這片星空吧。」",reply:"偶爾關閉戰術濾鏡……確實也不算浪費時間。這杯熱可可，謝謝你。"}
-        ]
-      },
-      {text:"校準完成。無論裂隙開在哪裡，我的箭都會比威脅更早一步抵達。"}
-    ]
+async function loadCharacterData(){
+  const response=await fetch(new URL("data.json",document.baseURI).toString());
+  if(!response.ok) throw new Error("data.json HTTP "+response.status);
+  const list=await response.json();
+  if(!Array.isArray(list)||list.length<15) throw new Error("data.json 格式錯誤或角色資料不足");
+  const ids=new Set();
+  const voiceKeys=["summon","idle","interact","ult","win"];
+  for(const c of list){
+    const id=Number(c&&c.id);
+    if(!Number.isInteger(id)||id<1||ids.has(id)) throw new Error("角色 ID 無效或重複："+id);
+    ids.add(id);
+    if(!c.name||!c.skill||!c.role||![4,5].includes(Number(c.rarity))) throw new Error("角色基本資料缺漏："+id);
+    if(!c.voices||!voiceKeys.every(k=>typeof c.voices[k]==="string"&&c.voices[k].trim())) throw new Error("角色語音資料缺漏："+id);
+    if(!c.shortStory||!Array.isArray(c.shortStory.lines)||!c.shortStory.lines.length) throw new Error("角色短篇資料缺漏："+id);
+    if(typeof c.image!=="string"||!/^[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(c.image)) throw new Error("角色圖片路徑無效："+id);
   }
-},
-{
-  id:2,name:"暗影紫槍",rarity:4,role:"突擊",gender:"M",color:"#b388ff",
-  skill:"紫雷破軍",epithet:"雷鳴暗影",
-  desc:"身披紫黑作戰服、操縱雷電長槍的冷峻突擊者，曾隸屬舊管理局特勤處，出手果決無情。",
-  pitch:.76,rate:.94,netRate:.89,motif:[329.63,415.30,493.88],
-  line:"雷鳴所至之處，沒有任何侵蝕體能夠越雷池一步。",
-  voices:{
-    summon:"暗影紫槍報到。既然與你簽訂契約，這把長槍便會替你斬斷前方一切阻礙。",
-    idle:"若有人敢對特遣隊動歪腦筋……交給我處理就好，你不必親自動手。",
-    interact:"別靠太近，槍身還殘留著高壓雷弧。……真拿你沒辦法，小心點。",
-    ult:"於紫雷中化為灰燼吧——紫雷破軍，貫穿！",
-    win:"這種程度的侵蝕波，連熱身都算不上。我們繼續推進。"
-  },
-  shortStory:{
-    title:"舊特勤的餘雷",tag:"科芬主艦・格納庫夜間維護",
-    lines:[
-      {text:"還沒睡嗎，社長？槍管的高壓線圈過熱，我在做絕緣檢修。"},
-      {text:"以前在舊管理局，長官只把我們當成消耗品，根本沒人關心武裝會不會反噬使用者。"},
-      {text:"加入科芬特遣隊後，這是我第一次感覺到——自己不是工具，而是被託付背後的夥伴。",
-        choices:[
-          {text:"「以後線圈過載前就先報修，不准硬撐。」",reply:"呵……真像你會說的話。行，我把檢修表交給後勤部。"},
-          {text:"「你的雷槍救過大家很多次，辛苦了。」",reply:"少說這些客套話。不過……能替你開路，感覺確實不壞。"}
-        ]
-      },
-      {text:"檢修完畢。明天的突擊任務，依舊由我打頭陣。"}
-    ]
-  }
-},
-{
-  id:3,name:"森語藥師",rarity:4,role:"輔助",gender:"M",color:"#7ed957",
-  skill:"萬葉回春",epithet:"翡翠療癒師",
-  desc:"披著綠葉斗篷、隨身攜帶抗侵蝕血清與草藥杖的溫和少年藥師，是艦橋上最令人安心的後盾。",
-  pitch:.90,rate:.95,netRate:.94,motif:[440,554.37,659.25],
-  line:"老闆，要是作戰中受了傷，不管多輕微都一定要第一個告訴我喔。",
-  voices:{
-    summon:"早安，老闆！森語藥師已經配好最新批次的抗侵蝕藥劑了，我會守護大家的。",
-    idle:"我剛泡了安神的薄荷草茶，批完這份報告就稍微歇一會吧。",
-    interact:"嗯？幫我整理斗篷嗎……謝謝老闆，這樣感覺精神都來了呢。",
-    ult:"願草木生機治癒每一道傷痕——萬葉回春！",
-    win:"太好了，全員平安歸隊！我也有幫上大家的忙對吧？"
-  },
-  shortStory:{
-    title:"溫室裡的翡翠處方",tag:"科芬醫療室・草藥溫室",
-    lines:[
-      {text:"老闆，快進來！這株抗侵蝕薄荷終於在人工日照下開花了。"},
-      {text:"前線的大家總是把小擦傷藏著不說，所以我試著把藥劑調成清甜的草茶口味。"},
-      {text:"說起來，老闆的黑眼圈也越來越重了，這杯特調安神茶得請你現在喝完才行喔。",
-        choices:[
-          {text:"「一口氣喝光——味道意外地清爽！」",reply:"太好了！那以後每天晚上我都幫你準備一杯，不准逃跑喔。"},
-          {text:"「你顧著照顧大家，自己也要早點睡。」",reply:"嘿嘿，被老闆反過來關心有點不好意思……好，我整理完藥箱就去睡。"}
-        ]
-      },
-      {text:"只要溫室還有一片綠葉，我就不會讓任何一位夥伴倒在歸途上。"}
-    ]
-  }
-},
-{
-  id:4,name:"聖金騎士",rarity:5,role:"守護",gender:"M",color:"#ffd966",
-  skill:"聖耀壁壘",epithet:"榮光壁壘",
-  desc:"身著金白重甲與皇家藍披風的鐵壁守護者，歷經舊管理局崩壞之夜的老練王牌戰士。",
-  pitch:.74,rate:.92,netRate:.87,motif:[392,493.88,587.33],
-  line:"挺起胸膛，指揮官。只要我這面聖盾還在，天塌下來都壓不到你。",
-  voices:{
-    summon:"哈哈，看來特遣隊確實需要一個能扛住前線的人。聖金騎士，正式歸隊！",
-    idle:"今晚收隊後一起去艦長室喝一杯吧？放心，我有準備無酒精的麥茶。",
-    interact:"敲我的鎧甲可沒用——不過，想靠著喘口氣的話，這副肩膀隨時借你。",
-    ult:"以榮光為盾，寸步不讓——聖耀壁壘，展開！",
-    win:"漂亮的一仗！走吧，這場勝利值得全員好好慶祝。"
-  },
-  shortStory:{
-    title:"盾牌上的舊刻痕",tag:"科芬主艦・甲板閱兵台",
-    lines:[
-      {text:"你盯著這道裂痕看很久了？這是十年前大崩壞那晚，替撤離艦隊擋下侵蝕砲留下的。"},
-      {text:"當時我以為一切都結束了，沒想到十年後，還能跟著你重新舉起這面盾牌。"},
-      {text:"後勤部一直想幫我換一塊全新的合金盾，但我總覺得留著這些痕跡才踏實。",
-        choices:[
-          {text:"「這是守護過無數人的勳章，別換掉。」",reply:"哈哈，果然只有你懂！有這句話，這面盾還能再撐十年。"},
-          {text:"「我讓工匠幫你加固內層，外面的刻痕全保留。」",reply:"考慮得真周到啊，指揮官。那我可不能輸給你的信任。"}
-        ]
-      },
-      {text:"走吧，下一場風暴來臨時，我依然會站在最前面替你們開道。"}
-    ]
-  }
-},
-{
-  id:5,name:"夜刃刺客",rarity:4,role:"刺殺",gender:"M",color:"#a67cff",
-  skill:"無聲瞬影",epithet:"幽影暗刃",
-  desc:"黑紫蒙面、行動無聲的暗影刺客，擅長孤身潛入裡世界裂隙執行高危斬首任務。",
-  pitch:.74,rate:1.00,netRate:.88,motif:[349.23,440,523.25],
-  line:"心無雜念，刃方無形。你只需佇立明處，陰影皆由我肅清。",
-  voices:{
-    summon:"夜刃刺客，聽候差遣。無論表界抑或裡界，目標必達。",
-    idle:"兵法有云，靜如處子，動如脫兔。老闆，保持呼吸沉穩才能看清局勢。",
-    interact:"……切莫分神。不過，你的這份信任，我已銘記於心。",
-    ult:"寸勁破空，影落無聲——無聲瞬影！",
-    win:"威脅已除，不留餘患。請下達下一道指令。"
-  },
-  shortStory:{
-    title:"無聲的守望",tag:"表世界・高樓天台陰影處",
-    lines:[
-      {text:"腳步聲太明顯了，老闆。……不過，敢獨自走到這處暗哨來的，全艦也只有你。"},
-      {text:"方才我已清除潛伏在商業區外圍的三名裡界斥候，沒留下任何目擊者。"},
-      {text:"你總是把光明留給大家，卻很少有人知道你每晚都在核對這些陰暗的情報。",
-        choices:[
-          {text:"「所以你才是我最放心交託背後的暗刃。」",reply:"……失禮了，心跳竟亂了半拍。這把刃，只為你的意志出鞘。"},
-          {text:"「任務結束就下來吃碗熱拉麵吧，我請客。」",reply:"……在明處吃飯嗎？罷了，若與你同行，偶爾摘下面罩亦無妨。"}
-        ]
-      },
-      {text:"夜色尚深，我會繼續在影中護你周全。"}
-    ]
-  }
-},
-{
-  id:6,name:"極冰法師",rarity:5,role:"控制",gender:"M",color:"#66ccff",
-  skill:"永恆霜獄",epithet:"絕對零度",
-  desc:"白髮藍袍的高冷極冰術師，能精確解析虛數波動，將高密度侵蝕粒子凍結於絕對零度之下。",
-  pitch:.78,rate:.89,netRate:.90,motif:[440,523.25,659.25],
-  line:"侵蝕指數上升中。結論：在對方展開領域前，先全部凍結即可。",
-  voices:{
-    summon:"極冰法師，術式同步完成。請下達作戰指令，特遣隊負責人。",
-    idle:"艦橋室溫偏高，建議調低三度。另外，請不要在終端機前打瞌睡。",
-    interact:"檢測到非必要接觸。心率……僅上升百分之二，屬於可忽略誤差。",
-    ult:"構造解析完畢，絕對零度展開——永恆霜獄。",
-    win:"敵方活動信號歸零。作戰效率符合預期。"
-  },
-  shortStory:{
-    title:"絕對零度的例外",tag:"科芬主艦・戰術解析室",
-    lines:[
-      {text:"冰晶不會說謊，數字也不會背叛。這是我從舊管理局時代就貫徹的信條。"},
-      {text:"然而自從與你共事，我的演算法卻屢屢出現無法收斂的變數——你總是在低勝率時選擇救人。"},
-      {text:"更不可思議的是，每一次你偏離最優解，最終的結果卻都比我的推演更好。",
-        choices:[
-          {text:"「因為我們守護的是活生生的人，不是報表。」",reply:"……確實。或許我該把『你的直覺』納入核心權重。"},
-          {text:"「那是因為有你的極冰控場替我兜底呀。」",reply:"……客觀評價，這句話讓我很受用。室溫已替你調回舒適的二十四度。"}
-        ]
-      },
-      {text:"推演更新完成。只要你下令，我便替你凍結一切不可能。"}
-    ]
-  }
-},
-{
-  id:7,name:"炎拳武尊",rarity:4,role:"火力",gender:"M",color:"#ff6b4a",
-  skill:"赤龍崩拳",epithet:"烈焰拳豪",
-  desc:"雙拳纏繞烈焰的熱血近戰突擊手，堅信沒有什麼侵蝕體是一記全力重拳解決不了的。",
-  pitch:.85,rate:1.05,netRate:.92,motif:[440,554.37,739.99],
-  line:"管它什麼四級侵蝕波！為了守護這個不完美的世界，我一拳把它們全轟飛！",
-  voices:{
-    summon:"炎拳武尊參上！老闆，最硬的前線就全部交給我來砸開吧！",
-    idle:"喂，一直盯著戰報看肩膀會僵掉的啦！走，去訓練室跟我對練幾回合！",
-    interact:"哈哈，被老闆這麼誇我可是會燃起來的！等著看我下次打出更猛的連擊！",
-    ult:"這份薪火由我點燃——赤龍崩拳，燃燒殆盡吧！",
-    win:"痛快！大獲全勝！老闆，今晚食堂可以加份雙倍牛排嗎？"
-  },
-  shortStory:{
-    title:"不滅的熱血特訓",tag:"科芬主艦・模擬訓練場",
-    lines:[
-      {text:"喝啊——！第九百九十九拳！老闆你來得正好，剛好見證我打破沙袋的瞬間！"},
-      {text:"雖然大家老笑我只會往前衝，可面對黑潮時，總得有人先一拳把恐懼轟碎吧？"},
-      {text:"看著身後的夥伴越來越強，我也絕不能停在原地。老闆，要不要當我最後一輪的計時員？",
-        choices:[
-          {text:"「沒問題，打破紀錄的話今晚牛排加倍！」",reply:"喔喔喔！鬥志瞬間滿格！看我用三十秒轟完最後一百拳！"},
-          {text:"「打完記得冰敷手腕，明天的作戰還要靠你。」",reply:"哈哈，遵命！我可是特遣隊最硬的拳頭，絕不會輕易報銷的！"}
-        ]
-      },
-      {text:"呼——痛快！明天不管是魔王還是裂隙，通通交給我砸碎吧！"}
-    ]
-  }
-},
-{
-  id:8,name:"蒼藍劍士",rarity:4,role:"突擊",gender:"M",color:"#5fa8ff",
-  skill:"蒼嵐劍雨",epithet:"天空劍客",
-  desc:"立於天空聖城舊址的蒼藍劍士，以嚴苛自律鍛鍊劍術，是科芬小隊最可靠的中堅先鋒。",
-  pitch:.82,rate:.96,netRate:.91,motif:[392,493.88,659.25],
-  line:"握緊劍柄，直視前方。只要信念不動搖，裂隙便無法吞噬我們。",
-  voices:{
-    summon:"蒼藍劍士前來報到。我會以最嚴格的標準，執行你的每一道命令。",
-    idle:"每日三百次揮劍是基本功。老闆若是有空，我也建議你一同鍛鍊體能。",
-    interact:"請保持儀態……咳，如果是為了鼓舞士氣，這份鼓勵我收下了。",
-    ult:"貫徹吾之劍道——蒼嵐劍雨，落！",
-    win:"勝利源於平日的積累。接下來也不能有絲毫鬆懈。"
-  },
-  shortStory:{
-    title:"拂曉的劍誓",tag:"天空聖城舊址・晨霧高台",
-    lines:[
-      {text:"早安，老闆。離晨會還有一小時，我在這裡溫習基礎劍式。"},
-      {text:"許多人覺得在熱兵器與虛數科技盛行的時代，苦練劍術已經過時了。"},
-      {text:"但唯有心神合一的那一劍，能在通訊斷絕的絕境中斬開生路。你認同嗎？",
-        choices:[
-          {text:"「你的劍永遠是小隊最穩定的支柱。」",reply:"謝謝你的認可。為了不負這份評價，我會將劍道磨練至極致。"},
-          {text:"「偶爾也放自己一天假吧，太緊繃會斷的。」",reply:"……說得也是。張弛有度亦是修行，那週末就陪你去街區巡查吧。"}
-        ]
-      },
-      {text:"晨霧散開了。走吧，科芬特遣隊的新一天正等著我們。"}
-    ]
-  }
-},
-{
-  id:9,name:"星冠聖女",rarity:5,role:"爆裂",gender:"F",color:"#ffe680",
-  skill:"星河詠嘆",epithet:"閃耀聖女",
-  desc:"頭戴金耀星冠的謎之星靈，如水晶般純粹又自帶溫柔光芒，與「科芬協議」的核心緊密相連。",
-  pitch:1.15,rate:.92,netRate:1.06,motif:[659.25,783.99,987.77,1318.5],
-  line:"嗨♪ 終於見面了呢，親愛的老闆。願這場星海的邂逅，如水晶般無瑕喔♪",
-  voices:{
-    summon:"鏘鏘♪ 可愛又閃耀的星冠聖女回應你的祈願囉！快誇誇我吧，好不好嘛♪",
-    idle:"哎呀，皺著眉頭可不好看喔？來，看著我——這樣是不是心情馬上變好了呢♪",
-    interact:"呵呵，想跟美少女拉近距離的話，可以直接說出來喔♪ 我永遠都喜歡你這一點呢。",
-    ult:"將最純粹的愛與星光獻給這個世界——星河詠嘆，盛放吧♪",
-    win:"完美的謝幕呢♪ 接下來，也要和我一起走過更浪漫的旅程喔！"
-  },
-  shortStory:{
-    title:"水晶與星冠的約定",tag:"科芬主艦・星光艦橋",
-    lines:[
-      {text:"嗨♪ 老闆，艦橋只剩我們兩個人了呢。要不要來場只屬於彼此的茶會？"},
-      {text:"大家都說『科芬協議』是為了對抗侵蝕才誕生的冰冷兵器，但我卻覺得它更像一封情書喔。"},
-      {text:"一封寫給這個不完美的世界、約定絕不放棄希望的浪漫情書。你說是吧♪",
-        choices:[
-          {text:"「而妳，就是這封信裡最耀眼的那顆星。」",reply:"哎呀，今天的老闆嘴巴好甜呢♪ 獎勵你一個最燦爛的微笑喔！"},
-          {text:"「只要有妳在，科芬艦隊就永遠不會迷航。」",reply:"呵呵，聽見你這麼說，我的星光好像變得更溫暖了呢♪"}
-        ]
-      },
-      {text:"拉鉤約定好囉——直到所有裂隙都化為星河的那一天，都要一直並肩走下去♪"}
-    ]
-  }
-},
-{
-  id:10,name:"熔岩鑄錘",rarity:4,role:"重裝",gender:"F",color:"#ff884d",
-  skill:"地核震擊",epithet:"爆走工匠",
-  desc:"戴著護目鏡、扛著巨型熔岩重錘的少女工匠，最喜歡把高防侵蝕體敲成碎晶。",
-  pitch:1.22,rate:1.08,netRate:1.10,motif:[587.33,659.25,880],
-  line:"閃開閃開！本大爺的超級熔岩大錘要登場啦，可別被震飛喔！",
-  voices:{
-    summon:"哇哈哈！最最強大的熔岩鑄錘加入啦！老闆快準備好見證奇蹟吧！",
-    idle:"好無聊喔～都沒有大型侵蝕體可以敲嗎？我的錘子都快生鏽啦！",
-    interact:"哼哼，摸我頭的話要拿草莓布丁來換喔！兩份，不能少！",
-    ult:"看我的超級無敵大絕招——地核震擊，全場起飛！",
-    win:"大勝利！老闆快拍手，剛剛那一錘是不是超級帥氣！"
-  },
-  shortStory:{
-    title:"超級改裝大作戰",tag:"科芬主艦・重型鍛造工坊",
-    lines:[
-      {text:"鏘鏘鏘！老闆快看，我把大錘改裝成三段噴射推進版本了！"},
-      {text:"雖然剛剛試敲的時候差點把工坊地板震穿……但威力保證提升了百分之兩百喔！"},
-      {text:"哼哼，為了慶祝新武裝完工，老闆應該不會忘記答應過我的獎勵吧？",
-        choices:[
-          {text:"「兩份特製草莓布丁，已經幫妳冰好了。」",reply:"哇咿！老闆最棒了！看我明天把深淵魔王敲成煙火給你看！"},
-          {text:"「地板維修費要從布丁預算扣喔？」",reply:"咦？！不要啦老闆！我現在就把地板焊好，布丁絕對不能少！"}
-        ]
-      },
-      {text:"好耶！只要有老闆跟草莓布丁，本大爺就是宇宙最強工匠！"}
-    ]
-  }
-},
-{
-  id:11,name:"碧水劍姬",rarity:4,role:"突擊",gender:"F",color:"#3fe0c5",
-  skill:"青蓮雙絕",epithet:"青蓮俠女",
-  desc:"衣袂翻飛如青蓮水袖的雙劍俠女，身法靈動如水，談笑間便能瓦解敵陣。",
-  pitch:1.08,rate:.98,netRate:1.03,motif:[523.25,587.33,783.99],
-  line:"劍如流水，心似清風！老闆，今天也要一起行俠仗義嗎？",
-  voices:{
-    summon:"在下碧水劍姬，聽聞此處有絕世大敵，特地前來助陣！",
-    idle:"這科芬號的風景真不錯，就是少了壺好茶跟幾碟桂花糕呀。",
-    interact:"哈哈，老闆的眼力真好，一眼就看出我這雙劍的門道了？",
-    ult:"清風拂水，青蓮綻放——青蓮雙絕，破！",
-    win:"痛快！好久沒打過這麼酣暢淋漓的仗了！"
-  },
-  shortStory:{
-    title:"蓮池茶話",tag:"科芬主艦・休憩水閣",
-    lines:[
-      {text:"哈哈，沒想到這艘鋼鐵巨艦上，竟然還能闢出一隅這麼雅緻的蓮池呢。"},
-      {text:"我初入江湖時，師父常說雙劍易折，唯順水勢而動方能長久。"},
-      {text:"如今跟著老闆東奔西走，才發覺與志同道合之人同行，比獨自闖蕩痛快十倍！",
-        choices:[
-          {text:"「來，這盒剛買的桂花糕配新茶正好。」",reply:"哇，老闆你簡直是我肚子裡的蛔蟲！這份江湖情誼我記下了！"},
-          {text:"「有妳這把快劍在，再險的局都能破開。」",reply:"哈哈，承蒙誇獎！下次出陣，我再露一手壓箱底的青蓮劍法給你瞧瞧！"}
-        ]
-      },
-      {text:"茶已滿，劍已鳴。江湖路遠，咱們繼續闖他個天翻地覆！"}
-    ]
-  }
-},
-{
-  id:12,name:"緋月魅魔",rarity:5,role:"爆裂",gender:"F",color:"#ff7ac8",
-  skill:"薔薇心蝕",epithet:"深紅薔薇",
-  desc:"遊走於表裡界黑市的緋月魔女，對「侵蝕進化」抱有危險興趣，卻唯獨對老闆百依百順。",
-  pitch:.98,rate:.88,netRate:.97,motif:[440,523.25,622.25,783.99],
-  line:"呵呵……小白鼠，你的心跳聲在寂靜的夜裡，聽起來可真是迷人呢。",
-  voices:{
-    summon:"哎呀，居然真的敢召喚我呢？既然簽下契約，你的靈魂……我就不客氣地收下囉。",
-    idle:"無聊的話，要不要來我的實驗室坐坐？放心，不會太痛的……大概吧，呵呵。",
-    interact:"真大膽呢，敢這樣觸碰危險的薔薇……小心被荊棘纏住，再也逃不掉喔。",
-    ult:"沉溺在緋紅的夢境裡吧——薔薇心蝕，凋零吧！",
-    win:"真是令人愉悅的實驗結果。老闆，下次也請讓我盡興喔。"
-  },
-  shortStory:{
-    title:"午夜薔薇實驗",tag:"科芬主艦・秘密生化研究室",
-    lines:[
-      {text:"呵呵……居然真的敢在午夜獨自敲響我的房門，小白鼠的膽子越來越大了呢。"},
-      {text:"別緊張，桌上這管緋紅結晶不是毒藥，而是我從裡界議會『借來』的進化樣本。"},
-      {text:"比起那些虛偽的議會老頑固，觀察你如何打破命運，可有趣得多了喔。",
-        choices:[
-          {text:"「只要不傷害隊員，妳的研究我全力支持。」",reply:"哎呀，真是寬容又危險的老闆呢……小心讓我徹底迷上你喔。"},
-          {text:"「少賣關子，下次借東西記得先報備。」",reply:"呵呵，連管教的口氣都這麼迷人。好吧，這次就乖乖聽你的。"}
-        ]
-      },
-      {text:"那麼，明天的戰場就當作下一次實驗的舞台吧，親愛的老闆。"}
-    ]
-  }
-},
-{
-  id:13,name:"聖翼女武神",rarity:5,role:"守護",gender:"F",color:"#ffd966",
-  skill:"白鴿聖域",epithet:"天元統領",
-  desc:"張開白金星翼的女武神統領，手持聖槍與羽翼壁壘，象徵著科芬特遣隊最高的榮耀。",
-  pitch:.95,rate:.92,netRate:.99,motif:[523.25,659.25,783.99,1046.5],
-  line:"以聖翼立誓，無論黑潮多麼洶湧，此地絕不淪陷。",
-  voices:{
-    summon:"聖翼女武神降臨。只要你仍心懷守護之志，我便永遠是你最堅固的長城。",
-    idle:"和平從不是憑空而來的，而是由無數次無聲的堅守換來的。",
-    interact:"你的決心，我已充分感受到。安心將背後交給我吧，指揮官。",
-    ult:"天元聖光，審判降臨——白鴿聖域，開啟！",
-    win:"黑潮已退，曙光將至。這是屬於全體特遣隊的榮耀。"
-  },
-  shortStory:{
-    title:"白鴿飛越黑潮",tag:"科芬主艦・聖堂走廊",
-    lines:[
-      {text:"指揮官，剛才在甲板上停駐的那隻白鴿，竟然穿透了外圍的侵蝕迷霧飛回來了。"},
-      {text:"人們總仰望女武神的鎧甲，卻很少知道，我之所以披上重甲，只是為了護住這些微小的生命。"},
-      {text:"與你並肩作戰的這段日子，我終於確信——黑潮終有退去的一天。",
-        choices:[
-          {text:"「屆時妳就能卸下重甲，享受真正的和平。」",reply:"若那一天來臨，請允許我以普通人的身分，與你一同漫步在陽光下。"},
-          {text:"「我們會一起守護到最後一刻。」",reply:"嗯。以聖翼之名起誓，我永遠不會背棄你的信任。"}
-        ]
-      },
-      {text:"聖槍已拭亮。隨時準備隨你迎接下一道黎明。"}
-    ]
-  }
-},
-{
-  id:14,name:"花見風鈴",rarity:4,role:"輔助",gender:"F",color:"#8ecbff",
-  skill:"櫻風鈴語",epithet:"櫻花巫女",
-  desc:"撐著紙傘漫步櫻花鳥居的和風星靈，她的風鈴能淨化低階侵蝕波動，撫平人心。",
-  pitch:1.12,rate:.93,netRate:1.05,motif:[587.33,659.25,880,987.77],
-  line:"風鈴輕響之時，迷途的靈魂也會找到歸途。願你今日一切安好。",
-  voices:{
-    summon:"櫻吹雪中與你相逢，想必也是星海的緣分。花見風鈴，請多指教。",
-    idle:"茶已經溫好了。戰事固然緊迫，但也請別錯過窗外飄落的櫻花呀。",
-    interact:"呵呵，你聽見風鈴的聲音了嗎？它正在替我傳達心意喔。",
-    ult:"淨化一切濁氣吧——櫻風鈴語，散落吧！",
-    win:"紛爭平息了呢。願這份寧靜，能一直延續下去。"
-  },
-  shortStory:{
-    title:"櫻風祈願籤",tag:"表世界・舊城櫻花鳥居",
-    lines:[
-      {text:"叮鈴……老闆，聽見了嗎？今天神社的風鈴響得特別清脆呢。"},
-      {text:"我幫特遣隊的大家求了平安御守，也偷偷替你多寫了一張祈願籤喔。"},
-      {text:"你問上面寫了什麼？呵呵，寫的是願你在守護世界之餘，也能被世界溫柔以待。",
-        choices:[
-          {text:"「有妳的祝福，感覺全身都充滿力量了。」",reply:"太好了呢。那這個櫻花御守，請你一定要貼身帶著喔。"},
-          {text:"「等戰事平息，再一起來看滿開的櫻花吧。」",reply:"嗯！我會把這個約定，好好掛在風鈴下面珍藏起來。"}
-        ]
-      },
-      {text:"微風吹散了陰霾，願平安常伴你左右。"}
-    ]
-  }
-},
-{
-  id:15,name:"海韻人魚",rarity:5,role:"輔助",gender:"F",color:"#ff9ec7",
-  skill:"潮汐珍珠",epithet:"深海歌姬",
-  desc:"來自深海共振帶的黃金歌姬型星靈，能以歌聲穩定表裡世界的頻率裂縫。",
-  pitch:.98,rate:.88,netRate:.98,motif:[440,554.37,659.25,880],
-  line:"別害怕黑夜，親愛的。讓我的歌聲伴隨潮汐，為你照亮歸航的星光。",
-  voices:{
-    summon:"這是一場多麼美妙的相遇。我是海韻人魚，願為你的時代獻上永恆的樂章。",
-    idle:"若是感到疲憊，不妨閉上眼睛，聽我哼一段來自舊時代的旋律吧。",
-    interact:"真是一位溫柔的聽眾呢。只要你需要，我的歌聲永遠只為你而唱。",
-    ult:"潮汐起落，黃金之歌永不止息——潮汐珍珠，共鳴吧！",
-    win:"多麼動人的終章。來吧，舉起酒杯，敬我們閃耀的未來。"
-  },
-  shortStory:{
-    title:"月下潮音獨奏",tag:"科芬主艦・月光音樂廳",
-    lines:[
-      {text:"歡迎光臨，親愛的。今晚的演奏會只有你一位貴賓，請隨意入座吧。"},
-      {text:"舊時代的許多旋律早已隨著崩壞沉入海底，唯有這首『歸航曲』，我一直牢記在心。"},
-      {text:"每當看見你獨自承擔重擔的背影，我就想用歌聲撫平你眉間的疲憊。",
-        choices:[
-          {text:"「聽著妳的歌聲，彷彿整個世界都安靜下來了。」",reply:"呵呵，這就是對歌姬最高的讚美。今夜的月光與旋律，都只屬於你。"},
-          {text:"「下次勝利慶功宴，能請妳為大家獻唱一曲嗎？」",reply:"當然樂意之至。能替我們閃耀的時代伴奏，是我的榮幸。"}
-        ]
-      },
-      {text:"潮汐永不止息，而我的歌聲，也會永遠陪著你航向黎明。"}
-    ]
-  }
+  return list.sort((a,b)=>Number(a.id)-Number(b.id));
 }
-];
+const CHARS=await loadCharacterData().catch(error=>{
+  console.error("[幻域星靈錄] 角色資料載入失敗",error);
+  const app=document.getElementById("app");
+  if(app){
+    app.insertAdjacentHTML("beforeend",'<div style="position:absolute;inset:0;z-index:9999;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;background:#060913;color:#fff"><strong style="color:#ffd866;font-size:18px">星靈資料載入失敗</strong><span style="font-size:13px;color:#b8c8eb">請確認 data.json 可正常連線，再重新載入遊戲。</span><button type="button" onclick="location.reload()" style="padding:10px 18px;border:1px solid #ffd866;border-radius:10px;background:#18233c;color:#ffd866;font-weight:800">重新載入</button></div>');
+  }
+  throw error;
+});
 const CMAP={}; CHARS.forEach(c=>CMAP[c.id]=c);
+function charImage(id){ const c=CMAP[id]; return c&&typeof c.image==="string"?c.image:String(id)+".jpg"; }
 const FIVE_STAR_IDS=CHARS.filter(c=>c.rarity===5).map(c=>c.id);
 
 /* ========== 10把真實武器裝備 ========== */
@@ -1370,7 +975,7 @@ function setImgSrc(el,id){
   if(!el) return;
   el.dataset.errStep="0";
   el.onerror=()=>window.imgErr(el,id);
-  el.src=id+".jpg";
+  el.src=charImage(id);
 }
 
 function encodeSave(obj){
@@ -2093,7 +1698,7 @@ function openSecretaryPicker(){
   const ids=Object.keys(state.owned).map(Number).filter(id=>CMAP[id]);
   const html=`<div class="modal-box"><button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉">✕</button><h3 style="margin:0 0 10px">選擇艦橋秘書</h3><div class="char-grid">${ids.map(id=>{
     const c=CMAP[id];
-    return `<button type="button" class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.epithet}</div></div></button>`;
+    return `<button type="button" class="char-card rarity-${c.rarity}" data-sec="${id}"><img class="card-main" loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span><div class="c-foot">${c.name}<div class="c-star">${c.epithet}</div></div></button>`;
   }).join("")}</div></div>`;
   openModal(html);
   document.querySelectorAll("[data-sec]").forEach(el=>{
@@ -2166,7 +1771,7 @@ function startStory(ch){
     <div class="story-stage" id="storyStage">
       <div class="story-sys-badge" id="storySysBadge"><div class="story-radar"></div><b>科芬戰術警報</b><span id="storySysSub">表世界通訊連線中</span></div>
       <div class="story-portrait-frame" id="storyPortraitFrame">
-        <img id="storyPortrait" src="${ch.charId}.jpg" onerror="imgErr(this,${ch.charId})" alt="">
+        <img id="storyPortrait" src="${charImage(ch.charId)}" onerror="imgErr(this,${ch.charId})" alt="">
       </div>
     </div>
     <div class="story-choices" id="storyChoices" style="display:none"></div>
@@ -2413,7 +2018,7 @@ function renderWish(){
     subBar.style.display="grid"; nvPanel.style.display="none";
     subBar.innerHTML=LIMITED_BANNERS.map(b=>{
       const act=b.key===state.activeLimitedKey;
-      return `<button type="button" class="sub-pool-item ${act?"active":""}" data-lim="${b.key}"><span class="up-dot">UP</span><img src="${b.up5}.jpg" onerror="imgErr(this,${b.up5})" alt=""><b>${b.short}</b></button>`;
+      return `<button type="button" class="sub-pool-item ${act?"active":""}" data-lim="${b.key}"><span class="up-dot">UP</span><img loading="lazy" decoding="async" src="${charImage(b.up5)}" onerror="imgErr(this,${b.up5})" alt=""><b>${b.short}</b></button>`;
     }).join("");
     subBar.querySelectorAll("[data-lim]").forEach(el=>{
       el.onclick=()=>{ state.activeLimitedKey=el.dataset.lim; saveState(); sfx("click"); renderWish(); };
@@ -2441,7 +2046,7 @@ function renderWish(){
     nvPanel.innerHTML=`
       <div class="novice-top">
         <div class="novice-target">
-          <img src="${target.id}.jpg" onerror="imgErr(this,${target.id})" alt="">
+          <img loading="lazy" decoding="async" src="${charImage(target.id)}" onerror="imgErr(this,${target.id})" alt="">
           <div>
             <b>自選 5★ 目標：${target.name}</b>
             <small>${target.role}・${target.epithet} ${state.owned[target.id]?`（已持有・命座${state.owned[target.id].con}）`:"（未持有）"}</small>
@@ -2516,7 +2121,7 @@ function openNoviceSelectorModal(isClaimMode){
     const listHtml=FIVE_STAR_IDS.map(id=>{
       const c=CMAP[id],own=state.owned[id],sel=pickedId===id;
       return `<div class="pick5-card ${sel?"selected":""}" data-p5="${id}" tabindex="0">
-        <img src="${id}.jpg" onerror="imgErr(this,${id})" alt="">
+        <img loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt="">
         <div class="info">
           <b>${c.name} <span style="font-size:10px;color:${c.color}">${c.role}・${c.epithet}</span></b>
           <small>${own?`已持有（命座${own.con}）`:"尚未持有"} ｜ 必殺：${c.skill}</small>
@@ -2722,7 +2327,7 @@ function showCutin(item,runId){
     <button type="button" class="wish-skip" id="wishSkipBtn">跳過</button>
     <div class="wish-cutin ${is5?"rar5":"rar4"}">
       <div class="rays"></div><div class="shock"></div>
-      <div class="cutin-card-frame"><img src="${item.id}.jpg" onerror="imgErr(this,${item.id})" alt="${c.name}"></div>
+      <div class="cutin-card-frame"><img loading="lazy" decoding="async" src="${charImage(item.id)}" onerror="imgErr(this,${item.id})" alt="${c.name}"></div>
       <div class="cutin-text">
         <div class="stars-big">${"★".repeat(item.rarity)}</div>
         <h2>${c.name} <span style="font-size:12px;color:var(--cyan);font-weight:700">${c.role}・${c.epithet}</span></h2>
@@ -2752,7 +2357,7 @@ function showWishSummary(runId){
   const cards=wishQueue.map(it=>{
     if(it.kind==="char"){
       const border=it.rarity===5?"#ffd866":it.rarity===4?"#b388ff":"#66d9ff";
-      return `<div class="sum-card" style="border-color:${border}"><img src="${it.id}.jpg" onerror="imgErr(this,${it.id})" alt=""><span class="r" style="color:${border}">${it.rarity}★</span>${it.isNew?'<span class="new-tag">NEW</span>':""}<div class="nm">${it.name}</div></div>`;
+      return `<div class="sum-card" style="border-color:${border}"><img loading="lazy" decoding="async" src="${it.id}.jpg" onerror="imgErr(this,${it.id})" alt=""><span class="r" style="color:${border}">${it.rarity}★</span>${it.isNew?'<span class="new-tag">NEW</span>':""}<div class="nm">${it.name}</div></div>`;
     }
     const tag=it.isNew?'<span class="new-tag">入庫</span>':(it.refined?`<span class="ref-tag">R${it.refineLv}</span>`:"");
     return `<div class="sum-card wep" style="border-color:#53c5ff"><span class="r" style="color:#66d9ff">3★</span>${tag}<div class="w-box">${it.svg||WEAPONS[0].svg}</div><div class="nm">${it.name}</div></div>`;
@@ -2864,7 +2469,7 @@ function renderChars(){
     const d=document.createElement("button");
     d.type="button";
     d.className=`char-card rarity-${c.rarity} ${own?"":"locked"}`;
-    d.innerHTML=`<img class="card-main" src="${c.id}.jpg" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}${hasStory?'<span class="c-story-dot">📖短篇</span>':""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">命座${own.con}｜${c.role}</div>`:""}</div>`;
+    d.innerHTML=`<img class="card-main" loading="lazy" decoding="async" src="${charImage(c.id)}" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}${hasStory?'<span class="c-story-dot">📖短篇</span>':""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">命座${own.con}｜${c.role}</div>`:""}</div>`;
     if(own) d.onclick=()=>{ sfx("click"); openCharDetail(c.id,"info"); };
     else d.onclick=()=>toast(`尚未招募「${c.name}」，可透過祈願或新手自選獲得`);
     grid.appendChild(d);
@@ -2972,7 +2577,7 @@ function openWeaponDetail(wid){
     const listHtml=cids.map(cid=>{
       const c=CMAP[cid],curW=state.equipped[cid];
       return `<div class="pick5-card ${holder===cid?"selected":""}" data-eqc="${cid}" tabindex="0">
-        <img src="${cid}.jpg" onerror="imgErr(this,${cid})" alt="">
+        <img loading="lazy" decoding="async" src="${charImage(cid)}" onerror="imgErr(this,${cid})" alt="">
         <div class="info">
           <b>${c.name} <span style="font-size:10px;color:${c.color}">${c.role}</span></b>
           <small>${curW&&WMAP[curW]?`目前武裝：${WMAP[curW].name}`:"尚未裝備武裝"}</small>
@@ -3052,7 +2657,7 @@ function openCharDetail(id,tab){
     </button>`;
 
   const infoPane=`
-    <div class="detail-img-wrap" style="border-color:${c.color}"><img class="detail-img" src="${id}.jpg" onerror="imgErr(this,${id})" alt="${c.name}"></div>
+    <div class="detail-img-wrap" style="border-color:${c.color}"><img class="detail-img" loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt="${c.name}"></div>
     <div class="detail-body">
       <h3>${c.name} <span style="font-size:11px;color:${c.color}">${c.rarity}★ ｜ ${c.role}・${c.epithet}</span></h3>
       <div style="color:var(--gold);font-weight:800">命座 ${own.con}/6 ｜ Lv.${own.level}/200 ｜ 戰力 ${fmtNum(power)}</div>
@@ -3073,7 +2678,7 @@ function openCharDetail(id,tab){
   const st=c.shortStory;
   const stDone=!!state.charStoriesDone[id];
   const storyPane=`
-    <div class="detail-img-wrap" style="border-color:${c.color};height:24vh;min-height:155px"><img class="detail-img" src="${id}.jpg" onerror="imgErr(this,${id})" alt="${c.name}"></div>
+    <div class="detail-img-wrap" style="border-color:${c.color};height:24vh;min-height:155px"><img class="detail-img" loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt="${c.name}"></div>
     <div class="battle-card" style="margin:9px 0">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
         <strong style="font-size:14px;color:var(--gold)">📖 ${st?st.title:"星靈檔案"}</strong>
@@ -3201,11 +2806,11 @@ function openTeamModal(){
     <div class="synergy-row">${syn.syn.map(s=>`<span class="syn-tag">${s}</span>`).join("")||'<span class="syn-tag">搭配多職階可啟動共鳴</span>'}</div>
     <div class="team-strip" style="margin-bottom:10px">${state.team.map((id,idx)=>{
       if(!id||!state.owned[id]||!CMAP[id]) return `<div class="team-slot" data-slot="${idx}"><span>空位 ${idx+1}</span></div>`;
-      return `<div class="team-slot filled" data-slot="${idx}"><img src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span></div>`;
+      return `<div class="team-slot filled" data-slot="${idx}"><img loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span></div>`;
     }).join("")}</div>
     <div class="char-grid" style="margin-top:6px">${ids.map(id=>{
       const c=CMAP[id],inT=state.team.includes(id);
-      return `<button type="button" class="char-card rarity-${c.rarity}" data-pick="${id}"><img class="card-main" src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span class="c-tag">${c.rarity}★</span>${inT?'<span class="c-team">出戰</span>':""}<div class="c-foot">${c.name}<div class="c-star">${c.role}</div></div></button>`;
+      return `<button type="button" class="char-card rarity-${c.rarity}" data-pick="${id}"><img class="card-main" loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span class="c-tag">${c.rarity}★</span>${inT?'<span class="c-team">出戰</span>':""}<div class="c-foot">${c.name}<div class="c-star">${c.role}</div></div></button>`;
     }).join("")}</div>
   </div>`;
   openModal(html);
@@ -3403,7 +3008,7 @@ function renderBattle(){
     const d=document.createElement("div");
     const valid=id&&state.owned[id]&&CMAP[id];
     d.className="team-slot"+(valid?" filled":"");
-    d.innerHTML=valid?`<img src="${id}.jpg" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span>`:`<span>空位 ${idx+1}</span>`;
+    d.innerHTML=valid?`<img loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""><span>${CMAP[id].name}</span>`:`<span>空位 ${idx+1}</span>`;
     d.onclick=openTeamModal;
     strip.appendChild(d);
   });
@@ -3529,7 +3134,7 @@ function runBattle(mode){
       <div class="b-ult-bar">
         <button type="button" class="b-ult-btn" id="btnCastUlt">⚡ 星能充能中 (35%)</button>
       </div>
-      <div class="b-team-row">${teamIds.map(id=>`<div class="b-unit" id="bunit_${id}"><img src="${id}.jpg" onerror="imgErr(this,${id})" alt=""></div>`).join("")}</div>
+      <div class="b-team-row">${teamIds.map(id=>`<div class="b-unit" id="bunit_${id}"><img loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt=""></div>`).join("")}</div>
       <div class="b-log" id="battleLog">科芬艦隊部署完畢！${syn.syn.length?"共鳴："+syn.syn.join("、"):""}</div>
     </div>`;
 
@@ -3565,7 +3170,7 @@ function runBattle(mode){
     const ultDmg=Math.floor(power*1.24*syn.atkMul*(.95+Math.random()*.15));
     bossHp=Math.max(0,bossHp-ultDmg);
     const cut=document.createElement("div"); cut.className="skill-cutin";
-    cut.innerHTML=`<img src="${aceId}.jpg" onerror="imgErr(this,${aceId})" alt=""><div class="skill-banner">${c.name} ｜ ${c.skill}</div><div style="font-size:12px;color:#e4ecff;padding:0 18px;text-align:center">「${c.voices.ult}」</div>`;
+    cut.innerHTML=`<img loading="lazy" decoding="async" src="${charImage(aceId)}" onerror="imgErr(this,${aceId})" alt=""><div class="skill-banner">${c.name} ｜ ${c.skill}</div><div style="font-size:12px;color:#e4ecff;padding:0 18px;text-align:center">「${c.voices.ult}」</div>`;
     ov.appendChild(cut);
     sfx("ult"); speakChar(aceId,c.voices.ult,null,"ult");
     popNum("-"+fmtNum(ultDmg)+" 暴擊！","crit");
@@ -3635,7 +3240,7 @@ function runBattle(mode){
       const canContinue=isAbyss||(curLv<50);
       const nextLabel=isAbyss?`連戰第 ${curLv+1} 層`:`繼續 1-${state.stage}`;
       ov.innerHTML=`<div style="margin:auto;text-align:center;max-width:340px;width:100%">
-        <img class="mvp-avatar" src="${aceId}.jpg" onerror="imgErr(this,${aceId})" alt="">
+        <img class="mvp-avatar" src="${charImage(aceId)}" onerror="imgErr(this,${aceId})" alt="">
         <div style="font-size:30px;font-weight:900;color:var(--gold);letter-spacing:2px">VICTORY</div>
         <p style="font-size:13px;color:#dce5ff;margin:4px 0">${isAbyss?`成功突破虛數深淵第 ${curLv} 層！`:`成功淨化裂隙作戰 1-${curLv}`}</p>
         <p style="font-size:11.5px;color:#ffe484;margin:4px 0 8px">MVP ${CMAP[aceId].name}：「${CMAP[aceId].voices.win}」</p>
@@ -3656,7 +3261,7 @@ function runBattle(mode){
         <div style="font-size:11.5px;color:#b8c8eb;margin-top:3px">我方戰力 ${fmtNum(power)} ｜ 敵方戰力 ${fmtNum(enemyPow)}</div>
         <div class="diag-card">
           <div class="diag-head">
-            <img src="${diag.sec.id}.jpg" onerror="imgErr(this,${diag.sec.id})" alt="${diag.sec.name}">
+            <img loading="lazy" decoding="async" src="${charImage(diag.sec.id)}" onerror="imgErr(this,${diag.sec.id})" alt="${diag.sec.name}">
             <div>
               <b>秘書 ${diag.sec.name} 的戰術建議</b>
               <p>「${diag.opener}」</p>
