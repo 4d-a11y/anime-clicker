@@ -52,6 +52,13 @@ jobs:
         run: node scripts/validate-cangyi-rig-contract.mjs
       - name: Validate Spine pilot asset contract
         run: node scripts/validate-spine-assets.mjs
+      - name: Validate character layer delivery when source layers exist
+        run: |
+          if [ -d "animations/characters/1/layers" ]; then
+            node scripts/validate-character-layer-delivery.mjs
+          else
+            echo "::notice::Skipped layer-delivery gate; production PNG layers have not been delivered yet."
+          fi
 
       - name: Run browser smoke tests
         run: |
