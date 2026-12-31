@@ -1,0 +1,89 @@
+name: Game browser smoke tests
+
+on:
+  push:
+    paths:
+      - "index.html"
+      - "data.json"
+      - "images/characters/**"
+      - ".github/workflows/game-smoke-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: game-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/game-server.log
+          exit 1
+
+      - name: Run browser smoke tests
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage({viewport:{width:1280,height:900}});
+          const errors = [];
+          const failedAssets = [];
+          page.on('pageerror', e => errors.push(e.message));
+          page.on('console', m => { if(m.type()==='error') errors.push(m.text()); });
+          page.on('response', r => {
+            if(r.status() >= 400 && (r.url().includes('data.json') || r.url().includes('.webp') || r.url().includes('.jpg'))) failedAssets.push(r.status()+' '+r.url());
+          });
+          try {
+            await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
+            await page.waitForSelector('#view-lobby', {state:'visible',timeout:20000});
+            await page.waitForFunction(() => window.CHARS?.length === 15, {timeout:20000}).catch(()=>{});
+            const dataCount = await page.evaluate(() => document.querySelectorAll('img').length);
+            for (const view of ['wish','char','battle','welfare','rank']) {
+              const button = page.locator('[data-view="'+view+'"]').first();
+              await button.click();
+              await page.waitForTimeout(150);
+              const visible = await page.locator('#view-'+view).isVisible().catch(()=>false);
+              if (!visible) throw new Error('View did not open: '+view);
+            }
+            await page.locator('[data-view="lobby"]').first().click();
+            await page.waitForTimeout(250);
+            const imageStats = await page.locator('img').evaluateAll(imgs => ({
+              total: imgs.length,
+              loaded: imgs.filter(i=>i.complete && i.naturalWidth>0).length,
+              broken: imgs.filter(i=>i.complete && i.naturalWidth===0).map(i=>i.currentSrc || i.src)
+            }));
+            const data = await page.evaluate(async () => {
+              const r=await fetch('data.json'); const d=await r.json();
+              return {count:d.length,webp:d.filter(c=>c.imageWebp).length,thumbs:d.filter(c=>c.imageThumb).length};
+            });
+            if (data.count!==15 || data.webp!==15 || data.thumbs!==15) throw new Error('Character JSON asset mapping mismatch: '+JSON.stringify(data));
+            if (failedAssets.length) throw new Error('Asset HTTP failures: '+failedAssets.join('; '));
+            if (errors.length) throw new Error('Browser errors: '+errors.join('; '));
+            console.log(JSON.stringify({ok:true,data,initialImageElements:dataCount,imageStats,views:['lobby','wish','char','battle','welfare','rank']},null,2));
+          } finally {
+            await browser.close();
+          }
+          JS
