@@ -1,31 +1,42 @@
-# 蒼翼弓使｜頭部拆件來源交接
+# 蒼翼弓使｜正式來源基準與頭部拆件狀態
 
-本階段已從 ChatGPT Library 的 `cangyi_stage1_source_package.zip` 取出頭部區域參考，並建立獨立交接包。
+## 唯一正式角色母版
 
-## 來源交接包內容
+使用者指定並再次確認的遊戲原圖：
 
-- `00_full_character_alpha_source.png`：1024×1536 RGBA 全身透明原圖。
-- `01_head_hair_upper_region_reference.png`：同畫布頭部區域參考。
-- `02_head_hair_upper_alpha_mask.png`：來源區域 Alpha 遮罩。
-- `03_head_hair_region_review.png`：棋盤格檢視圖。
-- `manifest.json`：尺寸、Alpha 範圍與限制。
+- 正式原圖：`1.jpg`
+- 遊戲資料：`data.json` 的角色 ID 1（蒼翼弓使）
+- 遊戲顯示圖：`images/characters/1.webp`
+- 角色設定：銀白髮男性弓使，性別欄位 `M`
 
-交接包檔名：`cangyi_head_stage2_reference_handoff.zip`（本次對話提供的下載檔）。
+`1.jpg` 是複合式角色宣傳立繪：左側有放大的臉部特寫，中央為全身角色，右側包含弓及裝飾背景。它是正式外觀與比例的最高優先來源，但不是已分層的透明角色 PNG。
 
-## 檢驗結果
+## 舊 Library 拆件包重新判定
 
-頭部區域參考同時包含頭髮、臉、頸部、衣領及肩部上緣，並非獨立頭部圖層。不可直接匯入 Spine 當成單一 head slot，否則肩部會隨頭部旋轉。
+先前整理的 `cangyi_stage1_source_package.zip` 及後續頭部交接包，裡面的 `00_full_character_alpha_source.png` 雖然是透明全身男性弓使，但與目前 GitHub `1.jpg` 並非可確認的同一張像素來源：披肩／羽飾、服裝裝飾、弓的細節與畫面構圖有差異。
 
-## 尚未完成
+因此：
+- 舊透明全身圖只能列為外觀與分件技術參考。
+- 舊圖上的頭部區域遮罩、頭髮區域圖及區域座標，不得直接套用到 `1.jpg`。
+- 不得把舊交接包中的透明圖層宣稱為蒼翼弓使正式 Spine 部件。
+- 不以「銀羽秘弓的冷峻弓爵.png」取代 `1.jpg`。
 
-- `head_face` 獨立透明 PNG
-- `hair_front` / `hair_back` 獨立透明 PNG
-- `neck` 獨立透明 PNG
-- 被頭髮與衣領遮住區域的補繪
-- Spine mesh / weights / 專案與動畫匯出
+## 正式頭部拆件流程
 
-## 交付狀態
+1. 從 `1.jpg` 中識別並隔離中央全身角色，不得把左側放大肖像或右側背景裝飾混入。
+2. 先建立同一原點與比例的透明角色工作底稿；背景去除後逐像素檢查髮絲、耳側飾物與衣領邊緣。
+3. 分離 `head_face`、`hair_front`、`hair_back`、`neck`。
+4. 重建頭髮及衣領遮住的區域，完成頭部轉動接縫檢查。
+5. 通過拼合與透明邊緣驗收後，才交付 Spine。
 
-`reference-handoff-created; production-layers-not-delivered`
+## 當前狀態
 
-交接包內圖片是高解析來源參考，不是遊戲可載入的 Spine 部件。正式部件須為同尺寸、同原點的透明 RGBA PNG。
+- 正式母版已確定為 GitHub `1.jpg`。
+- 舊 Library 透明去背圖與正式母版並未完成來源一致性證明，已降級為參考素材。
+- 尚未產出可用於 Spine 的正式頭部透明分層 PNG。
+- 尚未完成遮擋補繪、mesh／weights、Spine 專案或動畫匯出。
+
+## 前次交接包的處置
+
+`cangyi_head_stage2_reference_handoff.zip` 仍可留作檢視舊參考素材的封存包，但不可作為本角色正式製作交付。正式製作需從 `1.jpg` 重新建立工作底稿。
+
