@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>幻域星靈錄：科芬協議</title>
 <link rel="icon" href="data:,">
+<script src="backend-config.js"></script>
 <script>
 window.imgErr=function(el,id){
   if(!el) return;
@@ -1359,7 +1360,7 @@ function validateGameConfig(){
   });
 }
 
-const SUPABASE_URL="",SUPABASE_KEY="";
+const SUPABASE_URL=String(window.GAME_BACKEND_CONFIG?.supabaseUrl||"").trim(),SUPABASE_KEY=String(window.GAME_BACKEND_CONFIG?.supabaseAnonKey||"").trim();
 const KEY="huanYuRPG_v10";
 const BACKUP_KEY=KEY+"_backup_1";
 const BACKUP_PREV_KEY=KEY+"_backup_2";
