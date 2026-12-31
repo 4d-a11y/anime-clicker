@@ -408,7 +408,12 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 .b-ult-bar{display:flex;gap:8px;align-items:center;margin-bottom:7px}
 .b-ult-btn{flex:1;min-height:44px;padding:10px;border-radius:12px;border:1px solid rgba(255,216,102,.45);background:rgba(255,255,255,.08);color:#9fb0d8;font-size:12.5px;font-weight:900;cursor:pointer}
 .b-ult-btn.ready{background:linear-gradient(135deg,#f7b731,#ffd866);color:#221600;box-shadow:0 0 22px rgba(255,216,102,.7);animation:nextBlink 1s infinite}
-.battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}.battle-action-btn{min-height:44px;border-radius:10px;border:1px solid var(--line);font-size:12px;font-weight:900;color:#f3f6ff;background:rgba(255,255,255,.08);cursor:pointer}.battle-action-btn:disabled{opacity:.36;cursor:not-allowed}.b-unit{width:74px;height:112px;flex:1;max-width:88px}.b-unit.fallen{opacity:.35;filter:grayscale(1)}.b-unit-meta{position:absolute;left:0;right:0;bottom:0;padding:10px 3px 3px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:1px;text-align:center}.b-unit-meta b{font-size:9px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-unit-meta small{font-size:8px;color:#bfefff}.turn-chip{font-size:9px;padding:3px 6px;border-radius:999px;background:rgba(92,225,255,.12);border:1px solid rgba(92,225,255,.4);color:#c8f6ff}.turn-chip.boss{background:rgba(255,71,126,.12);border-color:rgba(255,71,126,.45);color:#ffc0d1}
+.battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
+.boss-weakness{font-size:10px;color:#d9f6ff;margin-top:6px;font-weight:800;letter-spacing:.3px}
+.break-track{height:7px;max-width:280px;margin:5px auto 2px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.break-fill{height:100%;width:100%;background:linear-gradient(90deg,#8fe5ff,#d9a5ff);transition:width .2s ease}
+.break-caption{font-size:9px;color:#d5c7ff;min-height:13px}
+.battle-action-btn{min-height:44px;border-radius:10px;border:1px solid var(--line);font-size:12px;font-weight:900;color:#f3f6ff;background:rgba(255,255,255,.08);cursor:pointer}.battle-action-btn:disabled{opacity:.36;cursor:not-allowed}.b-unit{width:74px;height:112px;flex:1;max-width:88px}.b-unit.fallen{opacity:.35;filter:grayscale(1)}.b-unit-meta{position:absolute;left:0;right:0;bottom:0;padding:10px 3px 3px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:1px;text-align:center}.b-unit-meta b{font-size:9px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-unit-meta small{font-size:8px;color:#bfefff}.turn-chip{font-size:9px;padding:3px 6px;border-radius:999px;background:rgba(92,225,255,.12);border:1px solid rgba(92,225,255,.4);color:#c8f6ff}.turn-chip.boss{background:rgba(255,71,126,.12);border-color:rgba(255,71,126,.45);color:#ffc0d1}
 .b-log{height:66px;overflow:hidden;font-size:11px;line-height:1.45;background:rgba(0,0,0,.48);border:1px solid var(--line);border-radius:10px;padding:7px 9px;color:#d8e2fb}
 .mvp-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid var(--gold);box-shadow:0 0 28px rgba(255,216,102,.7);margin:0 auto 10px;display:block}
 .reward-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 14px}
@@ -737,7 +742,16 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 "use strict";
 
 /* ========== 15位角色資料（含個人專屬短篇故事與分支選項） ========== */
-async function loadCharacterData(){
+async const ELEMENTS={
+  fire:{name:"火",color:"#ff805e",icon:"🔥"},
+  water:{name:"水",color:"#63cfff",icon:"💧"},
+  wind:{name:"風",color:"#8cda9c",icon:"🌿"},
+  thunder:{name:"雷",color:"#d3a2ff",icon:"⚡"},
+  light:{name:"光",color:"#ffe28a",icon:"✨"},
+  dark:{name:"暗",color:"#b39aff",icon:"🌑"}
+};
+function elementLabel(key){return ELEMENTS[key]?.name||"未知";}
+function loadCharacterData(){
   const response=await fetch(new URL("data.json",document.baseURI).toString());
   if(!response.ok) throw new Error("data.json HTTP "+response.status);
   const list=await response.json();
@@ -749,6 +763,7 @@ async function loadCharacterData(){
     if(!Number.isInteger(id)||id<1||ids.has(id)) throw new Error("角色 ID 無效或重複："+id);
     ids.add(id);
     if(!c.name||!c.skill||!c.role||![4,5].includes(Number(c.rarity))) throw new Error("角色基本資料缺漏："+id);
+    if(!Object.prototype.hasOwnProperty.call(ELEMENTS,c.element)) throw new Error("角色元素資料缺漏或無效："+id);
     if(!c.voices||!voiceKeys.every(k=>typeof c.voices[k]==="string"&&c.voices[k].trim())) throw new Error("角色語音資料缺漏："+id);
     if(!c.shortStory||!Array.isArray(c.shortStory.lines)||!c.shortStory.lines.length) throw new Error("角色短篇資料缺漏："+id);
     if(typeof c.image!=="string"||c.image!==id+".jpg") throw new Error("角色原始圖片路徑無效："+id);
@@ -2622,7 +2637,7 @@ function renderChars(){
     const d=document.createElement("button");
     d.type="button";
     d.className=`char-card rarity-${c.rarity} ${own?"":"locked"}`;
-    d.innerHTML=`<img class="card-main" loading="lazy" decoding="async" src="${charThumbImage(c.id)}" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}${hasStory?'<span class="c-story-dot">📖短篇</span>':""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">命座${own.con}｜${c.role}</div>`:""}</div>`;
+    d.innerHTML=`<img class="card-main" loading="lazy" decoding="async" src="${charThumbImage(c.id)}" onerror="imgErr(this,${c.id})" alt=""><span class="c-tag" style="color:${c.color}">${c.rarity}★</span>${own?`<span class="c-lv">Lv.${own.level}</span>`:""}${inTeam?'<span class="c-team">出戰</span>':""}${eqWid?`<span class="c-wep">⚔R${weaponStats(eqWid).refine}</span>`:""}${hasStory?'<span class="c-story-dot">📖短篇</span>':""}<div class="c-foot">${own?c.name:"???"}${own?`<div class="c-star">${ELEMENTS[c.element].icon}${elementLabel(c.element)}｜命座${own.con}｜${c.role}</div>`:""}</div>`;
     if(own) d.onclick=()=>{ sfx("click"); openCharDetail(c.id,"info"); };
     else d.onclick=()=>toast(`尚未招募「${c.name}」，可透過祈願或新手自選獲得`);
     grid.appendChild(d);
@@ -2812,7 +2827,7 @@ function openCharDetail(id,tab){
   const infoPane=`
     <div class="detail-img-wrap" style="border-color:${c.color}"><img class="detail-img" loading="lazy" decoding="async" src="${charImage(id)}" onerror="imgErr(this,${id})" alt="${c.name}"></div>
     <div class="detail-body">
-      <h3>${c.name} <span style="font-size:11px;color:${c.color}">${c.rarity}★ ｜ ${c.role}・${c.epithet}</span></h3>
+      <h3>${c.name} <span style="font-size:11px;color:${c.color}">${c.rarity}★ ｜ ${ELEMENTS[c.element].icon}${elementLabel(c.element)}・${c.role}・${c.epithet}</span></h3>
       <div style="color:var(--gold);font-weight:800">命座 ${own.con}/6 ｜ Lv.${own.level}/200 ｜ 戰力 ${fmtNum(power)}</div>
       ${equipHtml}
       <div style="color:#ffe484;margin-bottom:3px">必殺技：<b>${c.skill}</b> ｜ 好感 Lv.${aLv}（戰力+${aLv*110}）</div>
@@ -3263,7 +3278,8 @@ function runBattle(mode){
   const allyMaxHp=party.reduce((n,u)=>n+u.maxHp,0);
   const critRate=Math.min(.75,.24+(syn.critBonus||0));
   const aceId=teamIds.slice().sort((a,b)=>charPower(b)-charPower(a))[0];
-  const boss={speed:94,damageScale:1,phase:1,weakTurns:0};
+  const bossWeaknesses=(isAbyss?["thunder","dark"]:["wind","light"]);
+  const boss={speed:94,damageScale:1,phase:1,weakTurns:0,brokenTurns:0,breakGauge:100,breakMax:100,damageTakenMul:1};
   let bossHp=bossMaxHp,round=1,turnIndex=0,turnQueue=[],activeId=0,sp=3,settled=false,guardFocusId=0;
   const maxSp=5;
   let logRows=["四人特遣隊部署完成。依 SPD 排定行動順序。"];
@@ -3293,7 +3309,10 @@ function runBattle(mode){
     if($("allyHpTxt"))$("allyHpTxt").textContent=pct(hp,allyMaxHp)+"%"+(party.some(u=>u.shield)?"（含護盾）":"");
     if($("battleSpTxt"))$("battleSpTxt").textContent=sp+"/"+maxSp;
     if($("battleRoundTxt"))$("battleRoundTxt").textContent="第 "+round+" 回合";
-    if($("battleBossPhase"))$("battleBossPhase").textContent="BOSS Phase "+boss.phase;
+    if($("battleBossPhase"))$("battleBossPhase").textContent="BOSS Phase "+boss.phase+(boss.brokenTurns>0?"・失衡":"");
+    const breakFill=$("bossBreakFill"),breakTxt=$("bossBreakTxt");
+    if(breakFill)breakFill.style.width=pct(boss.breakGauge,boss.breakMax)+"%";
+    if(breakTxt)breakTxt.textContent=boss.brokenTurns>0?"失衡中・受到傷害+25%":"韌性 "+boss.breakGauge+"/"+boss.breakMax;
     party.forEach(u=>{
       const hpEl=$("bhp_"+u.id),enEl=$("benergy_"+u.id),card=$("bunit_"+u.id);
       if(hpEl)hpEl.textContent="HP "+pct(u.hp,u.maxHp)+"%";
@@ -3357,14 +3376,29 @@ function runBattle(mode){
     }
   }
   function closeOverlay(){stopSpeak();ov.classList.remove("show");ov.innerHTML="";clearBattle();renderBattle();}
-  function hurtBoss(u,mult,label){
+  function hurtBoss(u,mult,label,breakPower){
     if(settled||bossHp<=0||!u||u.hp<=0)return false;
     const crit=Math.random()<critRate;
-    const dmg=Math.max(1,Math.floor(u.power*mult*syn.atkMul*(crit?1.45:1)*(.94+Math.random()*.12)));
+    const isWeakHit=bossWeaknesses.includes(CMAP[u.id].element);
+    const dmg=Math.max(1,Math.floor(u.power*mult*syn.atkMul*(isWeakHit?1.25:1)*(boss.damageTakenMul||1)*(crit?1.45:1)*(.94+Math.random()*.12)));
     bossHp=Math.max(0,bossHp-dmg);
     log(u.name+" "+label+"，造成 "+fmtNum(dmg)+" 傷害"+(crit?"（暴擊）":"")+"。");
     pop("-"+fmtNum(dmg),crit?"crit":"");
     if(bossHp<=0){update();finish(true);return true;}
+    const affinity=CMAP[u.id].element;
+    if(bossWeaknesses.includes(affinity)){
+      const reduction=Math.max(0,Number(breakPower)||0);
+      if(reduction>0&&boss.brokenTurns<=0){
+        const before=boss.breakGauge;
+        boss.breakGauge=Math.max(0,boss.breakGauge-reduction);
+        log("弱點命中（"+elementLabel(affinity)+"）！韌性 -"+(before-boss.breakGauge)+"。");
+        if(before>0&&boss.breakGauge<=0){
+          boss.brokenTurns=1;boss.damageTakenMul=1.25;
+          log("弱點擊破！BOSS 失衡，下一次行動取消，受到傷害提高25%。");
+          pop("WEAKNESS BREAK","crit");
+        }
+      }else log("弱點命中（"+elementLabel(affinity)+"）！");
+    }
     if(boss.phase===1&&bossHp<=bossMaxHp*.5){boss.phase=2;boss.damageScale=1.35;log("BOSS 進入第二階段！攻勢提升。");}
     update();
     return true;
@@ -3375,6 +3409,11 @@ function runBattle(mode){
     let target=null;
     if(guardFocusId){target=party.find(u=>u.id===guardFocusId&&u.hp>0)||null;guardFocusId=0;}
     if(!target){const guards=live.filter(u=>["守護","重裝"].includes(u.role));target=guards.length&&Math.random()<.45?guards[rand(0,guards.length-1)]:live[rand(0,live.length-1)];}
+    if(boss.brokenTurns>0){
+      boss.brokenTurns=0;boss.damageTakenMul=1;
+      log("BOSS 因弱點擊破而失衡，本回合無法行動。");
+      update();return;
+    }
     const controlled=boss.weakTurns>0;
     const raw=Math.max(1,Math.floor(enemyPow*.22*boss.damageScale*(1-(syn.dmgReduce||0))*(controlled?.7:1)*(.92+Math.random()*.16)));
     if(controlled)boss.weakTurns--;
@@ -3389,7 +3428,7 @@ function runBattle(mode){
     const c=CMAP[u.id];
     if(kind==="skill"&&sp<1){toast("戰技點不足");return false;}
     if(kind==="ult"&&u.energy<100){toast("終結技能量尚未充滿");return false;}
-    if(kind==="attack"){sp=Math.min(maxSp,sp+1);gainEnergy(u,28);hurtBoss(u,.28,"普通攻擊");}
+    if(kind==="attack"){sp=Math.min(maxSp,sp+1);gainEnergy(u,28);hurtBoss(u,.28,"普通攻擊",18);}
     else if(kind==="skill"){
       sp--;gainEnergy(u,18);
       if(u.role==="輔助"){
@@ -3398,11 +3437,11 @@ function runBattle(mode){
       }else if(["守護","重裝"].includes(u.role)){
         let shield=0;party.filter(x=>x.hp>0).forEach(x=>{const amount=Math.floor(x.maxHp*.2);x.shield+=amount;shield+=amount;});guardFocusId=u.id;
         log(u.name+" 施放【"+c.skill+"】，建立總量 "+fmtNum(shield)+" 的護盾。");
-      }else if(u.role==="控制"){hurtBoss(u,.42,"戰技【"+c.skill+"】");if(settled)return true;boss.weakTurns=1;log("控制效果生效：BOSS 下次攻擊傷害降低。");}
-      else hurtBoss(u,.58,"戰技【"+c.skill+"】");
+      }else if(u.role==="控制"){hurtBoss(u,.42,"戰技【"+c.skill+"】",30);if(settled)return true;boss.weakTurns=1;log("控制效果生效：BOSS 下次攻擊傷害降低。");}
+      else hurtBoss(u,.58,"戰技【"+c.skill+"】",30);
       if(settled)return true;
       sfx("up");
-    }else if(kind==="ult"){u.energy=0;hurtBoss(u,.92,"終結技【"+c.skill+"】");if(settled)return true;sfx("ult");speakChar(u.id,c.voices.ult,null,"ult");}
+    }else if(kind==="ult"){u.energy=0;hurtBoss(u,.92,"終結技【"+c.skill+"】",45);if(settled)return true;sfx("ult");speakChar(u.id,c.voices.ult,null,"ult");}
     else if(kind==="defend"){u.defending=true;gainEnergy(u,16);log(u.name+" 防禦，下次受到傷害降低55%。");}
     return true;
   }
@@ -3447,7 +3486,7 @@ function runBattle(mode){
     if(!settled&&guard>=160)finish(false);
   }
   const actionBar='<div class="battle-actions"><button type="button" class="battle-action-btn attack" id="battleActionAttack">⚔ 普通攻擊</button><button type="button" class="battle-action-btn skill" id="battleActionSkill">✦ 戰技（消耗1 SP）</button><button type="button" class="battle-action-btn ult" id="battleActionUlt" disabled>✧ 終結技（100能量）</button><button type="button" class="battle-action-btn defend" id="battleActionDefend">🛡 防禦</button></div>';
-  ov.innerHTML='<div class="b-top"><span>'+(isAbyss?"🌀 虛數深淵・第 "+curLv+" 層":"⚔ 裂隙作戰 1-"+curLv)+'</span><div class="b-ctrl-row"><span class="story-skip" id="battleBossPhase">BOSS Phase 1</span><button type="button" class="story-skip" id="battleSkip">自動結算</button></div></div><div class="b-enemy" id="bEnemyWrap"><div class="boss-core-wrap" id="bossOrb">'+bossSvgHtml(isAbyss)+'</div><div style="margin-top:6px;font-size:12px;color:#ffd0dc;font-weight:800">'+(isAbyss?"深淵侵蝕領主":"四級侵蝕體・星淵晶核")+' ｜ 戰力 '+fmtNum(enemyPow)+'</div><div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div><div style="font-size:10.5px;color:#ffb4c7" id="bossHpTxt">'+fmtNum(bossHp)+' / '+fmtNum(bossMaxHp)+'</div></div><div><div class="b-hud-bars"><div style="display:flex;justify-content:space-between"><span>特遣小隊生命</span><b id="allyHpTxt" style="color:var(--green)">100%</b></div><div class="hp-bar" style="width:100%;height:8px;margin:4px 0 6px"><div class="hp-fill ally" id="allyHpFill"></div></div><div style="display:flex;justify-content:space-between"><span id="battleTurnTxt">等待行動</span><b><span id="battleRoundTxt">第1回合</span> ｜ SP <span id="battleSpTxt">3/5</span></b></div><div id="battleQueue" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"></div></div><div class="b-team-row">'+party.map(u=>'<div class="b-unit" id="bunit_'+u.id+'"><img loading="lazy" decoding="async" src="'+charThumbImage(u.id)+'" onerror="imgErr(this,'+u.id+')" alt=""><div class="b-unit-meta"><b>'+escapeHtml(u.name)+'</b><small id="bhp_'+u.id+'">HP 100%</small><small id="benergy_'+u.id+'">能量 35%</small></div></div>').join("")+'</div>'+actionBar+'<div class="b-log" id="battleLog">'+logRows[0]+'</div></div>';
+  ov.innerHTML='<div class="b-top"><span>'+(isAbyss?"🌀 虛數深淵・第 "+curLv+" 層":"⚔ 裂隙作戰 1-"+curLv)+'</span><div class="b-ctrl-row"><span class="story-skip" id="battleBossPhase">BOSS Phase 1</span><button type="button" class="story-skip" id="battleSkip">自動結算</button></div></div><div class="b-enemy" id="bEnemyWrap"><div class="boss-core-wrap" id="bossOrb">'+bossSvgHtml(isAbyss)+'</div><div style="margin-top:6px;font-size:12px;color:#ffd0dc;font-weight:800">'+(isAbyss?"深淵侵蝕領主":"四級侵蝕體・星淵晶核")+' ｜ 戰力 '+fmtNum(enemyPow)+'</div><div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div><div style="font-size:10.5px;color:#ffb4c7" id="bossHpTxt">'+fmtNum(bossHp)+' / '+fmtNum(bossMaxHp)+'</div><div class="boss-weakness" id="bossWeaknessTxt">弱點：'+bossWeaknesses.map(e=>ELEMENTS[e].icon+elementLabel(e)).join("／")+'</div><div class="break-track"><div class="break-fill" id="bossBreakFill"></div></div><div class="break-caption" id="bossBreakTxt">韌性 100/100</div></div><div><div class="b-hud-bars"><div style="display:flex;justify-content:space-between"><span>特遣小隊生命</span><b id="allyHpTxt" style="color:var(--green)">100%</b></div><div class="hp-bar" style="width:100%;height:8px;margin:4px 0 6px"><div class="hp-fill ally" id="allyHpFill"></div></div><div style="display:flex;justify-content:space-between"><span id="battleTurnTxt">等待行動</span><b><span id="battleRoundTxt">第1回合</span> ｜ SP <span id="battleSpTxt">3/5</span></b></div><div id="battleQueue" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"></div></div><div class="b-team-row">'+party.map(u=>'<div class="b-unit" id="bunit_'+u.id+'"><img loading="lazy" decoding="async" src="'+charThumbImage(u.id)+'" onerror="imgErr(this,'+u.id+')" alt=""><div class="b-unit-meta"><b>'+escapeHtml(u.name)+'</b><small id="bhp_'+u.id+'">HP 100%</small><small id="benergy_'+u.id+'">能量 35%</small></div></div>').join("")+'</div>'+actionBar+'<div class="b-log" id="battleLog">'+logRows[0]+'</div></div>';
   function act(kind){
     const u=actor();if(!u||settled)return;
     if(takeAction(kind,u)&&!settled){turnIndex++;update();advance();}
