@@ -291,6 +291,7 @@ jobs:
             await page.locator('#welfareTabs [data-wtab="supply"]').click();
             if (await page.locator('#supplyList [data-sup^="s_w"]').count() !== 16) throw new Error('Weapon exchange shop must expose all 16 four/five-star weapon offers');
 
+            await page.locator('#welfareTabs [data-wtab="daily"]').click();
             await page.locator('#btnSignin').click();
             await page.locator('#btnClaimAllQuests').click().catch(()=>{});
             await page.locator('#codeInput').fill('STAR2026');
