@@ -121,10 +121,10 @@ jobs:
             ['abyss continuation cap', 'canNext=isAbyss?curLv<100:curLv<50'],
             ['daily rollover guard exists', 'function ensureDailyReset(){'],
             ['daily rollover guard runs during long sessions', 'ensureDailyReset(); state.lastIdleTs=Date.now(); saveState();'],
-            ['fabricated leaderboard names removed', 'const AI_NAMES='],
             ['local-only leaderboard status is explicit', '雲端排行榜尚未設定，僅顯示本機紀錄'],
             ['abyss leaderboard is clearly local-only', '本機紀錄｜尚未連接全球深淵排行榜']
           ];
+          if (source.includes('const AI_NAMES=')) throw new Error('Leaderboard regression: fabricated AI rows must not return');
           for (const [label, snippet] of combatAssertions) {
             if (!source.includes(snippet)) throw new Error('Combat regression: '+label);
           }
