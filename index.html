@@ -742,7 +742,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 "use strict";
 
 /* ========== 15位角色資料（含個人專屬短篇故事與分支選項） ========== */
-async const ELEMENTS={
+const ELEMENTS={
   fire:{name:"火",color:"#ff805e",icon:"🔥"},
   water:{name:"水",color:"#63cfff",icon:"💧"},
   wind:{name:"風",color:"#8cda9c",icon:"🌿"},
@@ -751,7 +751,7 @@ async const ELEMENTS={
   dark:{name:"暗",color:"#b39aff",icon:"🌑"}
 };
 function elementLabel(key){return ELEMENTS[key]?.name||"未知";}
-function loadCharacterData(){
+async function loadCharacterData(){
   const response=await fetch(new URL("data.json",document.baseURI).toString());
   if(!response.ok) throw new Error("data.json HTTP "+response.status);
   const list=await response.json();
