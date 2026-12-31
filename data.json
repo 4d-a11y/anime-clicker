@@ -56,7 +56,8 @@
     "rarityCode": "SSR",
     "image": "1.jpg",
     "imageWebp": "images/characters/1.webp",
-    "imageThumb": "images/characters/1-card.webp"
+    "imageThumb": "images/characters/1-card.webp",
+    "element": "wind"
   },
   {
     "id": 2,
@@ -115,7 +116,8 @@
     "rarityCode": "SR",
     "image": "2.jpg",
     "imageWebp": "images/characters/2.webp",
-    "imageThumb": "images/characters/2-card.webp"
+    "imageThumb": "images/characters/2-card.webp",
+    "element": "thunder"
   },
   {
     "id": 3,
@@ -174,7 +176,8 @@
     "rarityCode": "SR",
     "image": "3.jpg",
     "imageWebp": "images/characters/3.webp",
-    "imageThumb": "images/characters/3-card.webp"
+    "imageThumb": "images/characters/3-card.webp",
+    "element": "wind"
   },
   {
     "id": 4,
@@ -233,7 +236,8 @@
     "rarityCode": "SSR",
     "image": "4.jpg",
     "imageWebp": "images/characters/4.webp",
-    "imageThumb": "images/characters/4-card.webp"
+    "imageThumb": "images/characters/4-card.webp",
+    "element": "light"
   },
   {
     "id": 5,
@@ -292,7 +296,8 @@
     "rarityCode": "SR",
     "image": "5.jpg",
     "imageWebp": "images/characters/5.webp",
-    "imageThumb": "images/characters/5-card.webp"
+    "imageThumb": "images/characters/5-card.webp",
+    "element": "dark"
   },
   {
     "id": 6,
@@ -351,7 +356,8 @@
     "rarityCode": "SSR",
     "image": "6.jpg",
     "imageWebp": "images/characters/6.webp",
-    "imageThumb": "images/characters/6-card.webp"
+    "imageThumb": "images/characters/6-card.webp",
+    "element": "water"
   },
   {
     "id": 7,
@@ -410,7 +416,8 @@
     "rarityCode": "SR",
     "image": "7.jpg",
     "imageWebp": "images/characters/7.webp",
-    "imageThumb": "images/characters/7-card.webp"
+    "imageThumb": "images/characters/7-card.webp",
+    "element": "fire"
   },
   {
     "id": 8,
@@ -469,7 +476,8 @@
     "rarityCode": "SR",
     "image": "8.jpg",
     "imageWebp": "images/characters/8.webp",
-    "imageThumb": "images/characters/8-card.webp"
+    "imageThumb": "images/characters/8-card.webp",
+    "element": "wind"
   },
   {
     "id": 9,
@@ -529,7 +537,8 @@
     "rarityCode": "SSR",
     "image": "9.jpg",
     "imageWebp": "images/characters/9.webp",
-    "imageThumb": "images/characters/9-card.webp"
+    "imageThumb": "images/characters/9-card.webp",
+    "element": "light"
   },
   {
     "id": 10,
@@ -588,7 +597,8 @@
     "rarityCode": "SR",
     "image": "10.jpg",
     "imageWebp": "images/characters/10.webp",
-    "imageThumb": "images/characters/10-card.webp"
+    "imageThumb": "images/characters/10-card.webp",
+    "element": "fire"
   },
   {
     "id": 11,
@@ -647,7 +657,8 @@
     "rarityCode": "SR",
     "image": "11.jpg",
     "imageWebp": "images/characters/11.webp",
-    "imageThumb": "images/characters/11-card.webp"
+    "imageThumb": "images/characters/11-card.webp",
+    "element": "water"
   },
   {
     "id": 12,
@@ -707,7 +718,8 @@
     "rarityCode": "SSR",
     "image": "12.jpg",
     "imageWebp": "images/characters/12.webp",
-    "imageThumb": "images/characters/12-card.webp"
+    "imageThumb": "images/characters/12-card.webp",
+    "element": "dark"
   },
   {
     "id": 13,
@@ -767,7 +779,8 @@
     "rarityCode": "SSR",
     "image": "13.jpg",
     "imageWebp": "images/characters/13.webp",
-    "imageThumb": "images/characters/13-card.webp"
+    "imageThumb": "images/characters/13-card.webp",
+    "element": "light"
   },
   {
     "id": 14,
@@ -827,7 +840,8 @@
     "rarityCode": "SR",
     "image": "14.jpg",
     "imageWebp": "images/characters/14.webp",
-    "imageThumb": "images/characters/14-card.webp"
+    "imageThumb": "images/characters/14-card.webp",
+    "element": "wind"
   },
   {
     "id": 15,
@@ -887,6 +901,7 @@
     "rarityCode": "SSR",
     "image": "15.jpg",
     "imageWebp": "images/characters/15.webp",
-    "imageThumb": "images/characters/15-card.webp"
+    "imageThumb": "images/characters/15-card.webp",
+    "element": "water"
   }
 ]
