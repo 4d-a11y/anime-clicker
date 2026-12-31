@@ -97,8 +97,10 @@ jobs:
             await page.locator('#modalAutoTeamBtn').click().catch(()=>{});
             await page.locator('.modal-close').first().click().catch(()=>{});
             await page.locator('[data-view="battle"]').first().click();
+            if (await page.locator('#teamStrip .team-slot').count() !== 4) throw new Error('Main formation must show exactly four slots');
             await page.locator('#teamStrip .team-slot').first().click();
             await page.locator('#modalAutoTeamBtn').click();
+            if (await page.locator('.team-strip .team-slot').count() !== 4) throw new Error('Team editor must keep exactly four slots');
             await page.locator('.modal-close').first().click();
             // Main-story branch rewards must be granted only once, including on replay.
             await page.locator('#storyList [data-bstory="1"]').click();
@@ -124,7 +126,12 @@ jobs:
             if (gemsBeforeReplay !== gemsAfterReplay) throw new Error('Story replay granted duplicate branch gems');
             await page.locator('#storySkipBtn').click();
             await page.locator('#btnStartBattle').click();
-            await page.waitForSelector('#battleSkip', {timeout:5000});
+            await page.waitForSelector('#battleActionAttack', {timeout:5000});
+            for (const id of ['battleActionAttack','battleActionSkill','battleActionUlt','battleActionDefend']) {
+              if (await page.locator('#'+id).count() !== 1) throw new Error('Missing tactical action: '+id);
+            }
+            await page.locator('#battleActionAttack').click();
+            await page.waitForTimeout(100);
             await page.locator('#battleSkip').click();
             await page.waitForSelector('#battleCloseBtn', {timeout:5000});
             await page.locator('#battleCloseBtn').click();
