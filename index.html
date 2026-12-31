@@ -817,6 +817,28 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
   #battleOverlay .boss-eye{animation:none!important}
 }
 
+
+/* Character combat motion bridge: action states are wired to turn resolution. */
+#battleOverlay .b-unit{overflow:hidden;will-change:transform,filter}
+#battleOverlay .b-unit img{transform-origin:50% 70%;will-change:transform,filter}
+#battleOverlay .b-unit.motion-attack img{animation:unitAttackLunge .48s cubic-bezier(.2,.75,.25,1)}
+#battleOverlay .b-unit.motion-skill img{animation:unitSkillCast .62s ease-out}
+#battleOverlay .b-unit.motion-ult img{animation:unitUltimateCast .82s cubic-bezier(.16,.8,.2,1)}
+#battleOverlay .b-unit.motion-defend img{animation:unitDefendPulse .54s ease-out}
+#battleOverlay .b-unit.motion-hit img{animation:unitHitReact .38s ease-in-out}
+#battleOverlay .b-unit.motion-attack{border-color:#ffe3a1;box-shadow:0 0 18px rgba(255,196,105,.48)}
+#battleOverlay .b-unit.motion-skill{border-color:#9deaff;box-shadow:0 0 20px rgba(93,210,255,.48)}
+#battleOverlay .b-unit.motion-ult{border-color:#f0c5ff;box-shadow:0 0 0 2px rgba(215,145,255,.22),0 0 30px rgba(173,105,255,.68)}
+#battleOverlay .b-unit.motion-defend{border-color:#a7f4dc;box-shadow:0 0 20px rgba(91,239,194,.5)}
+#battleOverlay .b-unit.motion-hit{border-color:#ff8298;box-shadow:0 0 18px rgba(255,70,110,.5)}
+@keyframes unitAttackLunge{0%,100%{transform:translateX(0) scale(1);filter:brightness(1)}35%{transform:translateX(13%) scale(1.07);filter:brightness(1.55)}65%{transform:translateX(-3%) scale(.98)}}
+@keyframes unitSkillCast{0%,100%{transform:translateY(0) scale(1);filter:brightness(1)}38%{transform:translateY(-8%) scale(1.06);filter:brightness(1.65) saturate(1.35)}72%{transform:translateY(2%) scale(.99)}}
+@keyframes unitUltimateCast{0%{transform:scale(1);filter:brightness(1)}22%{transform:scale(1.09);filter:brightness(2) saturate(1.5)}48%{transform:scale(1.04);filter:brightness(1.7)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes unitDefendPulse{0%,100%{filter:brightness(1)}45%{filter:brightness(1.7) hue-rotate(95deg)}}
+@keyframes unitHitReact{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-7%);filter:brightness(1.9) saturate(.55)}55%{transform:translateX(5%)}}
+@media(prefers-reduced-motion:reduce){
+  #battleOverlay .b-unit.motion-attack img,#battleOverlay .b-unit.motion-skill img,#battleOverlay .b-unit.motion-ult img,#battleOverlay .b-unit.motion-defend img,#battleOverlay .b-unit.motion-hit img{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -3824,17 +3846,29 @@ function runBattle(mode){
     const controlled=boss.weakTurns>0;
     const raw=Math.max(1,Math.floor(enemyPow*.22*boss.damageScale*(1-(syn.dmgReduce||0))*(controlled?.7:1)*(.92+Math.random()*.16)));
     if(controlled)boss.weakTurns--;
+    playBattleMotion(target,"hit");
     const incoming=target.defending?Math.floor(raw*.45):raw;target.defending=false;
     const absorbed=Math.min(target.shield,incoming);target.shield-=absorbed;
     const taken=incoming-absorbed;target.hp=Math.max(0,target.hp-taken);
     log("BOSS 攻擊 "+target.name+"，造成 "+fmtNum(taken)+" 傷害"+(absorbed?"（護盾吸收 "+fmtNum(absorbed)+"）":"")+"。");
     pop("-"+fmtNum(taken));sfx("hit");update();if(!alive().length)finish(false);
   }
+  const unitMotionClasses=["motion-attack","motion-skill","motion-ult","motion-defend","motion-hit"];
+  function playBattleMotion(unit,motion){
+    const card=$("bunit_"+unit.id);if(!card)return;
+    unitMotionClasses.forEach(name=>card.classList.remove(name));
+    void card.offsetWidth;
+    card.classList.add("motion-"+motion);
+    clearTimeout(card._motionTimer);
+    const duration=motion==="ult"?900:motion==="skill"?700:560;
+    card._motionTimer=setTimeout(()=>card.classList.remove("motion-"+motion),duration);
+  }
   function takeAction(kind,u){
     if(settled||bossHp<=0||!u||u.hp<=0||!party.includes(u))return false;
     const c=CMAP[u.id];
     if(kind==="skill"&&sp<1){toast("戰技點不足");return false;}
     if(kind==="ult"&&u.energy<100){toast("終結技能量尚未充滿");return false;}
+    playBattleMotion(u,kind);
     if(kind==="attack"){sp=Math.min(maxSp,sp+1);gainEnergy(u,28);hurtBoss(u,.28,"普通攻擊",18);}
     else if(kind==="skill"){
       sp--;gainEnergy(u,18);
