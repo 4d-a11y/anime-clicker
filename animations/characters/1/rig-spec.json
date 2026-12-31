@@ -8,7 +8,8 @@
     "sourcePortrait": "images/characters/1.webp",
     "sourceOriginal": "1.jpg",
     "skillName": "蒼穹貫星矢",
-    "epithet": "蒼穹觀測者"
+    "epithet": "蒼穹觀測者",
+    "gender": "M"
   },
   "production": {
     "rig": "Spine 2D",
