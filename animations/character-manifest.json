@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
   "runtime": {
-    "target": "Spine 2D runtime adapter",
-    "integration": "pending",
-    "note": "Do not load skeleton files until exported assets and a compatible runtime bundle are supplied."
+    "target": "PixiJS 8 + official spine-pixi-v8 runtime (multi-skeleton battlefield renderer)",
+    "integration": "planned-not-installed",
+    "spineEditorVersion": "not-locked",
+    "runtimeVersion": "not-locked",
+    "note": "Lock matching Spine Editor/runtime major.minor before exporting. No runtime is loaded until validated character assets exist."
   },
   "animationStates": [
     "idle",
@@ -21,7 +23,7 @@
       "id": 1,
       "name": "蒼翼弓使",
       "sourcePortrait": "images/characters/1.webp",
-      "status": "pilot-art-prep",
+      "status": "rig-spec-ready",
       "rig": "spine-2d",
       "skeleton": null,
       "atlas": null,
@@ -35,6 +37,18 @@
         "defend",
         "victory",
         "defeat"
+      ],
+      "rigSpec": "animations/characters/1/rig-spec.json",
+      "assetDirectory": "animations/characters/1/",
+      "skeletonFile": "character.json",
+      "atlasFile": "character.atlas",
+      "textureFiles": [
+        "character.png"
+      ],
+      "events": [
+        "arrow_release",
+        "skill_release",
+        "ultimate_release"
       ]
     },
     {
