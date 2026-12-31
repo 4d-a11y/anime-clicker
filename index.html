@@ -3358,13 +3358,19 @@ function runBattle(mode){
   }
   function closeOverlay(){stopSpeak();ov.classList.remove("show");ov.innerHTML="";clearBattle();renderBattle();}
   function hurtBoss(u,mult,label){
+    if(settled||bossHp<=0||!u||u.hp<=0)return false;
     const crit=Math.random()<critRate;
     const dmg=Math.max(1,Math.floor(u.power*mult*syn.atkMul*(crit?1.45:1)*(.94+Math.random()*.12)));
-    bossHp=Math.max(0,bossHp-dmg);log(u.name+" "+label+"，造成 "+fmtNum(dmg)+" 傷害"+(crit?"（暴擊）":"")+"。");pop("-"+fmtNum(dmg),crit?"crit":"");
+    bossHp=Math.max(0,bossHp-dmg);
+    log(u.name+" "+label+"，造成 "+fmtNum(dmg)+" 傷害"+(crit?"（暴擊）":"")+"。");
+    pop("-"+fmtNum(dmg),crit?"crit":"");
+    if(bossHp<=0){update();finish(true);return true;}
     if(boss.phase===1&&bossHp<=bossMaxHp*.5){boss.phase=2;boss.damageScale=1.35;log("BOSS 進入第二階段！攻勢提升。");}
-    update();if(bossHp<=0)finish(true);
+    update();
+    return true;
   }
   function enemyTurn(){
+    if(settled||bossHp<=0)return;
     const live=alive();if(!live.length){finish(false);return;}
     let target=null;
     if(guardFocusId){target=party.find(u=>u.id===guardFocusId&&u.hp>0)||null;guardFocusId=0;}
@@ -3379,10 +3385,11 @@ function runBattle(mode){
     pop("-"+fmtNum(taken));sfx("hit");update();if(!alive().length)finish(false);
   }
   function takeAction(kind,u){
+    if(settled||bossHp<=0||!u||u.hp<=0||!party.includes(u))return false;
     const c=CMAP[u.id];
     if(kind==="skill"&&sp<1){toast("戰技點不足");return false;}
     if(kind==="ult"&&u.energy<100){toast("終結技能量尚未充滿");return false;}
-    if(kind==="attack"){hurtBoss(u,.28,"普通攻擊");sp=Math.min(maxSp,sp+1);gainEnergy(u,28);}
+    if(kind==="attack"){sp=Math.min(maxSp,sp+1);gainEnergy(u,28);hurtBoss(u,.28,"普通攻擊");}
     else if(kind==="skill"){
       sp--;gainEnergy(u,18);
       if(u.role==="輔助"){
@@ -3391,20 +3398,31 @@ function runBattle(mode){
       }else if(["守護","重裝"].includes(u.role)){
         let shield=0;party.filter(x=>x.hp>0).forEach(x=>{const amount=Math.floor(x.maxHp*.2);x.shield+=amount;shield+=amount;});guardFocusId=u.id;
         log(u.name+" 施放【"+c.skill+"】，建立總量 "+fmtNum(shield)+" 的護盾。");
-      }else if(u.role==="控制"){hurtBoss(u,.42,"戰技【"+c.skill+"】");boss.weakTurns=1;log("控制效果生效：BOSS 下次攻擊傷害降低。");}
+      }else if(u.role==="控制"){hurtBoss(u,.42,"戰技【"+c.skill+"】");if(settled)return true;boss.weakTurns=1;log("控制效果生效：BOSS 下次攻擊傷害降低。");}
       else hurtBoss(u,.58,"戰技【"+c.skill+"】");
+      if(settled)return true;
       sfx("up");
-    }else if(kind==="ult"){u.energy=0;hurtBoss(u,.92,"終結技【"+c.skill+"】");sfx("ult");speakChar(u.id,c.voices.ult,null,"ult");}
+    }else if(kind==="ult"){u.energy=0;hurtBoss(u,.92,"終結技【"+c.skill+"】");if(settled)return true;sfx("ult");speakChar(u.id,c.voices.ult,null,"ult");}
     else if(kind==="defend"){u.defending=true;gainEnergy(u,16);log(u.name+" 防禦，下次受到傷害降低55%。");}
     return true;
   }
   function advance(){
     if(settled)return;
-    while(turnIndex>=turnQueue.length){if(!beginNextRound())return;}
-    const entry=turnQueue[turnIndex];if(!entry){finish(false);return;}
-    if(entry.type==="boss"){activeId=0;update();enemyTurn();if(!settled){turnIndex++;advance();}return;}
-    const u=party.find(x=>x.id===entry.id&&x.hp>0);if(!u){turnIndex++;advance();return;}
-    activeId=u.id;update();
+    while(!settled){
+      while(turnIndex>=turnQueue.length){if(!beginNextRound())return;}
+      if(bossHp<=0){finish(true);return;}
+      const entry=turnQueue[turnIndex];
+      if(!entry){finish(false);return;}
+      if(entry.type==="boss"){
+        activeId=0;update();enemyTurn();
+        if(settled)return;
+        turnIndex++;
+        continue;
+      }
+      const u=party.find(x=>x.id===entry.id&&x.hp>0);
+      if(!u){turnIndex++;continue;}
+      activeId=u.id;update();return;
+    }
   }
   function autoChoice(u){return u.energy>=100?"ult":(sp>0&&["輔助","守護","重裝","控制"].includes(u.role)?"skill":(sp>0&&bossHp>bossMaxHp*.35?"skill":"attack"));}
   function skipBattle(){
@@ -3413,8 +3431,18 @@ function runBattle(mode){
       guard++;
       if(turnIndex>=turnQueue.length){if(!beginNextRound())break;}
       const entry=turnQueue[turnIndex];if(!entry){finish(false);break;}
-      if(entry.type==="boss"){activeId=0;enemyTurn();turnIndex++;}
-      else{const u=party.find(x=>x.id===entry.id&&x.hp>0);if(!u){turnIndex++;continue;}activeId=u.id;takeAction(autoChoice(u),u);turnIndex++;}
+      if(entry.type==="boss"){
+        activeId=0;enemyTurn();
+        if(settled)break;
+        turnIndex++;
+      }else{
+        const u=party.find(x=>x.id===entry.id&&x.hp>0);
+        if(!u){turnIndex++;continue;}
+        activeId=u.id;
+        takeAction(autoChoice(u),u);
+        if(settled)break;
+        turnIndex++;
+      }
     }
     if(!settled&&guard>=160)finish(false);
   }
