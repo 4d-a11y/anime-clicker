@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "data.json"
       - "images/characters/**"
+      - "animations/**"
       - ".github/workflows/game-smoke-test.yml"
   workflow_dispatch:
 
