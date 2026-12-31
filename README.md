@@ -40,7 +40,7 @@ python3 -m http.server 4173
 
 ## ComfyUI 網頁製作環境
 
-可從 `colab/comfyui-one-click.ipynb` 在 Google Colab 啟動臨時 ComfyUI 網頁環境，不必在 Windows 安裝。此筆記本目前只負責啟動 ComfyUI，不會自動提交蒼翼弓使動畫，也尚未與遊戲連線。免費 GPU 資源與 Cloudflare Quick Tunnel 都不保證長時間可用，詳細限制請看 `colab/README.md`。
+可從 `colab/comfyui-one-click.ipynb` 在 Google Colab 啟動臨時 ComfyUI 網頁環境，不必在 Windows 安裝。筆記本會自動執行一張 512×512 測試圖以驗證 GPU 生成，但不會自動提交蒼翼弓使動畫，也尚未與遊戲連線。免費 GPU 資源與 Cloudflare Quick Tunnel 都不保證長時間可用，詳細限制請看 `colab/README.md`。
 
 ## 尚未完成的整合
 
