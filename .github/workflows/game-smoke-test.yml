@@ -50,6 +50,17 @@ jobs:
           import { readFileSync } from 'node:fs';
           const source = readFileSync('index.html', 'utf8');
           const combatAssertions = [
+            ['six element definitions', 'fire:{name:"火"'],
+            ['character data validates elements', '角色元素資料缺漏或無效'],
+            ['element weakness damage bonus', '(isWeakHit?1.25:1)'],
+            ['weakness hits reduce toughness', 'boss.breakGauge=Math.max(0,boss.breakGauge-reduction)'],
+            ['weakness break cancels boss turn', 'BOSS 因弱點擊破而失衡，本回合無法行動。'],
+            ['break increases damage taken', 'boss.damageTakenMul=1.25'],
+            ['basic attacks contribute toughness', 'hurtBoss(u,.28,"普通攻擊",18)'],
+            ['skills contribute toughness', 'hurtBoss(u,.58,"戰技【"+c.skill+"】",30)'],
+            ['ultimates contribute toughness', 'hurtBoss(u,.92,"終結技【"+c.skill+"】",45)'],
+            ['battle shows boss weaknesses', 'id="bossWeaknessTxt"'],
+            ['battle shows toughness bar', 'id="bossBreakFill"'],
             ['combat actions reject dead or terminal actors', 'if(settled||bossHp<=0||!u||u.hp<=0||!party.includes(u))return false;'],
             ['boss death settles before phase transition', 'if(bossHp<=0){update();finish(true);return true;}'],
             ['enemy turn cannot run after boss death', 'if(settled||bossHp<=0)return;'],
@@ -164,8 +175,13 @@ jobs:
             for (const id of ['battleActionAttack','battleActionSkill','battleActionUlt','battleActionDefend']) {
               if (await page.locator('#'+id).count() !== 1) throw new Error('Missing tactical action: '+id);
             }
+            const weaknessLabel = await page.locator('#bossWeaknessTxt').textContent();
+            if (!weaknessLabel.includes('風') || !weaknessLabel.includes('光')) throw new Error('Main battle must expose its wind/light weaknesses: '+weaknessLabel);
+            if (await page.locator('#bossBreakFill').count() !== 1) throw new Error('Boss toughness gauge is missing');
             await page.locator('#battleActionAttack').click();
             await page.waitForTimeout(100);
+            const battleLog = await page.locator('#battleLog').textContent();
+            if (!battleLog.includes('弱點命中')) throw new Error('Wind/light team attack did not trigger elemental weakness: '+battleLog);
             await page.locator('#battleSkip').click();
             await page.waitForSelector('#battleCloseBtn', {timeout:5000});
             await page.locator('#battleCloseBtn').click();
