@@ -72,8 +72,7 @@ try {
   const dimensionsResult=run(dimensions.dir);
   assert.notEqual(dimensionsResult.status,0); assert.match(dimensionsResult.stderr,/dimensions differ/);
 
-  const zero=fixture(), zeroPng=png();
-  zeroPng.writeUInt32BE(0,16); writeFileSync(join(zero.layers,required[5]),zeroPng);
+  const zero=fixture(); writeFileSync(join(zero.layers,required[5]),png(0,1));
   const zeroResult=run(zero.dir);
   assert.notEqual(zeroResult.status,0); assert.match(zeroResult.stderr,/greater than zero/);
 
