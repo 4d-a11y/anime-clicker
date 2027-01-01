@@ -94,7 +94,7 @@
     const small = document.createElement("small");
     small.textContent = motion === "ult" ? "ULTIMATE ART" : "TACTICAL SKILL";
     const name = document.createElement("span");
-    name.textContent = unit && unit.name ? unit.name : "COFFIN UNIT";
+    name.textContent = args.skillName || (unit && unit.name) || "COFFIN UNIT";
     title.append(small, name);
     layer.appendChild(title);
     later(function () { title.remove(); }, 820);
