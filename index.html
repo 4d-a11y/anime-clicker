@@ -3754,7 +3754,7 @@ function runBattle(mode){
   const bossElement=ELEMENT_CYCLE[(curLv-1+(isAbyss?3:0))%ELEMENT_CYCLE.length];
   const bossWeaknesses=Object.keys(ELEMENT_COUNTERS).filter(element=>ELEMENT_COUNTERS[element]===bossElement);
   const boss={speed:94,element:bossElement,damageScale:1,phase:1,weakTurns:0,brokenTurns:0,breakGauge:100,breakMax:100,damageTakenMul:1};
-  let bossHp=bossMaxHp,round=1,turnIndex=0,turnQueue=[],activeId=0,sp=3,settled=false,guardFocusId=0;
+  let bossHp=bossMaxHp,bossHpDisplay=bossMaxHp,round=1,turnIndex=0,turnQueue=[],activeId=0,sp=3,settled=false,guardFocusId=0;
   const maxSp=5;
   let logRows=["四人特遣隊部署完成。依 SPD 排定行動順序。"];
   const pct=(v,m)=>Math.max(0,Math.min(100,Math.round(v/m*100)));
@@ -3777,8 +3777,8 @@ function runBattle(mode){
   }
   function update(){
     const hp=partyHp(),fill=$("enemyHpFill"),ally=$("allyHpFill");
-    if(fill)fill.style.width=pct(bossHp,bossMaxHp)+"%";
-    if($("bossHpTxt"))$("bossHpTxt").textContent=fmtNum(Math.max(0,bossHp))+" / "+fmtNum(bossMaxHp);
+    if(fill)fill.style.width=pct(bossHpDisplay,bossMaxHp)+"%";
+    if($("bossHpTxt"))$("bossHpTxt").textContent=fmtNum(Math.max(0,bossHpDisplay))+" / "+fmtNum(bossMaxHp);
     if(ally)ally.style.width=pct(hp,allyMaxHp)+"%";
     if($("allyHpTxt"))$("allyHpTxt").textContent=pct(hp,allyMaxHp)+"%"+(party.some(u=>u.shield)?"（含護盾）":"");
     if($("battleSpTxt"))$("battleSpTxt").textContent=sp+"/"+maxSp;
@@ -3856,17 +3856,24 @@ function runBattle(mode){
     const isWeakHit=bossWeaknesses.includes(CMAP[u.id].element);
     const dmg=Math.max(1,Math.floor(u.power*mult*syn.atkMul*(isWeakHit?1.25:1)*(boss.damageTakenMul||1)*(crit?1.45:1)*(.94+Math.random()*.12)));
     bossHp=Math.max(0,bossHp-dmg);
-    const bossOrb=$("bossOrb");
-    if(bossOrb){
-      bossOrb.classList.remove("hit");
-      void bossOrb.offsetWidth;
-      bossOrb.classList.add("hit");
-      clearTimeout(bossOrb._hitTimer);
-      bossOrb._hitTimer=setTimeout(()=>bossOrb.classList.remove("hit"),260);
-    }
-    log(u.name+" "+label+"，造成 "+fmtNum(dmg)+" 傷害"+(crit?"（暴擊）":"")+"。");
-    pop("-"+fmtNum(dmg),crit?"crit":"");
-    if(bossHp<=0){update();finish(true);return true;}
+    const impactDelay=label.indexOf("終結技")>=0?290:235;
+    const showImpact=()=>{
+      if(!$("bEnemyWrap"))return;
+      bossHpDisplay=bossHp;
+      const bossOrb=$("bossOrb");
+      if(bossOrb){
+        bossOrb.classList.remove("hit");
+        void bossOrb.offsetWidth;
+        bossOrb.classList.add("hit");
+        clearTimeout(bossOrb._hitTimer);
+        bossOrb._hitTimer=setTimeout(()=>bossOrb.classList.remove("hit"),260);
+      }
+      log(u.name+" "+label+"，造成 "+fmtNum(dmg)+" 傷害"+(crit?"（暴擊）":"")+"。");
+      pop("-"+fmtNum(dmg),crit?"crit":"");
+      update();
+    };
+    if(bossHp<=0){showImpact();finish(true);return true;}
+    setTimeout(showImpact,impactDelay);
     const affinity=CMAP[u.id].element;
     if(bossWeaknesses.includes(affinity)){
       const reduction=Math.max(0,Number(breakPower)||0);
