@@ -16,12 +16,13 @@ permissions:
 
 concurrency:
   # Isolate the impact-timing regression suite from older queued smoke runs.
-  group: game-smoke-v2-${{ github.ref }}
-  queue: max
+  group: game-smoke-v3-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Display mandatory user-approval security notice
         shell: bash
@@ -54,7 +55,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Start local static server
         run: |
