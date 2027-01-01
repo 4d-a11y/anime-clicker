@@ -150,6 +150,8 @@ jobs:
             ['manual action buttons remain locked during impact', 'if(!u||settled||battleImpactPending||pendingLethalImpact)return;'],
             ['battle controls visibly disable during cinematic impact', 'const a=actor(),active=!!a&&!settled&&!battleImpactPending&&!pendingLethalImpact;'],
             ['auto-resolve bypasses cinematic turn waiting', 'battleAutoResolving=true;'],
+            ['auto-resolve request waits for current impact', 'if(battleImpactPending){battleSkipRequested=true;return;}'],
+            ['queued auto-resolve resumes after impact', 'if(battleSkipRequested){battleSkipRequested=false;skipBattle();}'],
             ['battle cleanup cancels pending impact callback', 'battleImpactPending=false;pendingLethalImpact=false;battleAutoResolving=false;'],
             ['lethal boss waits for projectile impact before settlement', 'if(isLethal){pendingLethalImpact=true;update();return true;}'],
             ['victory settles only after lethal impact feedback', 'if(isLethal){pendingLethalImpact=false;finish(true);}'],
