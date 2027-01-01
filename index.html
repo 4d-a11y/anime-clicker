@@ -3568,12 +3568,12 @@ function buildDefeatDiagnosis(enemyPow){
 }
 
 /* ========== 作戰與虛數深淵 ========== */
-let battleTab="main",battleTimer=null,battleBusy=false,battleImpactPending=false,battleImpactCleanup=null,battleAutoResolving=false,pendingLethalImpact=false;
+let battleTab="main",battleTimer=null,battleBusy=false,battleImpactPending=false,battleImpactCleanup=null,battleAutoResolving=false,battleSkipRequested=false,pendingLethalImpact=false;
 function clearBattle(){
   if(battleTimer){clearInterval(battleTimer);battleTimer=null;}
   battleBusy=false;
   if(battleImpactCleanup){battleImpactCleanup();battleImpactCleanup=null;}
-  battleImpactPending=false;pendingLethalImpact=false;battleAutoResolving=false;
+  battleImpactPending=false;pendingLethalImpact=false;battleAutoResolving=false;battleSkipRequested=false;
   if(window.GameCinematicPresentation)window.GameCinematicPresentation.clear();
 }
 
@@ -3896,7 +3896,11 @@ function runBattle(mode){
         battleImpactPending=false;
         showImpact();
         if(isLethal){pendingLethalImpact=false;finish(true);}
-        else{turnIndex++;update();advance();}
+        else{
+          turnIndex++;update();
+          if(battleSkipRequested){battleSkipRequested=false;skipBattle();}
+          else advance();
+        }
       };
       const onCinematicImpact=()=>resolveImpact();
       battleImpactPending=true;
@@ -4011,7 +4015,9 @@ function runBattle(mode){
   }
   function autoChoice(u){return u.energy>=100?"ult":(sp>0&&["輔助","守護","重裝","控制"].includes(u.role)?"skill":(sp>0&&bossHp>bossMaxHp*.35?"skill":"attack"));}
   function skipBattle(){
-    if(settled||battleImpactPending||pendingLethalImpact)return;let guard=0;
+    if(settled||pendingLethalImpact)return;
+    if(battleImpactPending){battleSkipRequested=true;return;}
+    let guard=0;
     battleAutoResolving=true;
     while(!settled&&!pendingLethalImpact&&guard<160){
       guard++;
