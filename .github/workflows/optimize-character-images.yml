@@ -16,6 +16,22 @@ jobs:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
+      - name: Display mandatory user-approval security notice
+        shell: bash
+        run: |
+          echo "::notice title=USER APPROVAL REQUIRED::No external service, API key, token, tunnel, public endpoint, or third-party integration may be added or used without the user's explicit prior approval."
+          {
+            echo "## 🔒 USER APPROVAL REQUIRED"
+            echo ""
+            echo "**Mandatory rule:** Any external service connection, API key/secret/token use, Cloudflare Tunnel or public endpoint, third-party integration, or permission expansion requires the user's explicit prior approval."
+            echo ""
+            echo "- No approval: do not connect, configure, expose, or use it."
+            echo "- Never request or print secret values in logs, commits, issues, or chat."
+            echo "- Existing workflow execution is limited to the tasks and permissions declared in this workflow."
+            echo ""
+            echo "This notice is a policy marker; it does not itself inspect GitHub Secrets or external accounts."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Check out repository
         uses: actions/checkout@v7
         with:
