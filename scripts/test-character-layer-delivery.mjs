@@ -28,12 +28,20 @@ function chunk(type, data) {
   out.writeUInt32BE(crc32(Buffer.concat([name,data])),8+data.length);
   return out;
 }
-function png(width=1,height=1,bitDepth=8,colorType=6) {
+function png(width=2,height=1,bitDepth=8,colorType=6,alphaMode='mixed') {
   const channels=colorType===2?3:4, sampleBytes=bitDepth===16?2:1;
   const ihdr=Buffer.alloc(13);
   ihdr.writeUInt32BE(width,0); ihdr.writeUInt32BE(height,4);
   ihdr[8]=bitDepth; ihdr[9]=colorType;
   const row=Buffer.alloc(1+width*channels*sampleBytes);
+  if(colorType===6&&(bitDepth===8||bitDepth===16)){
+    for(let x=0;x<width;x++){
+      const alpha=alphaMode==='opaque'?255:alphaMode==='empty'?0:x===0?255:0;
+      const offset=1+x*channels*sampleBytes+3*sampleBytes;
+      if(bitDepth===8)row[offset]=alpha;
+      else row.writeUInt16BE(alpha*257,offset);
+    }
+  }
   const rows=Buffer.concat(Array.from({length:height},()=>row));
   return Buffer.concat([signature,chunk('IHDR',ihdr),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);
 }
@@ -85,5 +93,13 @@ try {
   const truncatedResult=run(truncated.dir);
   assert.notEqual(truncatedResult.status,0); assert.match(truncatedResult.stderr,/Truncated|exceeds file bounds/);
 
-  console.log('[Character layer gate tests] PASS: valid PNGs, missing/corrupt files, CRC, RGBA, alignment, dimensions, bit depth and truncation');
+  const opaque=fixture(); writeFileSync(join(opaque.layers,required[8]),png(2,1,8,6,'opaque'));
+  const opaqueResult=run(opaque.dir);
+  assert.notEqual(opaqueResult.status,0); assert.match(opaqueResult.stderr,/must include transparent pixels/);
+
+  const empty=fixture(); writeFileSync(join(empty.layers,required[9]),png(2,1,8,6,'empty'));
+  const emptyResult=run(empty.dir);
+  assert.notEqual(emptyResult.status,0); assert.match(emptyResult.stderr,/has no visible pixels/);
+
+  console.log('[Character layer gate tests] PASS: valid PNGs, transparency, visible pixels, missing/corrupt files, CRC, RGBA, alignment, dimensions, bit depth and truncation');
 } finally { rmSync(temp,{recursive:true,force:true}); }
