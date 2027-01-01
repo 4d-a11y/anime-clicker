@@ -282,6 +282,9 @@ jobs:
               return document.querySelector('#battleOverlay .cine-skill-title span')?.textContent || null;
             });
             if (cinematicSkillTitle !== 'QA技能名稱') throw new Error('Cinematic skill title did not render safely: '+cinematicSkillTitle);
+            await page.waitForFunction(() => !!document.querySelector('#battleOverlay .cine-arrow'), null, {timeout:3000});
+            const arrowGeometry = await page.locator('#battleOverlay .cine-arrow').evaluate(node => ({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
+            if (arrowGeometry.width < 20 || arrowGeometry.height < 2) throw new Error('Cinematic arrow projectile has invalid geometry: '+JSON.stringify(arrowGeometry));
             await page.evaluate(() => window.GameCinematicPresentation.clear());
             await page.screenshot({path:'artifacts/battle-desktop.png'});
             await page.setViewportSize({width:390,height:844});
