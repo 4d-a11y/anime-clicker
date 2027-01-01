@@ -30,12 +30,14 @@
 4. 頭部轉動測試至少檢查左右各 15 度；軀幹測試檢查前傾、後仰與左右扭轉時是否露出空洞。
 5. 通過檢查後才匯入 Spine 建立 mesh／weights；本文件不是已完成的分層素材或 Spine 專案。
 
-## 重新檢驗後的來源判定（2027-01-01）
+## 最終來源判定（2027-01-01）
 
 - 遊戲正式顯示圖 `images/characters/1.webp` 是複合式立繪：左側放大的臉部特寫、中央全身人物、右側弓與背景裝飾。不能直接把整張圖裁成頭部／軀幹 rig layer。
-- 使用者確認的四張正式參考圖為本角色主要視覺來源；其中 `CC614931-DE76-40B2-A803-B3982A334F1D.jpeg` 是全身工作參考。`cangyi_stage1_source_package.zip` 內的 `00_full_character_alpha_source.png`（1024×1536，RGBA）及其區域 PNG 只能列為候選技術素材，不能因為已有 Alpha 或區域遮罩就視為正式分層；須逐件與四張正式參考圖核對臉部、服裝、披風、武器、比例及接縫，通過後才可採用。
-- 該來源包目前未提交至 GitHub；repo `animations/characters/1/` 只有規格文件，沒有來源 PNG、正式 `layers/` 目錄或可供遊戲載入的 Spine 匯出。
-- `cangyi_archer_base_matte_v2.zip` 為另一個舊版造型，禁止混入目前角色拆件。
+- 四張使用者提供的正式參考圖是主要製作參考；其中 `CC614931-DE76-40B2-A803-B3982A334F1D.jpeg` 負責全身造型與比例，另三張分別提供 rigging、動作及零件參考。
+- `cangyi_stage1_source_package.zip` 內的 `00_full_character_alpha_source.png`（1024×1536，RGBA）及區域 PNG，經與遊戲展示基準比對後，確認不能作為正式拆件底稿；只能保留為歷史技術參考。其遮罩座標不得套用到四張主要參考圖或 `1.jpg`。
+- `cangyi_archer_base_matte_v2.zip` 是另一個舊版造型，禁止混入目前角色拆件；其餘歷史 ZIP 的最終判定見 `source-package-audit.md`。
+- GitHub repo 目前沒有任何蒼翼弓使正式 PNG layers、來源 ZIP 或 Spine 匯出；`animations/characters/1/layers/` 目錄不存在。現有內容是規格與稽核文件。
+- 本次不刪除任何歷史 Library 素材或使用者原始參考圖，因為它們仍有追溯及比對用途，且尚無正式替代素材。
 
 ## 目前狀態
 
