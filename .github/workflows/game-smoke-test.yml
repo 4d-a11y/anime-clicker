@@ -148,6 +148,7 @@ jobs:
             ['combat actions reject dead, terminal, or impact-pending actors', 'if(settled||battleImpactPending||pendingLethalImpact||bossHp<=0||!u||u.hp<=0||!party.includes(u))return false;'],
             ['manual turns advance only after cinematic impact', 'else{turnIndex++;update();advance();}'],
             ['manual action buttons remain locked during impact', 'if(!u||settled||battleImpactPending||pendingLethalImpact)return;'],
+            ['battle controls visibly disable during cinematic impact', 'const a=actor(),active=!!a&&!settled&&!battleImpactPending&&!pendingLethalImpact;'],
             ['auto-resolve bypasses cinematic turn waiting', 'battleAutoResolving=true;'],
             ['battle cleanup cancels pending impact callback', 'battleImpactPending=false;pendingLethalImpact=false;battleAutoResolving=false;'],
             ['lethal boss waits for projectile impact before settlement', 'if(isLethal){pendingLethalImpact=true;update();return true;}'],
