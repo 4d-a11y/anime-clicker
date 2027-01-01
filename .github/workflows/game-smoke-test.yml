@@ -68,6 +68,9 @@ jobs:
       - name: Test Spine asset validator fixtures
         run: node scripts/test-spine-assets.mjs
 
+      - name: Test character layer delivery validator fixtures
+        run: node scripts/test-character-layer-delivery.mjs
+
       - name: Validate Cangyi rig hierarchy contract
         run: node scripts/validate-cangyi-rig-contract.mjs
       - name: Validate Spine pilot asset contract
