@@ -81,7 +81,7 @@ jobs:
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
           import { readFileSync, mkdirSync, existsSync } from 'node:fs';
-          const source = readFileSync('index.html', 'utf8');
+          const source = readFileSync('index.html', 'utf8') + '\n' + readFileSync('animations/cinematic-presentation.js', 'utf8');
           const animationManifest = JSON.parse(readFileSync('animations/character-manifest.json', 'utf8'));
           const pilotRig = JSON.parse(readFileSync('animations/characters/1/rig-spec.json', 'utf8'));
           const pilot = animationManifest.characters.find(character => character.id === animationManifest.pilotCharacterId);
