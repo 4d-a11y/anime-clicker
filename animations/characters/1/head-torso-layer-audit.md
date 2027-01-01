@@ -33,12 +33,12 @@
 ## 重新檢驗後的來源判定（2027-01-01）
 
 - 遊戲正式顯示圖 `images/characters/1.webp` 是複合式立繪：左側放大的臉部特寫、中央全身人物、右側弓與背景裝飾。不能直接把整張圖裁成頭部／軀幹 rig layer。
-- `cangyi_stage1_source_package.zip`（ChatGPT Library）內有 `00_full_character_alpha_source.png`，尺寸 1024×1536、RGBA，是單角色全身去背合成底圖；同包的區域 PNG 是遮罩參考。這張全身底圖較適合用來開始拆件，但羽毛、披風與淺色服裝的 Alpha 邊緣仍需人工修整。
+- 使用者確認的四張正式參考圖為本角色主要視覺來源；其中 `CC614931-DE76-40B2-A803-B3982A334F1D.jpeg` 是全身工作參考。`cangyi_stage1_source_package.zip` 內的 `00_full_character_alpha_source.png`（1024×1536，RGBA）及其區域 PNG 只能列為候選技術素材，不能因為已有 Alpha 或區域遮罩就視為正式分層；須逐件與四張正式參考圖核對臉部、服裝、披風、武器、比例及接縫，通過後才可採用。
 - 該來源包目前未提交至 GitHub；repo `animations/characters/1/` 只有規格文件，沒有來源 PNG、正式 `layers/` 目錄或可供遊戲載入的 Spine 匯出。
 - `cangyi_archer_base_matte_v2.zip` 為另一個舊版造型，禁止混入目前角色拆件。
 
 ## 目前狀態
 
-- 已完成：正式來源圖構圖檢查、頭部與軀幹的交付清單及驗收規則。
+- 已完成：正式來源圖構圖檢查、頭部與軀幹的交付清單及驗收規則；四張使用者確認圖已鎖定為主要視覺參考。
 - 未完成：頭部／頭髮／頸部 PNG、軀幹／肩部 PNG、遮擋區補畫、Spine mesh／weights。
 - 不將粗略裁切、整張底板或示意圖標記為正式骨骼素材。
