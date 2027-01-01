@@ -211,13 +211,14 @@ jobs:
                 playerLv: 1,
                 stage: 5,
                 owned: {
+                  1: {level: 20, con: 0, aff: 0},
                   9: {level: 1, con: 0, aff: 10},
                   8: {level: 1, con: 0, aff: 0},
                   11: {level: 1, con: 0, aff: 0},
                   6: {level: 1, con: 0, aff: 0},
                   5: {level: 1, con: 0, aff: 0}
                 },
-                team: [9, 8, 11, 6, 5],
+                team: [1, 9, 8, 11, 6],
                 dailyDate: '2000-01-01',
                 daily: {wish: 9, interact: 9, battle: 9, upgrade: 9, sweepUsed: 9, claimed: {signin: true}},
                 voiceMode: 'local',
@@ -300,6 +301,7 @@ jobs:
             await page.locator('#storySkipBtn').click();
             await page.locator('#btnStartBattle').click();
             await page.waitForSelector('#battleActionAttack', {timeout:5000});
+            if (!(await page.locator('#battleOverlay #bunit_1').count())) throw new Error('Cangyi pilot character is missing from the live battle party');
             const presentationVersion = await page.evaluate(() => window.GameCinematicPresentation && window.GameCinematicPresentation.version);
             if (presentationVersion !== '1.2.0') throw new Error('Native cinematic presentation module did not initialize: '+presentationVersion);
             const cinematicSkillTitle = await page.evaluate(() => {
@@ -395,7 +397,7 @@ jobs:
             const battleLog = await page.locator('#battleLog').textContent();
             if (!battleLog.includes('弱點命中')) throw new Error('No weakness hit after 12 available attack actions: '+battleLog);
             const adapterCalls = await page.evaluate(() => window.__spineAdapterCalls || []);
-            if (!adapterCalls.some(call => call.motion === 'attack')) throw new Error('Battle actions did not call the optional Spine adapter');
+            if (!adapterCalls.some(call => call.characterId === 1 && call.motion === 'attack')) throw new Error('Cangyi battle actions did not call the optional Spine adapter');
 
             await page.locator('#battleSkip').click();
             await page.waitForSelector('#battleCloseBtn', {timeout:5000});
