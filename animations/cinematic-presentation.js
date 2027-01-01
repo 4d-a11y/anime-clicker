@@ -18,8 +18,9 @@
     ".cinematic-fx-layer{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none;border-radius:inherit;contain:layout paint}",
     ".cine-skill-title{position:absolute;left:50%;top:23%;transform:translate(-50%,-50%) scale(.88);max-width:88%;padding:8px 18px;border:1px solid rgba(137,224,255,.75);border-left:3px solid #8ceaff;border-right:3px solid #8ceaff;background:linear-gradient(90deg,transparent,rgba(4,20,43,.94) 18%,rgba(8,38,68,.96) 50%,rgba(4,20,43,.94) 82%,transparent);color:#e8fbff;text-align:center;font-size:clamp(12px,3.4vw,17px);font-weight:900;letter-spacing:.12em;text-shadow:0 0 14px #42cfff,0 2px 4px #001;white-space:nowrap;opacity:0;animation:cineTitleIn .72s ease-out forwards}",
     ".cine-skill-title small{display:block;margin-bottom:3px;color:#7de5ff;font-size:9px;letter-spacing:.2em}",
-    ".cine-projectile{position:absolute;z-index:2;left:0;top:0;width:9px;height:9px;border-radius:50%;background:#e8fbff;box-shadow:0 0 7px 3px #5bdcff,0 0 20px 8px rgba(50,174,255,.72);transform:translate(var(--sx),var(--sy)) scale(.7);opacity:0;transition:transform .22s cubic-bezier(.2,.7,.25,1),opacity .06s linear}",
-    ".cine-projectile:after{content:'';position:absolute;width:38px;height:3px;right:3px;top:3px;transform:translateX(100%);background:linear-gradient(90deg,transparent,rgba(113,224,255,.95));filter:blur(1px)}",
+    ".cine-arrow{position:absolute;z-index:3;height:5px;border-radius:4px;background:linear-gradient(90deg,rgba(125,224,255,.08),#d9fbff 72%,#fff);box-shadow:0 0 8px 2px #53cfff;transform-origin:0 50%;opacity:0;transition:transform .24s cubic-bezier(.18,.72,.2,1),opacity .04s linear}",
+    ".cine-arrow:before{content:' ';position:absolute;left:12%;right:16%;top:1px;height:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));filter:blur(2px)}",
+    ".cine-arrow:after{content:' ';position:absolute;right:-2px;top:50%;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:15px solid #e8fbff;transform:translateY(-50%);filter:drop-shadow(0 0 5px #4fd8ff)}",
     ".cine-impact{position:absolute;z-index:3;width:42px;height:42px;border-radius:50%;border:2px solid #c9f8ff;box-shadow:0 0 10px #65dcff,inset 0 0 14px #50bfff;transform:translate(-50%,-50%) scale(.2);opacity:0;animation:cineImpact .42s ease-out forwards}",
     ".cine-impact:before,.cine-impact:after{content:'';position:absolute;left:50%;top:50%;width:58px;height:2px;background:linear-gradient(90deg,transparent,#d8fbff,transparent);transform:translate(-50%,-50%) rotate(45deg)}",
     ".cine-impact:after{transform:translate(-50%,-50%) rotate(-45deg)}",
@@ -36,7 +37,7 @@
     "@keyframes cineTitleIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.78)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}35%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}",
     "@keyframes cineImpact{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}",
     "@keyframes cineShield{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}",
-    "@media(prefers-reduced-motion:reduce){.battle-shell.cine-camera-hit,.battle-shell.cine-camera-skill,.battle-shell.cine-camera-ult,.b-unit.cine-actor-attack,.b-unit.cine-actor-skill,.b-unit.cine-actor-ult,.b-unit.cine-actor-hit,.b-unit.cine-actor-defend,.b-enemy.cine-enemy-impact{animation-duration:.01ms}.cine-skill-title,.cine-projectile,.cine-impact,.cine-shield-ring{animation-duration:.01ms;transition-duration:.01ms}}"
+    "@media(prefers-reduced-motion:reduce){.battle-shell.cine-camera-hit,.battle-shell.cine-camera-skill,.battle-shell.cine-camera-ult,.b-unit.cine-actor-attack,.b-unit.cine-actor-skill,.b-unit.cine-actor-ult,.b-unit.cine-actor-hit,.b-unit.cine-actor-defend,.b-enemy.cine-enemy-impact{animation-duration:.01ms}.cine-skill-title,.cine-arrow,.cine-impact,.cine-shield-ring{animation-duration:.01ms;transition-duration:.01ms}}"
   ].join("\n");
 
   function addStyles() {
