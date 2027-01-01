@@ -8,8 +8,8 @@
     "origin": "top-left",
     "shared_canvas": true
   },
-  "source": "User-provided single-character illustration preserved in ChatGPT Library package; source file is not currently committed to GitHub.",
-  "package": "ChatGPT Library:/cangyi_stage1_source_package.zip (not in GitHub repository)",
+  "source": "User-provided four-image production reference set, catalogued in source/user-provided-four-reference-images.md; game display identity cross-check: repository root 1.jpg and images/characters/1.webp.",
+  "package": "Historical ChatGPT Library ZIP cangyi_stage1_source_package.zip is archived reference material only; it is not an approved production source and is not committed to GitHub.",
   "files": [
     "00_full_character_alpha_source.png",
     "01_head_hair_region_reference.png",
@@ -20,7 +20,7 @@
     "06_cape_region_reference.png"
   ],
   "status": {
-    "source_intake": "complete_in_library",
+    "source_intake": "four_primary_references_catalogued",
     "alpha_source_preserved": true,
     "shared_canvas_region_masks": "available_in_library_as_reference_masks",
     "independent_art_parts": false,
@@ -28,7 +28,7 @@
     "spine_project": false,
     "mesh_weights": false,
     "animation_exports": false,
-    "repository_delivery": "not-committed"
+    "repository_delivery": "reference documentation committed; source image binaries remain in original user-provided/reference records"
   },
-  "important": "Region PNGs are alignment/reference masks, not independent rig-ready body parts. Do not load them as final Spine slots. Reconstruct occluded joints and split true independent parts before rigging."
+  "important": "Canonical production references are the four user-provided images listed in source/user-provided-four-reference-images.md. Root 1.jpg is the in-game identity/display reference, not a layer master. Historical Library ZIP region images are reference masks only, not independent rig-ready parts; do not use them as production Spine slots or mix them into the atlas. Verify new assets before retiring any old files."
 }
