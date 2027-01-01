@@ -33,6 +33,16 @@ for (const slot of slots) {
   if (!boneNames.includes(slot.bone)) fail('Slot ' + slot.name + ' references unknown bone ' + slot.bone);
   if (!slot.attachment) fail('Slot ' + slot.name + ' has no attachment name');
 }
+const requiredArt = hierarchy.attachmentStatus?.requiredIndependentArt || [];
+if (requiredArt.length !== 27) fail('Stage-02 must declare exactly 27 required independent art attachments');
+if (!unique(requiredArt)) fail('Required independent art attachment names must be unique');
+for (const attachment of requiredArt) {
+  if (slots.filter((slot) => slot.attachment === attachment).length !== 1) {
+    fail('Every required art attachment must map to exactly one Spine slot: ' + attachment);
+  }
+}
+if (slots.length !== requiredArt.length) fail('Spine slot count must match the 27 required independent art attachments');
+
 for (const constraint of hierarchy.rig.constraints || []) {
   for (const boneName of constraint.bones || []) {
     if (!boneNames.includes(boneName)) fail('Constraint ' + constraint.name + ' references unknown bone ' + boneName);
@@ -70,4 +80,4 @@ if (errors.length) {
   for (const error of errors) console.error('[Cangyi rig contract] ERROR: ' + error);
   process.exit(1);
 }
-console.log('[Cangyi rig contract] PASS: ' + boneNames.length + ' bones, ' + slotNames.length + ' slots, ' + (hierarchy.rig.constraints || []).length + ' constraints, 8 clips, synchronized event contract');
+console.log('[Cangyi rig contract] PASS: ' + boneNames.length + ' bones, ' + slotNames.length + ' slots / 27 mapped art attachments, ' + (hierarchy.rig.constraints || []).length + ' constraints, 8 clips, synchronized event contract');

@@ -181,28 +181,22 @@
     ],
     "slots": [
       {
-        "name": "legs_far",
-        "bone": "thigh_far",
-        "attachment": "leg_far",
-        "drawOrder": 10
-      },
-      {
-        "name": "legs_near",
-        "bone": "thigh_near",
-        "attachment": "leg_near",
-        "drawOrder": 20
-      },
-      {
         "name": "body_base",
         "bone": "body",
         "attachment": "body_base",
-        "drawOrder": 30
+        "drawOrder": 10
       },
       {
-        "name": "cape_back",
-        "bone": "cape_root",
-        "attachment": "cape_back",
-        "drawOrder": 35
+        "name": "neck",
+        "bone": "neck",
+        "attachment": "neck",
+        "drawOrder": 20
+      },
+      {
+        "name": "head_face",
+        "bone": "head",
+        "attachment": "head_face",
+        "drawOrder": 30
       },
       {
         "name": "hair_back",
@@ -211,70 +205,142 @@
         "drawOrder": 40
       },
       {
-        "name": "bow_back",
-        "bone": "bow_root",
-        "attachment": "bow_back",
-        "drawOrder": 45
+        "name": "hair_front",
+        "bone": "hair_front",
+        "attachment": "hair_front",
+        "drawOrder": 50
       },
       {
-        "name": "arm_far",
-        "bone": "upper_arm_far",
-        "attachment": "arm_far",
-        "drawOrder": 50
+        "name": "hair_side_l",
+        "bone": "head",
+        "attachment": "hair_side_l",
+        "drawOrder": 60
+      },
+      {
+        "name": "hair_side_r",
+        "bone": "head",
+        "attachment": "hair_side_r",
+        "drawOrder": 70
+      },
+      {
+        "name": "cape_back",
+        "bone": "cape_root",
+        "attachment": "cape_back",
+        "drawOrder": 80
+      },
+      {
+        "name": "cape_tail_l",
+        "bone": "cape_mid",
+        "attachment": "cape_tail_l",
+        "drawOrder": 90
+      },
+      {
+        "name": "cape_tail_r",
+        "bone": "cape_mid",
+        "attachment": "cape_tail_r",
+        "drawOrder": 100
+      },
+      {
+        "name": "cape_front_l",
+        "bone": "chest",
+        "attachment": "cape_front_l",
+        "drawOrder": 110
+      },
+      {
+        "name": "cape_front_r",
+        "bone": "chest",
+        "attachment": "cape_front_r",
+        "drawOrder": 120
       },
       {
         "name": "torso_costume",
         "bone": "chest",
         "attachment": "torso_costume",
-        "drawOrder": 60
+        "drawOrder": 130
       },
       {
-        "name": "head_face",
-        "bone": "head",
-        "attachment": "head_face",
-        "drawOrder": 70
+        "name": "belt_pouches",
+        "bone": "pelvis",
+        "attachment": "belt_pouches",
+        "drawOrder": 140
       },
       {
-        "name": "hair_front",
-        "bone": "hair_front",
-        "attachment": "hair_front",
-        "drawOrder": 80
-      },
-      {
-        "name": "arm_near",
+        "name": "upper_arm_l",
         "bone": "upper_arm_near",
-        "attachment": "arm_near",
-        "drawOrder": 90
+        "attachment": "upper_arm_l",
+        "drawOrder": 150
       },
       {
-        "name": "bow_front",
+        "name": "forearm_l",
+        "bone": "forearm_near",
+        "attachment": "forearm_l",
+        "drawOrder": 160
+      },
+      {
+        "name": "hand_l",
+        "bone": "hand_near",
+        "attachment": "hand_l",
+        "drawOrder": 170
+      },
+      {
+        "name": "upper_arm_r",
+        "bone": "upper_arm_far",
+        "attachment": "upper_arm_r",
+        "drawOrder": 180
+      },
+      {
+        "name": "forearm_r",
+        "bone": "forearm_far",
+        "attachment": "forearm_r",
+        "drawOrder": 190
+      },
+      {
+        "name": "hand_r",
+        "bone": "hand_far",
+        "attachment": "hand_r",
+        "drawOrder": 200
+      },
+      {
+        "name": "thigh_l",
+        "bone": "thigh_near",
+        "attachment": "thigh_l",
+        "drawOrder": 210
+      },
+      {
+        "name": "shin_foot_l",
+        "bone": "shin_near",
+        "attachment": "shin_foot_l",
+        "drawOrder": 220
+      },
+      {
+        "name": "thigh_r",
+        "bone": "thigh_far",
+        "attachment": "thigh_r",
+        "drawOrder": 230
+      },
+      {
+        "name": "shin_foot_r",
+        "bone": "shin_far",
+        "attachment": "shin_foot_r",
+        "drawOrder": 240
+      },
+      {
+        "name": "bow",
         "bone": "bow_root",
-        "attachment": "bow_front",
-        "drawOrder": 100
+        "attachment": "bow",
+        "drawOrder": 250
       },
       {
         "name": "bow_string",
         "bone": "bow_string_top",
         "attachment": "bow_string",
-        "drawOrder": 110
+        "drawOrder": 260
       },
       {
         "name": "arrow",
         "bone": "arrow_root",
         "attachment": "arrow",
-        "drawOrder": 120
-      },
-      {
-        "name": "star_compass",
-        "bone": "compass_root",
-        "attachment": "star_compass",
-        "drawOrder": 130
-      },
-      {
-        "name": "wind_fx",
-        "bone": "chest",
-        "attachment": "wind_fx",
-        "drawOrder": 140
+        "drawOrder": 270
       }
     ],
     "constraints": [
@@ -324,30 +390,37 @@
     "status": "contract_only_not_rig_ready",
     "requiredIndependentArt": [
       "body_base",
+      "neck",
       "head_face",
       "hair_back",
       "hair_front",
-      "torso_costume",
-      "arm_near",
-      "forearm_near",
-      "hand_near",
-      "arm_far",
-      "forearm_far",
-      "hand_far",
-      "leg_near",
-      "leg_far",
+      "hair_side_l",
+      "hair_side_r",
       "cape_back",
-      "cape_mid",
-      "cape_tip",
-      "bow_back",
-      "bow_front",
+      "cape_tail_l",
+      "cape_tail_r",
+      "cape_front_l",
+      "cape_front_r",
+      "torso_costume",
+      "belt_pouches",
+      "upper_arm_l",
+      "forearm_l",
+      "hand_l",
+      "upper_arm_r",
+      "forearm_r",
+      "hand_r",
+      "thigh_l",
+      "shin_foot_l",
+      "thigh_r",
+      "shin_foot_r",
+      "bow",
       "bow_string",
-      "arrow",
-      "star_compass"
+      "arrow"
     ],
     "allAttachmentsRequireTransparentPng": true,
     "hiddenJointReconstructionRequired": true,
-    "regionReferenceMasksAreNotAttachments": true
+    "regionReferenceMasksAreNotAttachments": true,
+    "requiredSlotCount": 27
   },
   "clipEvents": {
     "attack": [

@@ -147,22 +147,33 @@
       "compass_root"
     ],
     "slots": [
-      "legs_far",
-      "legs_near",
       "body_base",
-      "cape_back",
-      "hair_back",
-      "bow_back",
-      "arm_far",
-      "torso_costume",
+      "neck",
       "head_face",
+      "hair_back",
       "hair_front",
-      "arm_near",
-      "bow_front",
+      "hair_side_l",
+      "hair_side_r",
+      "cape_back",
+      "cape_tail_l",
+      "cape_tail_r",
+      "cape_front_l",
+      "cape_front_r",
+      "torso_costume",
+      "belt_pouches",
+      "upper_arm_l",
+      "forearm_l",
+      "hand_l",
+      "upper_arm_r",
+      "forearm_r",
+      "hand_r",
+      "thigh_l",
+      "shin_foot_l",
+      "thigh_r",
+      "shin_foot_r",
+      "bow",
       "bow_string",
-      "arrow",
-      "star_compass",
-      "wind_fx"
+      "arrow"
     ],
     "constraints": [
       "Two-bone IK for both arms; near hand grips bow, far hand draws string/arrow.",
@@ -174,7 +185,7 @@
     ],
     "hierarchySource": "animations/characters/1/stage-02-rig-hierarchy.json",
     "boneCount": 33,
-    "slotCount": 16
+    "slotCount": 27
   },
   "animationClips": [
     {

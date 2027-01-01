@@ -11,33 +11,33 @@
 ## 正式圖層清單（27 個核心透明 PNG 部件；與驗收腳本一致）
 | 檔名 | Spine slot / bone | 製作要求 |
 |---|---|---|
-| 01_body_base.png | body_base | 軀幹底層，補齊肩、腰、髖遮擋 |
-| 02_neck.png | neck | 頸部，藏於頭部與衣領下 |
-| 03_head_face.png | head | 臉、耳、五官；表情另做附件 |
-| 04_hair_back.png | hair_back | 後髮，延伸至肩後 |
-| 05_hair_front.png | hair_front | 前髮與瀏海，與眼睛區分 |
-| 06_hair_side_l.png | hair_side_L | 左側髮束 |
-| 07_hair_side_r.png | hair_side_R | 右側髮束 |
-| 08_cape_back.png | cape_back | 披風背面主體 |
-| 09_cape_tail_l.png | cloak_tails_L | 左披風尾，至少兩段可變形 |
-| 10_cape_tail_r.png | cloak_tails_R | 右披風尾，至少兩段可變形 |
-| 11_cape_front_l.png | cape_front_L | 左前披肩 |
-| 12_cape_front_r.png | cape_front_R | 右前披肩 |
-| 13_torso_costume.png | chest | 上身衣物與胸甲 |
-| 14_belt_pouches.png | waist | 腰帶、腰包及吊飾 |
-| 15_upper_arm_l.png | arm_upper_L | 上臂，肩端需延伸進軀幹 |
-| 16_forearm_l.png | arm_lower_L | 前臂，肘端需補畫 |
-| 17_hand_l.png | hand_L | 握弓手，手指與弓柄需分清 |
-| 18_upper_arm_r.png | arm_upper_R | 上臂，肩端需延伸進軀幹 |
-| 19_forearm_r.png | arm_lower_R | 前臂，肘端需補畫 |
-| 20_hand_r.png | hand_R | 拉弦手，需預留拉弦姿勢 |
-| 21_thigh_l.png | thigh_L | 大腿，髖端補畫 |
-| 22_shin_foot_l.png | calf_L / foot_L | 小腿與腳可再拆兩層，膝踝遮擋完整 |
-| 23_thigh_r.png | thigh_R | 大腿，髖端補畫 |
-| 24_shin_foot_r.png | calf_R / foot_R | 小腿與腳可再拆兩層，膝踝遮擋完整 |
-| 25_bow.png | bow | 弓身獨立附件，保留握把與弓臂輪廓 |
-| 26_bow_string.png | bow_string | 弓弦獨立附件，可在拉弓時變形 |
-| 27_arrow.png | arrow | 箭矢獨立附件，攻擊時沿瞄準方向移動 |
+| 01_body_base.png | body_base / body | 軀幹底層，補齊肩、腰、髖遮擋 |
+| 02_neck.png | neck / neck | 頸部，藏於頭部與衣領下 |
+| 03_head_face.png | head_face / head | 臉、耳、五官；表情另做附件 |
+| 04_hair_back.png | hair_back / hair_back | 後髮，延伸至肩後 |
+| 05_hair_front.png | hair_front / hair_front | 前髮與瀏海，與眼睛區分 |
+| 06_hair_side_l.png | hair_side_l / head | 左側髮束 |
+| 07_hair_side_r.png | hair_side_r / head | 右側髮束 |
+| 08_cape_back.png | cape_back / cape_root | 披風背面主體 |
+| 09_cape_tail_l.png | cape_tail_l / cape_mid | 左披風尾，至少兩段可變形 |
+| 10_cape_tail_r.png | cape_tail_r / cape_mid | 右披風尾，至少兩段可變形 |
+| 11_cape_front_l.png | cape_front_l / chest | 左前披肩 |
+| 12_cape_front_r.png | cape_front_r / chest | 右前披肩 |
+| 13_torso_costume.png | torso_costume / chest | 上身衣物與胸甲 |
+| 14_belt_pouches.png | belt_pouches / pelvis | 腰帶、腰包及吊飾 |
+| 15_upper_arm_l.png | upper_arm_l / upper_arm_near | 上臂，肩端需延伸進軀幹 |
+| 16_forearm_l.png | forearm_l / forearm_near | 前臂，肘端需補畫 |
+| 17_hand_l.png | hand_l / hand_near | 握弓手，手指與弓柄需分清 |
+| 18_upper_arm_r.png | upper_arm_r / upper_arm_far | 上臂，肩端需延伸進軀幹 |
+| 19_forearm_r.png | forearm_r / forearm_far | 前臂，肘端需補畫 |
+| 20_hand_r.png | hand_r / hand_far | 拉弦手，需預留拉弦姿勢 |
+| 21_thigh_l.png | thigh_l / thigh_near | 大腿，髖端補畫 |
+| 22_shin_foot_l.png | shin_foot_l / shin_near | 小腿與腳合併一層；膝踝遮擋完整 |
+| 23_thigh_r.png | thigh_r / thigh_far | 大腿，髖端補畫 |
+| 24_shin_foot_r.png | shin_foot_r / shin_far | 小腿與腳合併一層；膝踝遮擋完整 |
+| 25_bow.png | bow / bow_root | 弓身獨立附件，保留握把與弓臂輪廓 |
+| 26_bow_string.png | bow_string / bow_string_top | 弓弦獨立附件，可在拉弓時變形 |
+| 27_arrow.png | arrow / arrow_root | 箭矢獨立附件，攻擊時沿瞄準方向移動 |
 
 ## 表情與特效（獨立附件，不重複複製全身）
 - 表情：neutral、shout、strained；只輸出眼睛／眉／嘴等需要切換的局部，不重複輸出三張頭像。
