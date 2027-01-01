@@ -76,7 +76,7 @@ try {
   const rgbResult=run(rgb.dir);
   assert.notEqual(rgbResult.status,0); assert.match(rgbResult.stderr,/must be RGBA/);
 
-  const dimensions=fixture(); writeFileSync(join(dimensions.layers,required[4]),png(2,1));
+  const dimensions=fixture(); writeFileSync(join(dimensions.layers,required[4]),png(3,1));
   const dimensionsResult=run(dimensions.dir);
   assert.notEqual(dimensionsResult.status,0); assert.match(dimensionsResult.stderr,/dimensions differ/);
 
