@@ -1,40 +1,40 @@
 # 蒼翼弓使（角色 ID 1）— 素材製作進度
 
-## 正式來源（已校正）
+## 已統一的來源規則（2027-01-01）
 
-- 唯一正式母版：GitHub `1.jpg`。
-- 遊戲顯示圖：`images/characters/1.webp`。
-- 遊戲資料：`data.json` 中 ID 1「蒼翼弓使」，`gender: M`。
-- `1.jpg` 是複合式立繪：左側放大臉部特寫、中央全身人物、右側弓與背景裝飾。不可直接將整張圖矩形裁切當作透明頭部或軀幹圖層。
-
-## Library 既有參考包重新判定
-
-已存在 Library 的以下參考素材包：
-- `cangyi_stage1_source_package.zip`
-- `cangyi_head_torso_stage1.zip`
-- `cangyi_archer_component_layers_v1.zip`
-- `cangyi_archer_spine_clean_v2.zip`
-- `cangyi_archer_spine_pilot_assets.zip`
-
-其中全身透明圖雖然是銀白髮男性弓使，但與正式 `1.jpg` 的披肩、服裝裝飾、弓細節及構圖存在差異，沒有證據證明它是由 `1.jpg` 拆出。因此全部降級為參考資料，不可用作正式 Spine 分件母版；過去依該透明圖建立的區域遮罩及頭部交接圖也不得直接套用。
+- **主要製作參考組**：使用者提供的四張正式參考圖，詳見 `source/user-provided-four-reference-images.md`。
+  - `CC614931-DE76-40B2-A803-B3982A334F1D.jpeg`：全身造型與比例工作參考。
+  - `05825E5E-B772-495F-AD5D-59707B832ABD.jpeg`：Spine 骨架、pivot、IK 與 draw-order 規劃。
+  - `47D0761A-F7D4-4E4D-8C0B-160DA3934BA5.jpeg`：動作姿勢參考。
+  - `69A3AEAC-5B93-4393-848A-4376CFCBBD36.jpeg`：弓箭、特效、表情與手部參考。
+- **遊戲展示身份基準**：根目錄 `1.jpg`，遊戲優化顯示圖為 `images/characters/1.webp`。這是複合式宣傳立繪，用於核對遊戲內角色身份與外觀一致性，不是透明分層母版。
+- **補充／舊 Library ZIP**：`cangyi_stage1_source_package.zip`、`cangyi_head_torso_stage1.zip`、`cangyi_archer_component_layers_v1.zip`、`cangyi_archer_spine_clean_v2.zip`、`cangyi_archer_spine_pilot_assets.zip` 僅作歷史參考與技術比對。不得因為透明去背或檔名含 layer 就視為正式分層，也不得未經逐件比對混入正式 atlas。
+- 以上規則取代本文件舊版「1.jpg 是唯一製作母版」及「舊 Library 去背圖可作正式拆件底稿」等不精確說法。四張主要參考圖與 1.jpg 的用途不同，並不互相取代。
 
 ## 已完成
 
-- 確認遊戲 ID 1 與骨架規格均為男性弓使（M）。
-- 確認正式角色母版為 GitHub `1.jpg`。
-- 檢查舊 Library 包中的重複參考圖，並記錄哪些不是正式獨立骨骼部件。
-- 保留舊交接包供參考，不將其偽裝成正式交付。
+- 確認遊戲 ID 1 為「蒼翼弓使」，`gender: M`。
+- 已登記四張主要製作參考圖及各自用途。
+- 已將 `1.jpg` 定位為遊戲展示身份基準。
+- 已將舊 Library ZIP 降級為參考／封存材料，避免與正式製作素材混用。
+- 已建立 27 個核心透明 PNG 的交付規格及 rig hierarchy 草案。
 
-## 尚未完成（實際製作缺口）
+## 尚未完成（正式交付缺口）
 
-1. 從正式 `1.jpg` 中隔離中央全身角色，排除左側肖像與右側裝飾背景。
-2. 依正式來源建立透明工作底稿及同畫布座標。
-3. 正式頭部部件：`head_face`、`hair_front`、`hair_back`、`neck`。
-4. 正式軀幹、披風、左右手臂、雙腿、弓、弓弦、箭的獨立透明 PNG。
-5. 關節遮擋區補繪、透明邊緣與拼合驗收。
-6. Spine mesh／weights、專案檔、Atlas／texture／JSON。
-7. 八個正式動畫：`idle`、`attack`、`skill`、`ultimate`、`hit`、`defend`、`victory`、`defeat`。
+1. 以四張主要參考圖建立一致的角色工作底稿，並對照 `1.jpg` 核對外觀。
+2. 完成真正獨立、同畫布座標的 27 個 RGBA PNG 部件。
+3. 補繪肩、肘、腕、髖、膝等關節遮擋區，完成透明邊緣及疊圖驗收。
+4. 完成 Spine 專案、mesh／weights、Atlas／texture／JSON。
+5. 完成並驗收 idle、attack、skill、ultimate、hit、defend、victory、defeat 八個動畫。
+6. 整合 runtime，於遊戲戰鬥中驗證動畫切換與事件同步。
 
-## 目前結論
+## 清理規則
 
-正式角色母版已明確，但現有 Library 透明去背圖並非可確認的同源拆件底稿。正式頭部 PNG 尚未交付，Spine 動畫尚未開始。下一步應從 `1.jpg` 重新做中央全身角色隔離與透明底稿，不要繼續沿用舊遮罩。
+- 新素材必須先通過來源身份、畫布尺寸、透明度、對位、遮擋與遊戲引用驗收。
+- 確認新素材已取代舊素材、沒有任何程式／文件／工作流程仍引用舊路徑後，才可刪除舊產物。
+- 原始四張參考圖、`1.jpg`、遊戲顯示圖及必要歷史稽核文件不得當成重複垃圾刪除。
+- 測試 fixture 必須留在測試目錄／測試程式，不得放進正式角色素材目錄。
+
+## 當前結論
+
+目前是來源與 rig 規格已整理、正式分層及 Spine 動畫尚未交付的階段。不得標示為 runtime-ready，也不得把 CSS／SVG 戰鬥 overlay 或參考裁切稱為正式角色骨骼動畫。
