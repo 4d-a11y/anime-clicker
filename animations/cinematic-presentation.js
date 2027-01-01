@@ -158,9 +158,10 @@
     layer.appendChild(flash);
     later(function () { flash.remove(); }, 760);
   }
-  function projectile(layer, from, to, motion) {
+  function projectile(layer, from, to, motion, onImpact) {
     if (!from || !to || reducedMotion()) {
       addImpact(layer, to, "cine-impact");
+      if (typeof onImpact === "function") onImpact();
       return;
     }
     const dx = to.x - from.x;
@@ -180,6 +181,7 @@
     later(function () {
       arrow.remove();
       addImpact(layer, to, "cine-impact");
+      if (typeof onImpact === "function") onImpact();
     }, motion === "ult" ? 290 : 235);
   }
   function play(args) {
@@ -190,6 +192,14 @@
     const layer = getLayer(shell);
     const motion = ["attack", "skill", "ult", "defend", "hit"].includes(args.motion) ? args.motion : "attack";
     const actor = args.container;
+    let impactNotified = false;
+    function notifyImpact() {
+      if (impactNotified) return;
+      impactNotified = true;
+      if (typeof CustomEvent === "function") {
+        actor.dispatchEvent(new CustomEvent("gamecinematicimpact", { detail: { motion: motion } }));
+      }
+    }
     const boss = shell.querySelector("#bossOrb");
     const enemy = shell.querySelector("#bEnemyWrap");
     animateClass(actor, "cine-actor-" + motion, reducedMotion() ? 90 : 700);
@@ -209,11 +219,11 @@
     if (motion === "skill" || motion === "ult") chargeAura(layer, from, motion);
     if (motion === "ult" && !reducedMotion()) {
       ultimateFlash(layer, to);
-      later(function () { projectile(layer, from, to, "ult"); }, 210);
-      later(function () { projectile(layer, from, to, "ult"); }, 300);
-      later(function () { projectile(layer, from, to, "ult"); }, 390);
+      later(function () { projectile(layer, from, to, "ult", notifyImpact); }, 210);
+      later(function () { projectile(layer, from, to, "ult", notifyImpact); }, 300);
+      later(function () { projectile(layer, from, to, "ult", notifyImpact); }, 390);
     } else {
-      later(function () { projectile(layer, from, to, motion); }, motion === "skill" ? 180 : 110);
+      later(function () { projectile(layer, from, to, motion, notifyImpact); }, motion === "skill" ? 180 : 110);
     }
     if (enemy) later(function () { animateClass(enemy, "cine-enemy-impact", 360); }, motion === "ult" ? 450 : 330);
     return true;
