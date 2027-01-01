@@ -106,6 +106,8 @@ jobs:
             ['premium combat shell', 'class="battle-shell"'],
             ['native cinematic presentation module loaded', '<script src="animations/cinematic-presentation.js"></script>'],
             ['cinematic effects wired into character motion', 'cinematic.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit,skillName:CMAP[unit.id]&&CMAP[unit.id].skill});'],
+            ['cinematic title receives skill name safely', 'function showTitle(layer, unit, motion, skillName) {'],
+            ['Cangyi arrow projectile renderer exists', 'arrow.className = "cine-arrow";'],
             ['character motion controller wired to action resolution', 'function playBattleMotion(unit,motion){'],
             ['optional Spine adapter is tried before CSS portrait fallback', 'adapter.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit})'],
             ['attack action plays character motion', 'playBattleMotion(u,kind);'],
@@ -273,6 +275,14 @@ jobs:
             await page.waitForSelector('#battleActionAttack', {timeout:5000});
             const presentationVersion = await page.evaluate(() => window.GameCinematicPresentation && window.GameCinematicPresentation.version);
             if (presentationVersion !== '1.0.0') throw new Error('Native cinematic presentation module did not initialize: '+presentationVersion);
+            const cinematicSkillTitle = await page.evaluate(() => {
+              const card=document.querySelector('#battleOverlay .b-unit');
+              if(!card) return null;
+              window.GameCinematicPresentation.play({motion:'skill',container:card,unit:{name:'QA角色'},skillName:'QA技能名稱'});
+              return document.querySelector('#battleOverlay .cine-skill-title span')?.textContent || null;
+            });
+            if (cinematicSkillTitle !== 'QA技能名稱') throw new Error('Cinematic skill title did not render safely: '+cinematicSkillTitle);
+            await page.evaluate(() => window.GameCinematicPresentation.clear());
             await page.screenshot({path:'artifacts/battle-desktop.png'});
             await page.setViewportSize({width:390,height:844});
             await page.waitForTimeout(120);
