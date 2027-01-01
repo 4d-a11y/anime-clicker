@@ -1,45 +1,52 @@
 {
   "character_id": 1,
   "character": "蒼翼弓使",
-  "package_stage": "clean_reference_pack_v2",
-  "source_images": [
-    "user-uploaded full-body character reference",
-    "user-uploaded four-pose combat reference sheet",
-    "user-uploaded bow/expression/arm component sheet",
-    "user-uploaded Spine rigging-plan reference"
-  ],
-  "clean_package_files": [
-    "00_full_character_cutout.png",
-    "01_bow_reference.png",
-    "02_energy_arrow.png",
-    "03_energy_ring.png",
-    "04_face_neutral.png",
-    "README.md",
-    "asset-manifest.json"
-  ],
-  "removed_redundant_reference_crops": [
-    "05_face_shout.png",
-    "06_face_strained.png",
-    "07_arm_fist.png",
-    "08_arm_open_hand.png",
-    "09_arm_relaxed_hand.png"
-  ],
-  "status": {
-    "full_character": "rough transparent cutout; still a single merged illustration",
-    "bow_and_effects": "reference crops only",
-    "face": "one reference crop only; not a production face layer",
-    "independent_body_parts": false,
-    "hidden_area_reconstruction": false,
-    "spine_project": false,
-    "mesh_weights": false,
-    "animation_exports": false,
-    "clean_zip_uploaded_to_github": false
+  "status": "reference_inventory_only",
+  "canonical_sources": {
+    "primary_user_references": "source/user-provided-four-reference-images.md",
+    "supplemental_library_references": "source/library-materials-2027-01-01.md",
+    "in_game_identity_reference": "1.jpg",
+    "optimized_in_game_display": "images/characters/1.webp"
   },
-  "next_required_work": [
-    "separate front/back hair, face, torso, arms, hands, legs and cape into aligned transparent layers",
-    "reconstruct hidden shoulder, elbow, wrist, hip and knee areas",
-    "separate bow, string, quiver and arrow into riggable assets",
-    "build Spine project with rig-spec.json bone and slot names",
-    "animate the eight clips listed in rig-spec.json"
-  ]
+  "historical_library_packages": {
+    "status": "archived_reference_only_not_production_parts",
+    "files": [
+      "cangyi_stage1_source_package.zip",
+      "cangyi_head_torso_stage1.zip",
+      "cangyi_archer_component_layers_v1.zip",
+      "cangyi_archer_spine_clean_v2.zip",
+      "cangyi_archer_spine_pilot_assets.zip"
+    ],
+    "production_use": false,
+    "note": "The historical cutout and region masks are not approved as production Spine attachments or as a source master. They must not be mixed into the production atlas."
+  },
+  "production_delivery": {
+    "required_layer_count": 27,
+    "required_layer_directory": "animations/characters/1/layers/",
+    "independent_rgba_png_layers": false,
+    "hidden_joint_reconstruction": false,
+    "spine_editor_project": false,
+    "mesh_weights": false,
+    "skeleton_json": false,
+    "atlas": false,
+    "texture_png": false,
+    "animation_exports": false,
+    "required_animations": [
+      "idle",
+      "attack",
+      "skill",
+      "ultimate",
+      "hit",
+      "defend",
+      "victory",
+      "defeat"
+    ]
+  },
+  "cleanup": {
+    "original_references": "preserve",
+    "historical_packages": "retain_as_archived_reference_until_replacement_is_verified",
+    "test_fixtures": "keep_separate_from_production_layers",
+    "delete_replaced_files_only_after_full_reference_audit": true
+  },
+  "note": "This manifest records source identity and delivery status only. It does not certify that any production layer, Spine project, or animation has been delivered."
 }
