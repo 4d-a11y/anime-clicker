@@ -18,6 +18,10 @@
     ".cinematic-fx-layer{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none;border-radius:inherit;contain:layout paint}",
     ".cine-skill-title{position:absolute;left:50%;top:23%;transform:translate(-50%,-50%) scale(.88);max-width:88%;padding:8px 18px;border:1px solid rgba(137,224,255,.75);border-left:3px solid #8ceaff;border-right:3px solid #8ceaff;background:linear-gradient(90deg,transparent,rgba(4,20,43,.94) 18%,rgba(8,38,68,.96) 50%,rgba(4,20,43,.94) 82%,transparent);color:#e8fbff;text-align:center;font-size:clamp(12px,3.4vw,17px);font-weight:900;letter-spacing:.12em;text-shadow:0 0 14px #42cfff,0 2px 4px #001;white-space:nowrap;opacity:0;animation:cineTitleIn .72s ease-out forwards}",
     ".cine-skill-title small{display:block;margin-bottom:3px;color:#7de5ff;font-size:9px;letter-spacing:.2em}",
+    ".cine-bow-draw{position:absolute;z-index:2;width:34px;height:54px;transform:translate(-50%,-50%) scaleX(.35);transform-origin:center;opacity:0;filter:drop-shadow(0 0 5px #5bdcff);animation:cineBowDraw .34s ease-out forwards}",
+    ".cine-bow-draw svg{width:100%;height:100%;overflow:visible}",
+    ".cine-bow-draw path{fill:none;stroke:#c9f7ff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}",
+    "@keyframes cineBowDraw{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.25)}35%{opacity:1;transform:translate(-50%,-50%) scaleX(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scaleX(.92)}100%{opacity:0;transform:translate(-50%,-50%) scaleX(.35)}}",
     ".cine-arrow{position:absolute;z-index:3;height:5px;border-radius:4px;background:linear-gradient(90deg,rgba(125,224,255,.08),#d9fbff 72%,#fff);box-shadow:0 0 8px 2px #53cfff;transform-origin:0 50%;opacity:0;transition:transform .24s cubic-bezier(.18,.72,.2,1),opacity .04s linear}",
     ".cine-arrow:before{content:' ';position:absolute;left:12%;right:16%;top:1px;height:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));filter:blur(2px)}",
     ".cine-arrow:after{content:' ';position:absolute;right:-2px;top:50%;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:15px solid #e8fbff;transform:translateY(-50%);filter:drop-shadow(0 0 5px #4fd8ff)}",
@@ -100,6 +104,24 @@
     layer.appendChild(title);
     later(function () { title.remove(); }, 820);
   }
+  function archerBowCue(layer, actor, shell) {
+    const image = actor && actor.querySelector("img");
+    const point = centerInShell(image || actor, shell);
+    if (!point) return null;
+    const rect = (image || actor).getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const cue = document.createElement("div");
+    cue.className = "cine-bow-draw";
+    cue.style.left = (rect.left - shellRect.left + rect.width * .78) + "px";
+    cue.style.top = (rect.top - shellRect.top + rect.height * .43) + "px";
+    cue.innerHTML = '<svg viewBox="0 0 34 54" aria-hidden="true"><path d="M7 3 Q31 27 7 51 M7 3 L7 51 M7 27 L29 27"/></svg>';
+    layer.appendChild(cue);
+    later(function () { cue.remove(); }, 420);
+    return {
+      x: rect.left - shellRect.left + rect.width * .78,
+      y: rect.top - shellRect.top + rect.height * .43
+    };
+  }
   function projectile(layer, from, to, motion) {
     if (!from || !to || reducedMotion()) {
       addImpact(layer, to, "cine-impact");
@@ -146,7 +168,7 @@
     animateClass(shell, motion === "attack" ? "cine-camera-hit" : motion === "skill" ? "cine-camera-skill" : "cine-camera-ult",
       motion === "ult" ? 860 : motion === "skill" ? 600 : 360);
     showTitle(layer, args.unit, motion, args.skillName);
-    const from = centerInShell(actor, shell);
+    const from = Number(args.characterId) === 1 && motion !== "defend" ? (archerBowCue(layer, actor, shell) || centerInShell(actor, shell)) : centerInShell(actor, shell);
     const to = centerInShell(boss || enemy, shell);
     if (motion === "ult" && !reducedMotion()) {
       later(function () { projectile(layer, from, to, "ult"); }, 170);
@@ -161,6 +183,7 @@
     for (const id of timers) window.clearTimeout(id);
     timers.clear();
     document.querySelectorAll(".cinematic-fx-layer").forEach(function (node) { node.remove(); });
+    document.querySelectorAll(".cine-bow-draw").forEach(function (node) { node.remove(); });
     document.querySelectorAll("[class*='cine-actor-'],.cine-camera-hit,.cine-camera-skill,.cine-camera-ult,.cine-enemy-impact").forEach(function (node) {
       Array.from(node.classList).filter(function (name) { return name.indexOf("cine-") === 0; }).forEach(function (name) { node.classList.remove(name); });
     });
