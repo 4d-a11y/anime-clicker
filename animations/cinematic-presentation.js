@@ -87,14 +87,14 @@
     layer.appendChild(node);
     later(function () { node.remove(); }, 650);
   }
-  function showTitle(layer, unit, motion) {
+  function showTitle(layer, unit, motion, skillName) {
     if (motion !== "skill" && motion !== "ult") return;
     const title = document.createElement("div");
     title.className = "cine-skill-title";
     const small = document.createElement("small");
     small.textContent = motion === "ult" ? "ULTIMATE ART" : "TACTICAL SKILL";
     const name = document.createElement("span");
-    name.textContent = args.skillName || (unit && unit.name) || "COFFIN UNIT";
+    name.textContent = skillName || (unit && unit.name) || "未命名技能";
     title.append(small, name);
     layer.appendChild(title);
     later(function () { title.remove(); }, 820);
@@ -104,16 +104,22 @@
       addImpact(layer, to, "cine-impact");
       return;
     }
-    const orb = document.createElement("div");
-    orb.className = "cine-projectile";
-    orb.style.setProperty("--sx", from.x + "px");
-    orb.style.setProperty("--sy", from.y + "px");
-    layer.appendChild(orb);
-    void orb.offsetWidth;
-    orb.style.opacity = "1";
-    orb.style.transform = "translate(" + (to.x - 4) + "px," + (to.y - 4) + "px) scale(" + (motion === "ult" ? "1.45" : "1") + ")";
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.max(1, Math.hypot(dx, dy));
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    const arrow = document.createElement("div");
+    arrow.className = "cine-arrow";
+    arrow.style.left = from.x + "px";
+    arrow.style.top = from.y + "px";
+    arrow.style.width = distance + "px";
+    arrow.style.transform = "rotate(" + angle + "deg) scaleX(0)";
+    layer.appendChild(arrow);
+    void arrow.offsetWidth;
+    arrow.style.opacity = "1";
+    arrow.style.transform = "rotate(" + angle + "deg) scaleX(1)";
     later(function () {
-      orb.remove();
+      arrow.remove();
       addImpact(layer, to, "cine-impact");
     }, motion === "ult" ? 290 : 235);
   }
@@ -138,7 +144,7 @@
     }
     animateClass(shell, motion === "attack" ? "cine-camera-hit" : motion === "skill" ? "cine-camera-skill" : "cine-camera-ult",
       motion === "ult" ? 860 : motion === "skill" ? 600 : 360);
-    showTitle(layer, args.unit, motion);
+    showTitle(layer, args.unit, motion, args.skillName);
     const from = centerInShell(actor, shell);
     const to = centerInShell(boss || enemy, shell);
     if (motion === "ult" && !reducedMotion()) {
