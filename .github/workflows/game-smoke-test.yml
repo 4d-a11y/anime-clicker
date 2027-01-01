@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: game-smoke-${{ github.ref }}
+  # Isolate the impact-timing regression suite from older queued smoke runs.
+  group: game-smoke-v2-${{ github.ref }}
   queue: max
 
 jobs:
