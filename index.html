@@ -1138,6 +1138,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:30px;height:3
 <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
 <div id="battleOverlay"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="animations/cinematic-presentation.js"></script>
 <!-- ===== 第 1 段結束，直接緊接第 2 段 ===== -->
 <script>
 (async function(){
@@ -3568,7 +3569,7 @@ function buildDefeatDiagnosis(enemyPow){
 
 /* ========== 作戰與虛數深淵 ========== */
 let battleTab="main",battleTimer=null,battleBusy=false;
-function clearBattle(){ if(battleTimer){ clearInterval(battleTimer); battleTimer=null; } battleBusy=false; }
+function clearBattle(){ if(battleTimer){ clearInterval(battleTimer); battleTimer=null; } battleBusy=false; if(window.GameCinematicPresentation) window.GameCinematicPresentation.clear(); }
 
 document.querySelectorAll("#battleTabs button").forEach(b=>{
   b.onclick=()=>{ battleTab=b.dataset.btab; sfx("click"); renderBattle(); };
@@ -3909,6 +3910,11 @@ function runBattle(mode){
   function playBattleMotion(unit,motion){
     const card=$("bunit_"+unit.id);if(!card)return;
     unitMotionClasses.forEach(name=>card.classList.remove(name));
+    const cinematic=window.GameCinematicPresentation;
+    if(cinematic&&typeof cinematic.play==="function"){
+      try{cinematic.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit});}
+      catch(error){console.warn("[Cinematic presentation] Failed; using portrait fallback.",error);}
+    }
     const adapter=window.GameSpineAdapter;
     if(adapter&&typeof adapter.play==="function"){
       try{
