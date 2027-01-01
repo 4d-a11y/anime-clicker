@@ -30,8 +30,8 @@
     ".cine-impact:after{transform:translate(-50%,-50%) rotate(-45deg)}",
     ".cine-shield-ring{position:absolute;z-index:3;width:70px;height:70px;border-radius:50%;border:2px solid rgba(119,225,255,.9);box-shadow:0 0 18px #45cfff,inset 0 0 18px rgba(69,207,255,.4);transform:translate(-50%,-50%) scale(.55);opacity:0;animation:cineShield .5s ease-out forwards}",
     ".cine-charge-aura{position:absolute;z-index:1;width:86px;height:86px;border:1px solid rgba(113,226,255,.8);border-radius:50%;transform:translate(-50%,-50%) scale(.55);opacity:0;box-shadow:0 0 18px rgba(65,204,255,.48),inset 0 0 18px rgba(65,204,255,.24);animation:cineCharge .82s ease-out forwards}",
-    ".cine-charge-aura:before,.cine-charge-aura:after{content:' ';position:absolute;inset:8px;border:1px dashed rgba(191,246,255,.82);border-radius:50%;transform:rotate(28deg)}
-    ".cine-charge-aura:after{inset:17px;border-style:solid;transform:rotate(-34deg)}
+    ".cine-charge-aura:before,.cine-charge-aura:after{content:' ';position:absolute;inset:8px;border:1px dashed rgba(191,246,255,.82);border-radius:50%;transform:rotate(28deg)}",
+    ".cine-charge-aura:after{inset:17px;border-style:solid;transform:rotate(-34deg)}",
     ".cine-charge-ultimate{width:118px;height:118px;border-width:2px;box-shadow:0 0 28px rgba(75,202,255,.72),inset 0 0 26px rgba(75,202,255,.4)}",
     ".cine-charge-particle{position:absolute;left:50%;top:-5px;width:6px;height:6px;border-radius:50%;background:#e6fcff;box-shadow:0 0 10px 3px #54d9ff;transform-origin:0 48px;animation:cineOrbit .7s linear infinite}",
     ".cine-charge-ultimate .cine-charge-particle{transform-origin:0 64px;width:8px;height:8px}",
