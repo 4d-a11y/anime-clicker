@@ -44,3 +44,7 @@
 
 使用者新增提供的 `chart-1.png`、`image-gen-2.png`、`chart-2.png` 已逐張檢視。三圖可作為造型、動作節奏、武器／特效／表情／手勢參考，但與正式 `1.jpg` 並非同一張原稿，也沒有透明 Alpha；不得用作正式 Spine texture parts。詳細檔案尺寸、用途與限制見 [library-materials-2027-01-01.md](./library-materials-2027-01-01.md)。
 
+## 使用者先前提供的四張主要製作參考圖（優先使用）
+
+已從先前對話重新找回並逐張檢視四張原始參考圖。四張圖分別是全身工作參考、Spine Rigging Plan、四姿勢動作表、弓箭／表情／手部零件表。它們是本角色的主要製作參考，不可被後來的三張 Library 輔助圖取代。詳細檔名、尺寸、SHA-256 與製作順序見 [user-provided-four-reference-images.md](./user-provided-four-reference-images.md)。粉色長髮持法杖的骨架圖仍僅是使用者先前指定的暫時測試圖，禁止用作蒼翼弓使正式素材。
+
