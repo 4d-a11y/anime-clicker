@@ -3568,8 +3568,14 @@ function buildDefeatDiagnosis(enemyPow){
 }
 
 /* ========== 作戰與虛數深淵 ========== */
-let battleTab="main",battleTimer=null,battleBusy=false;
-function clearBattle(){ if(battleTimer){ clearInterval(battleTimer); battleTimer=null; } battleBusy=false; pendingLethalImpact=false; if(window.GameCinematicPresentation) window.GameCinematicPresentation.clear(); }
+let battleTab="main",battleTimer=null,battleBusy=false,battleImpactPending=false,battleImpactCleanup=null,battleAutoResolving=false,pendingLethalImpact=false;
+function clearBattle(){
+  if(battleTimer){clearInterval(battleTimer);battleTimer=null;}
+  battleBusy=false;
+  if(battleImpactCleanup){battleImpactCleanup();battleImpactCleanup=null;}
+  battleImpactPending=false;pendingLethalImpact=false;battleAutoResolving=false;
+  if(window.GameCinematicPresentation)window.GameCinematicPresentation.clear();
+}
 
 document.querySelectorAll("#battleTabs button").forEach(b=>{
   b.onclick=()=>{ battleTab=b.dataset.btab; sfx("click"); renderBattle(); };
@@ -3754,7 +3760,7 @@ function runBattle(mode){
   const bossElement=ELEMENT_CYCLE[(curLv-1+(isAbyss?3:0))%ELEMENT_CYCLE.length];
   const bossWeaknesses=Object.keys(ELEMENT_COUNTERS).filter(element=>ELEMENT_COUNTERS[element]===bossElement);
   const boss={speed:94,element:bossElement,damageScale:1,phase:1,weakTurns:0,brokenTurns:0,breakGauge:100,breakMax:100,damageTakenMul:1};
-  let bossHp=bossMaxHp,bossHpDisplay=bossMaxHp,round=1,turnIndex=0,turnQueue=[],activeId=0,sp=3,settled=false,guardFocusId=0,pendingLethalImpact=false;
+  let bossHp=bossMaxHp,bossHpDisplay=bossMaxHp,round=1,turnIndex=0,turnQueue=[],activeId=0,sp=3,settled=false,guardFocusId=0;
   const maxSp=5;
   let logRows=["四人特遣隊部署完成。依 SPD 排定行動順序。"];
   const pct=(v,m)=>Math.max(0,Math.min(100,Math.round(v/m*100)));
@@ -3872,21 +3878,34 @@ function runBattle(mode){
       update();
     };
     const isLethal=bossHp<=0;
-    const attackerCard=$("bunit_"+u.id);
-    let impactResolved=false,impactFallback=null;
-    const resolveImpact=()=>{
-      if(impactResolved)return;
-      impactResolved=true;
-      if(attackerCard)attackerCard.removeEventListener("gamecinematicimpact",onCinematicImpact);
-      if(impactFallback!==null)clearTimeout(impactFallback);
+    if(battleAutoResolving){
       showImpact();
-      if(isLethal){pendingLethalImpact=false;finish(true);}
-    };
-    const onCinematicImpact=()=>resolveImpact();
-    if(attackerCard)attackerCard.addEventListener("gamecinematicimpact",onCinematicImpact,{once:true});
-    const fallbackDelay=label.indexOf("終結技")>=0?900:label.indexOf("戰技")>=0?720:650;
-    impactFallback=setTimeout(resolveImpact,fallbackDelay);
-    if(isLethal){pendingLethalImpact=true;update();return true;}
+      if(isLethal){finish(true);return true;}
+    }else{
+      const attackerCard=$("bunit_"+u.id);
+      let impactResolved=false,impactFallback=null;
+      const cleanupImpact=()=>{
+        if(attackerCard)attackerCard.removeEventListener("gamecinematicimpact",onCinematicImpact);
+        if(impactFallback!==null)clearTimeout(impactFallback);
+      };
+      const resolveImpact=()=>{
+        if(impactResolved)return;
+        impactResolved=true;
+        cleanupImpact();
+        if(battleImpactCleanup===cleanupImpact)battleImpactCleanup=null;
+        battleImpactPending=false;
+        showImpact();
+        if(isLethal){pendingLethalImpact=false;finish(true);}
+        else{turnIndex++;update();advance();}
+      };
+      const onCinematicImpact=()=>resolveImpact();
+      battleImpactPending=true;
+      battleImpactCleanup=cleanupImpact;
+      if(attackerCard)attackerCard.addEventListener("gamecinematicimpact",onCinematicImpact,{once:true});
+      const fallbackDelay=label.indexOf("終結技")>=0?900:label.indexOf("戰技")>=0?720:650;
+      impactFallback=setTimeout(resolveImpact,fallbackDelay);
+      if(isLethal){pendingLethalImpact=true;update();return true;}
+    }
     const affinity=CMAP[u.id].element;
     if(bossWeaknesses.includes(affinity)){
       const reduction=Math.max(0,Number(breakPower)||0);
@@ -3950,7 +3969,7 @@ function runBattle(mode){
     card._motionTimer=setTimeout(()=>card.classList.remove("motion-"+motion),duration);
   }
   function takeAction(kind,u){
-    if(settled||pendingLethalImpact||bossHp<=0||!u||u.hp<=0||!party.includes(u))return false;
+    if(settled||battleImpactPending||pendingLethalImpact||bossHp<=0||!u||u.hp<=0||!party.includes(u))return false;
     const c=CMAP[u.id];
     if(kind==="skill"&&sp<1){toast("戰技點不足");return false;}
     if(kind==="ult"&&u.energy<100){toast("終結技能量尚未充滿");return false;}
@@ -3973,7 +3992,7 @@ function runBattle(mode){
     return true;
   }
   function advance(){
-    if(settled||pendingLethalImpact)return;
+    if(settled||battleImpactPending||pendingLethalImpact)return;
     while(!settled){
       while(turnIndex>=turnQueue.length){if(!beginNextRound())return;}
       if(bossHp<=0){finish(true);return;}
@@ -3992,7 +4011,8 @@ function runBattle(mode){
   }
   function autoChoice(u){return u.energy>=100?"ult":(sp>0&&["輔助","守護","重裝","控制"].includes(u.role)?"skill":(sp>0&&bossHp>bossMaxHp*.35?"skill":"attack"));}
   function skipBattle(){
-    if(settled||pendingLethalImpact)return;let guard=0;
+    if(settled||battleImpactPending||pendingLethalImpact)return;let guard=0;
+    battleAutoResolving=true;
     while(!settled&&!pendingLethalImpact&&guard<160){
       guard++;
       if(turnIndex>=turnQueue.length){if(!beginNextRound())break;}
@@ -4010,13 +4030,17 @@ function runBattle(mode){
         turnIndex++;
       }
     }
+    battleAutoResolving=false;
     if(!settled&&!pendingLethalImpact&&guard>=160)finish(false);
   }
   const actionBar='<div class="battle-actions"><button type="button" class="battle-action-btn attack" id="battleActionAttack"><span class="battle-action-glyph">⚔</span><span class="battle-action-copy"><b>普通攻擊</b><small>回復 1 SP・回能</small></span></button><button type="button" class="battle-action-btn skill" id="battleActionSkill"><span class="battle-action-glyph">✦</span><span class="battle-action-copy"><b>角色戰技</b><small>消耗 1 SP</small></span></button><button type="button" class="battle-action-btn ult" id="battleActionUlt" disabled><span class="battle-action-glyph">✧</span><span class="battle-action-copy"><b>終結技</b><small>需要 100 能量</small></span></button><button type="button" class="battle-action-btn defend" id="battleActionDefend"><span class="battle-action-glyph">◈</span><span class="battle-action-copy"><b>戰術防禦</b><small>下次傷害降低 55%</small></span></button></div>';
   ov.innerHTML='<div class="battle-shell"><header class="b-top"><div class="b-title-stack"><small>COFFIN PROTOCOL / TACTICAL LINK</small><strong>'+(isAbyss?"🌀 虛數深淵・第 "+curLv+" 層":"⚔ 裂隙作戰 1-"+curLv)+'</strong></div><div class="b-ctrl-row"><span class="story-skip" id="battleBossPhase">BOSS Phase 1</span><button type="button" class="story-skip battle-auto-btn" id="battleSkip">Ⅱ 自動結算</button></div></header><section class="b-enemy" id="bEnemyWrap"><div class="boss-scene-label"><span>HOSTILE ENTITY / CLASS IV</span><span>THREAT LEVEL : CRITICAL</span></div><div class="boss-scene-orbit"></div><div class="boss-core-wrap" id="bossOrb">'+bossSvgHtml(isAbyss)+'</div><div class="b-boss-heading"><small>ABYSSAL CORE SIGNATURE</small><strong>'+(isAbyss?"深淵侵蝕領主":"四級侵蝕體・星淵晶核")+'</strong><span>威脅指數 '+fmtNum(enemyPow)+' ／ 戰場同步正常</span></div><div class="boss-health-block"><div class="boss-health-row"><span>核心耐久</span><b id="bossHpTxt">'+fmtNum(bossHp)+' / '+fmtNum(bossMaxHp)+'</b></div><div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div><div class="boss-weakness" id="bossWeaknessTxt">BOSS屬性：'+ELEMENTS[bossElement].icon+elementLabel(bossElement)+' ｜ 弱點：'+bossWeaknesses.map(e=>ELEMENTS[e].icon+elementLabel(e)).join("／")+'</div><div class="break-track"><div class="break-fill" id="bossBreakFill"></div></div><div class="break-caption" id="bossBreakTxt">韌性 100/100</div></div></section><section class="b-command-panel"><div class="b-squad-heading"><div><small>COFFIN UNIT / FOUR OPERATORS</small><strong>特遣小隊</strong></div><b id="allyHpTxt">100%</b></div><div class="b-squad-hp"><div class="hp-bar"><div class="hp-fill ally" id="allyHpFill"></div></div></div><div class="b-round-strip"><span class="b-turn-text" id="battleTurnTxt">等待行動</span><span class="b-round-meta"><span id="battleRoundTxt">第1回合</span> ｜ SP <span id="battleSpTxt">3/5</span></span></div><div id="battleQueue"></div><div class="b-team-row">'+party.map(u=>'<article class="b-unit" id="bunit_'+u.id+'"><div class="b-unit-top"><span class="b-element-tag">'+ELEMENTS[CMAP[u.id].element].icon+elementLabel(CMAP[u.id].element)+'</span><span>'+escapeHtml(u.role)+'</span></div><img loading="lazy" decoding="async" src="'+charThumbImage(u.id)+'" onerror="imgErr(this,'+u.id+')" alt="'+escapeHtml(u.name)+'"><div class="b-unit-meta"><b>'+escapeHtml(u.name)+'</b><small id="bhp_'+u.id+'">HP 100%</small><small id="benergy_'+u.id+'">能量 35%</small></div></article>').join("")+'</div></section>'+actionBar+'<section class="b-log-frame"><div class="b-log-head">TACTICAL FEED <span>COMBAT LOG</span></div><div class="b-log" id="battleLog">'+logRows[0]+'</div></section></div>';
   function act(kind){
-    const u=actor();if(!u||settled)return;
-    if(takeAction(kind,u)&&!settled){turnIndex++;update();advance();}
+    const u=actor();if(!u||settled||battleImpactPending||pendingLethalImpact)return;
+    if(takeAction(kind,u)&&!settled){
+      if(battleImpactPending||pendingLethalImpact)return;
+      turnIndex++;update();advance();
+    }
   }
   $("battleActionAttack").onclick=()=>act("attack");
   $("battleActionSkill").onclick=()=>act("skill");
