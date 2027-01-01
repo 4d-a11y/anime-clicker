@@ -281,7 +281,7 @@ jobs:
             await page.locator('#btnStartBattle').click();
             await page.waitForSelector('#battleActionAttack', {timeout:5000});
             const presentationVersion = await page.evaluate(() => window.GameCinematicPresentation && window.GameCinematicPresentation.version);
-            if (presentationVersion !== '1.0.0') throw new Error('Native cinematic presentation module did not initialize: '+presentationVersion);
+            if (presentationVersion !== '1.1.0') throw new Error('Native cinematic presentation module did not initialize: '+presentationVersion);
             const cinematicSkillTitle = await page.evaluate(() => {
               const card=document.querySelector('#battleOverlay .b-unit');
               if(!card) return null;
@@ -290,6 +290,15 @@ jobs:
             });
             if (cinematicSkillTitle !== 'QA技能名稱') throw new Error('Cinematic skill title did not render safely: '+cinematicSkillTitle);
             if (!(await page.locator('#battleOverlay .cine-bow-draw').count())) throw new Error('Cangyi bow draw cue did not appear');
+            if (!(await page.locator('#battleOverlay .cine-charge-aura').count())) throw new Error('Skill charge aura did not appear');
+            await page.evaluate(() => window.GameCinematicPresentation.clear());
+            await page.evaluate(() => {
+              const card=document.querySelector('#battleOverlay .b-unit');
+              window.GameCinematicPresentation.play({characterId:1,motion:'ult',container:card,unit:{name:'蒼翼弓使'},skillName:'蒼穹貫星矢'});
+            });
+            if (!(await page.locator('#battleOverlay .cine-ult-flash').count())) throw new Error('Ultimate cinematic flash did not appear');
+            if (!(await page.locator('#battleOverlay .cine-charge-ultimate').count())) throw new Error('Ultimate charge aura did not appear');
+
             await page.waitForFunction(() => {
               const arrow=document.querySelector('#battleOverlay .cine-arrow');
               if(!arrow) return false;
