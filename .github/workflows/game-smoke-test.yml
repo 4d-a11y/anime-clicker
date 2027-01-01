@@ -288,7 +288,7 @@ jobs:
             await page.locator('#btnStartBattle').click();
             await page.waitForSelector('#battleActionAttack', {timeout:5000});
             const presentationVersion = await page.evaluate(() => window.GameCinematicPresentation && window.GameCinematicPresentation.version);
-            if (presentationVersion !== '1.1.0') throw new Error('Native cinematic presentation module did not initialize: '+presentationVersion);
+            if (presentationVersion !== '1.2.0') throw new Error('Native cinematic presentation module did not initialize: '+presentationVersion);
             const cinematicSkillTitle = await page.evaluate(() => {
               const card=document.querySelector('#battleOverlay .b-unit');
               if(!card) return null;
