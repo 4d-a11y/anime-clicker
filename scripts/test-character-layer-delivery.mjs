@@ -68,7 +68,7 @@ try {
   assert.notEqual(invalidResult.status,0); assert.match(invalidResult.stderr,/PNG signature/);
 
   const crc=fixture(), crcPath=join(crc.layers,required[2]), crcBytes=png();
-  crcBytes[crcBytes.length-5]^=0xff; writeFileSync(crcPath,crcBytes);
+  crcBytes[crcBytes.length-1]^=0xff; writeFileSync(crcPath,crcBytes);
   const crcResult=run(crc.dir);
   assert.notEqual(crcResult.status,0); assert.match(crcResult.stderr,/CRC mismatch/);
 
