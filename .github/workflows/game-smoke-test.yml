@@ -375,14 +375,14 @@ jobs:
               const currentLog = await logLocator.textContent();
               if (currentLog.includes('弱點命中')) break;
               const activeBefore = await page.locator('#battleOverlay .b-unit.acting').getAttribute('id');
-              const popCountBefore = await page.locator('#battleOverlay .dmg-pop').count();
+              const popCountBefore = await page.locator('#battleOverlay .dmg-pop').evaluateAll(nodes => nodes.filter(node => node.textContent.trim().startsWith('-')).length);
               await page.locator('#battleActionAttack').click();
               if (attempt === 0) {
                 await page.waitForFunction(() => !!document.querySelector('#battleOverlay .cinematic-fx-layer'), null, {timeout:3000});
               }
               await page.waitForTimeout(80);
               const activeDuringImpact = await page.locator('#battleOverlay .b-unit.acting').getAttribute('id');
-              const popCountDuringImpact = await page.locator('#battleOverlay .dmg-pop').count();
+              const popCountDuringImpact = await page.locator('#battleOverlay .dmg-pop').evaluateAll(nodes => nodes.filter(node => node.textContent.trim().startsWith('-')).length);
               if (activeDuringImpact !== activeBefore) throw new Error('Manual turn advanced before the projectile impact event');
               if (popCountDuringImpact > popCountBefore) throw new Error('Damage number appeared before the projectile impact event');
               await page.waitForFunction(previous => {
