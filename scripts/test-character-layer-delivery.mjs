@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { deflateSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const validator = join(root, 'scripts/validate-character-layer-delivery.mjs');
@@ -18,71 +18,73 @@ const required = [
   '22_shin_foot_l.png','23_thigh_r.png','24_shin_foot_r.png','25_bow.png',
   '26_bow_string.png','27_arrow.png'
 ];
-const temp = mkdtempSync(join(tmpdir(), 'character-layer-gate-'));
-
-function png(width = 1024, height = 1536, bitDepth = 8, colorType = 6) {
-  const bytes = Buffer.alloc(26);
-  Buffer.from([137,80,78,71,13,10,26,10]).copy(bytes, 0);
-  bytes.writeUInt32BE(width, 16);
-  bytes.writeUInt32BE(height, 20);
-  bytes[24] = bitDepth;
-  bytes[25] = colorType;
-  return bytes;
+const signature = Buffer.from([137,80,78,71,13,10,26,10]);
+const crcTable = new Uint32Array(256);
+for (let n=0;n<256;n++) { let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1); crcTable[n]=c>>>0; }
+function crc32(buffer) { let c=0xffffffff; for(const b of buffer)c=crcTable[(c^b)&255]^(c>>>8); return (c^0xffffffff)>>>0; }
+function chunk(type, data) {
+  const name=Buffer.from(type), out=Buffer.alloc(12+data.length);
+  out.writeUInt32BE(data.length,0); name.copy(out,4); data.copy(out,8);
+  out.writeUInt32BE(crc32(Buffer.concat([name,data])),8+data.length);
+  return out;
 }
+function png(width=1,height=1,bitDepth=8,colorType=6) {
+  const channels=colorType===2?3:4, sampleBytes=bitDepth===16?2:1;
+  const ihdr=Buffer.alloc(13);
+  ihdr.writeUInt32BE(width,0); ihdr.writeUInt32BE(height,4);
+  ihdr[8]=bitDepth; ihdr[9]=colorType;
+  const row=Buffer.alloc(1+width*channels*sampleBytes);
+  const rows=Buffer.concat(Array.from({length:height},()=>row));
+  return Buffer.concat([signature,chunk('IHDR',ihdr),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);
+}
+const temp=mkdtempSync(join(tmpdir(),'character-layer-gate-'));
 function fixture() {
-  const dir = join(temp, 'case-' + Math.random().toString(16).slice(2));
-  const layers = join(dir, 'animations/characters/1/layers');
-  mkdirSync(layers, { recursive: true });
-  for (const file of required) writeFileSync(join(layers, file), png());
-  return { dir, layers };
+  const dir=join(temp,'case-'+Math.random().toString(16).slice(2));
+  const layers=join(dir,'animations/characters/1/layers');
+  mkdirSync(layers,{recursive:true});
+  for(const file of required) writeFileSync(join(layers,file),png());
+  return {dir,layers};
 }
-function run(dir) {
-  return spawnSync(process.execPath, [validator], { cwd: dir, encoding: 'utf8' });
-}
-
+function run(dir) { return spawnSync(process.execPath,[validator],{cwd:dir,encoding:'utf8'}); }
 try {
-  const valid = fixture();
-  const pass = run(valid.dir);
-  assert.equal(pass.status, 0, '27 aligned RGBA PNG layer fixture should pass');
-  assert.match(pass.stdout, /PASS: 27 aligned RGBA layers/);
+  const valid=fixture(), pass=run(valid.dir);
+  assert.equal(pass.status,0,'27 valid RGBA PNG layers should pass');
+  assert.match(pass.stdout,/PASS: 27 valid, aligned RGBA PNG layers/);
 
-  const missing = fixture();
-  rmSync(join(missing.layers, required[0]));
-  const missingResult = run(missing.dir);
-  assert.notEqual(missingResult.status, 0, 'missing production layer must fail');
-  assert.match(missingResult.stderr, /Missing production layer/);
+  const missing=fixture(); rmSync(join(missing.layers,required[0]));
+  const missingResult=run(missing.dir);
+  assert.notEqual(missingResult.status,0); assert.match(missingResult.stderr,/Missing production layer/);
 
-  const invalid = fixture();
-  writeFileSync(join(invalid.layers, required[1]), Buffer.from('not png'));
-  const invalidResult = run(invalid.dir);
-  assert.notEqual(invalidResult.status, 0, 'invalid PNG must fail');
-  assert.match(invalidResult.stderr, /Not a valid PNG/);
+  const invalid=fixture(); writeFileSync(join(invalid.layers,required[1]),Buffer.from('not png'));
+  const invalidResult=run(invalid.dir);
+  assert.notEqual(invalidResult.status,0); assert.match(invalidResult.stderr,/PNG signature/);
 
-  const rgb = fixture();
-  writeFileSync(join(rgb.layers, required[2]), png(1024, 1536, 8, 2));
-  const rgbResult = run(rgb.dir);
-  assert.notEqual(rgbResult.status, 0, 'non-RGBA PNG must fail');
-  assert.match(rgbResult.stderr, /must be RGBA/);
+  const crc=fixture(), crcPath=join(crc.layers,required[2]), crcBytes=png();
+  crcBytes[crcBytes.length-5]^=0xff; writeFileSync(crcPath,crcBytes);
+  const crcResult=run(crc.dir);
+  assert.notEqual(crcResult.status,0); assert.match(crcResult.stderr,/CRC mismatch/);
 
-  const dimensions = fixture();
-  writeFileSync(join(dimensions.layers, required[3]), png(2048, 1536));
-  const dimensionsResult = run(dimensions.dir);
-  assert.notEqual(dimensionsResult.status, 0, 'misaligned canvas dimensions must fail');
-  assert.match(dimensionsResult.stderr, /dimensions differ/);
+  const rgb=fixture(); writeFileSync(join(rgb.layers,required[3]),png(1,1,8,2));
+  const rgbResult=run(rgb.dir);
+  assert.notEqual(rgbResult.status,0); assert.match(rgbResult.stderr,/must be RGBA/);
 
-  const zero = fixture();
-  writeFileSync(join(zero.layers, required[4]), png(0, 1536));
-  const zeroResult = run(zero.dir);
-  assert.notEqual(zeroResult.status, 0, 'zero-sized PNG must fail');
-  assert.match(zeroResult.stderr, /greater than zero/);
+  const dimensions=fixture(); writeFileSync(join(dimensions.layers,required[4]),png(2,1));
+  const dimensionsResult=run(dimensions.dir);
+  assert.notEqual(dimensionsResult.status,0); assert.match(dimensionsResult.stderr,/dimensions differ/);
 
-  const depth = fixture();
-  writeFileSync(join(depth.layers, required[5]), png(1024, 1536, 4, 6));
-  const depthResult = run(depth.dir);
-  assert.notEqual(depthResult.status, 0, 'unsupported channel bit depth must fail');
-  assert.match(depthResult.stderr, /8-bit or 16-bit/);
+  const zero=fixture(), zeroPng=png();
+  zeroPng.writeUInt32BE(0,16); writeFileSync(join(zero.layers,required[5]),zeroPng);
+  const zeroResult=run(zero.dir);
+  assert.notEqual(zeroResult.status,0); assert.match(zeroResult.stderr,/greater than zero/);
 
-  console.log('[Character layer gate tests] PASS: 27-layer success, missing/invalid PNG, RGBA, canvas alignment, dimensions and bit-depth rejection');
-} finally {
-  rmSync(temp, { recursive: true, force: true });
-}
+  const depth=fixture(); writeFileSync(join(depth.layers,required[6]),png(1,1,4,6));
+  const depthResult=run(depth.dir);
+  assert.notEqual(depthResult.status,0); assert.match(depthResult.stderr,/8-bit or 16-bit/);
+
+  const truncated=fixture(), truncatedPath=join(truncated.layers,required[7]);
+  writeFileSync(truncatedPath,png().subarray(0,25));
+  const truncatedResult=run(truncated.dir);
+  assert.notEqual(truncatedResult.status,0); assert.match(truncatedResult.stderr,/Truncated|exceeds file bounds/);
+
+  console.log('[Character layer gate tests] PASS: valid PNGs, missing/corrupt files, CRC, RGBA, alignment, dimensions, bit depth and truncation');
+} finally { rmSync(temp,{recursive:true,force:true}); }
