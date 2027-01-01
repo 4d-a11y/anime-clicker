@@ -108,6 +108,7 @@ jobs:
             ['cinematic effects wired into character motion', 'cinematic.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit,skillName:CMAP[unit.id]&&CMAP[unit.id].skill});'],
             ['cinematic title receives skill name safely', 'function showTitle(layer, unit, motion, skillName) {'],
             ['Cangyi arrow projectile renderer exists', 'arrow.className = "cine-arrow";'],
+            ['Cangyi-specific bow draw cue exists', 'function archerBowCue(layer, actor, shell) {'],
             ['character motion controller wired to action resolution', 'function playBattleMotion(unit,motion){'],
             ['optional Spine adapter is tried before CSS portrait fallback', 'adapter.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit})'],
             ['attack action plays character motion', 'playBattleMotion(u,kind);'],
@@ -278,10 +279,11 @@ jobs:
             const cinematicSkillTitle = await page.evaluate(() => {
               const card=document.querySelector('#battleOverlay .b-unit');
               if(!card) return null;
-              window.GameCinematicPresentation.play({motion:'skill',container:card,unit:{name:'QA角色'},skillName:'QA技能名稱'});
+              window.GameCinematicPresentation.play({characterId:1,motion:'skill',container:card,unit:{name:'蒼翼弓使'},skillName:'QA技能名稱'});
               return document.querySelector('#battleOverlay .cine-skill-title span')?.textContent || null;
             });
             if (cinematicSkillTitle !== 'QA技能名稱') throw new Error('Cinematic skill title did not render safely: '+cinematicSkillTitle);
+            if (!(await page.locator('#battleOverlay .cine-bow-draw').count())) throw new Error('Cangyi bow draw cue did not appear');
             await page.waitForFunction(() => !!document.querySelector('#battleOverlay .cine-arrow'), null, {timeout:3000});
             const arrowGeometry = await page.locator('#battleOverlay .cine-arrow').evaluate(node => ({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
             if (arrowGeometry.width < 20 || arrowGeometry.height < 2) throw new Error('Cinematic arrow projectile has invalid geometry: '+JSON.stringify(arrowGeometry));
