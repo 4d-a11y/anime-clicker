@@ -104,6 +104,8 @@ jobs:
           }
           const combatAssertions = [
             ['premium combat shell', 'class="battle-shell"'],
+            ['native cinematic presentation module loaded', '<script src="animations/cinematic-presentation.js"></script>'],
+            ['cinematic effects wired into character motion', 'cinematic.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit,skillName:CMAP[unit.id]&&CMAP[unit.id].skill});'],
             ['character motion controller wired to action resolution', 'function playBattleMotion(unit,motion){'],
             ['optional Spine adapter is tried before CSS portrait fallback', 'adapter.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit})'],
             ['attack action plays character motion', 'playBattleMotion(u,kind);'],
@@ -269,6 +271,8 @@ jobs:
             await page.locator('#storySkipBtn').click();
             await page.locator('#btnStartBattle').click();
             await page.waitForSelector('#battleActionAttack', {timeout:5000});
+            const presentationVersion = await page.evaluate(() => window.GameCinematicPresentation && window.GameCinematicPresentation.version);
+            if (presentationVersion !== '1.0.0') throw new Error('Native cinematic presentation module did not initialize: '+presentationVersion);
             await page.screenshot({path:'artifacts/battle-desktop.png'});
             await page.setViewportSize({width:390,height:844});
             await page.waitForTimeout(120);
@@ -301,6 +305,9 @@ jobs:
               const currentLog = await logLocator.textContent();
               if (currentLog.includes('弱點命中')) break;
               await page.locator('#battleActionAttack').click();
+              if (attempt === 0) {
+                await page.waitForFunction(() => !!document.querySelector('#battleOverlay .cinematic-fx-layer'), {timeout:3000});
+              }
               await page.waitForTimeout(80);
             }
             if (await page.locator('#battleCloseBtn').count()) throw new Error('Battle settled before weakness hit could be verified');
