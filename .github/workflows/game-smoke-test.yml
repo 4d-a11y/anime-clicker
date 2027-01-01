@@ -109,6 +109,8 @@ jobs:
             ['cinematic title receives skill name safely', 'function showTitle(layer, unit, motion, skillName) {'],
             ['Cangyi arrow projectile renderer exists', 'arrow.className = "cine-arrow";'],
             ['Cangyi-specific bow draw cue exists', 'function archerBowCue(layer, actor, shell) {'],
+            ['boss HP display waits for cinematic impact', 'bossHpDisplay=bossHp;'],
+            ['damage number and boss hit reaction share impact callback', 'setTimeout(showImpact,impactDelay);'],
             ['character motion controller wired to action resolution', 'function playBattleMotion(unit,motion){'],
             ['optional Spine adapter is tried before CSS portrait fallback', 'adapter.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit})'],
             ['attack action plays character motion', 'playBattleMotion(u,kind);'],
