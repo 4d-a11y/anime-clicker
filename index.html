@@ -3912,7 +3912,7 @@ function runBattle(mode){
     unitMotionClasses.forEach(name=>card.classList.remove(name));
     const cinematic=window.GameCinematicPresentation;
     if(cinematic&&typeof cinematic.play==="function"){
-      try{cinematic.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit});}
+      try{cinematic.play({characterId:Number(unit.id),motion,container:card,portraitSrc:charImage(unit.id),unit,skillName:CMAP[unit.id]&&CMAP[unit.id].skill});}
       catch(error){console.warn("[Cinematic presentation] Failed; using portrait fallback.",error);}
     }
     const adapter=window.GameSpineAdapter;
