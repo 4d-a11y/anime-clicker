@@ -109,7 +109,6 @@ function inspectPng(bytes, file) {
     for (let x = 0; x < header.width; x++) {
       const alphaOffset = x * bytesPerPixel + 3 * bytesPerSample;
       const alpha = header.bitDepth === 8 ? decoded[alphaOffset] : decoded.readUInt16BE(alphaOffset);
-      const alphaMax = header.bitDepth === 8 ? 255 : 65535;
       if (alpha > 0) hasVisiblePixel = true;
       if (alpha === 0) hasTransparentPixel = true;
     }
