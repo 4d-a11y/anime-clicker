@@ -308,7 +308,7 @@ jobs:
               const rect=arrow.getBoundingClientRect();
               return rect.width >= 20 && rect.height >= 2;
             }, null, {timeout:3000});
-            const arrowGeometry = await page.locator('#battleOverlay .cine-arrow').evaluate(node => ({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
+            const arrowGeometry = await page.locator('#battleOverlay .cine-arrow').first().evaluate(node => ({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
             if (arrowGeometry.width < 20 || arrowGeometry.height < 2) throw new Error('Cinematic arrow projectile has invalid geometry: '+JSON.stringify(arrowGeometry));
             await page.evaluate(() => window.GameCinematicPresentation.clear());
             await page.screenshot({path:'artifacts/battle-desktop.png'});
