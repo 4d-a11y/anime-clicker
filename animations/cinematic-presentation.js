@@ -29,6 +29,18 @@
     ".cine-impact:before,.cine-impact:after{content:'';position:absolute;left:50%;top:50%;width:58px;height:2px;background:linear-gradient(90deg,transparent,#d8fbff,transparent);transform:translate(-50%,-50%) rotate(45deg)}",
     ".cine-impact:after{transform:translate(-50%,-50%) rotate(-45deg)}",
     ".cine-shield-ring{position:absolute;z-index:3;width:70px;height:70px;border-radius:50%;border:2px solid rgba(119,225,255,.9);box-shadow:0 0 18px #45cfff,inset 0 0 18px rgba(69,207,255,.4);transform:translate(-50%,-50%) scale(.55);opacity:0;animation:cineShield .5s ease-out forwards}",
+    ".cine-charge-aura{position:absolute;z-index:1;width:86px;height:86px;border:1px solid rgba(113,226,255,.8);border-radius:50%;transform:translate(-50%,-50%) scale(.55);opacity:0;box-shadow:0 0 18px rgba(65,204,255,.48),inset 0 0 18px rgba(65,204,255,.24);animation:cineCharge .82s ease-out forwards}",
+    ".cine-charge-aura:before,.cine-charge-aura:after{content:' ';position:absolute;inset:8px;border:1px dashed rgba(191,246,255,.82);border-radius:50%;transform:rotate(28deg)}
+    ".cine-charge-aura:after{inset:17px;border-style:solid;transform:rotate(-34deg)}
+    ".cine-charge-ultimate{width:118px;height:118px;border-width:2px;box-shadow:0 0 28px rgba(75,202,255,.72),inset 0 0 26px rgba(75,202,255,.4)}",
+    ".cine-charge-particle{position:absolute;left:50%;top:-5px;width:6px;height:6px;border-radius:50%;background:#e6fcff;box-shadow:0 0 10px 3px #54d9ff;transform-origin:0 48px;animation:cineOrbit .7s linear infinite}",
+    ".cine-charge-ultimate .cine-charge-particle{transform-origin:0 64px;width:8px;height:8px}",
+    ".cine-ult-flash{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--impact-x,50%) var(--impact-y,50%),rgba(190,246,255,.7),rgba(57,165,255,.18) 18%,transparent 58%),rgba(1,8,24,.42);animation:cineUltFlash .72s ease-out forwards}",
+    ".cine-ult-flash:after{content:' ';position:absolute;left:50%;top:50%;width:150%;height:2px;background:linear-gradient(90deg,transparent,#e4fbff,transparent);box-shadow:0 0 22px #52cfff;transform:translate(-50%,-50%) rotate(-18deg);animation:cineUltRay .72s ease-out forwards}",
+    "@keyframes cineCharge{0%{opacity:0;transform:translate(-50%,-50%) scale(.42) rotate(-35deg)}28%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(75deg)}}",
+    "@keyframes cineOrbit{from{transform:rotate(0deg) translateX(34px)}to{transform:rotate(360deg) translateX(34px)}}",
+    "@keyframes cineUltFlash{0%,100%{opacity:0}18%{opacity:1}48%{opacity:.8}}",
+    "@keyframes cineUltRay{0%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scaleX(.1)}28%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scaleX(1.1)}}",
     "@keyframes cineCameraHit{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(3px)}78%{transform:translateX(-2px)}}",
     "@keyframes cineCameraSkill{0%,100%{filter:none}35%{filter:brightness(1.18) saturate(1.2)}}",
     "@keyframes cineCameraUlt{0%{filter:brightness(1)}22%{filter:brightness(1.35) saturate(1.35)}100%{filter:brightness(1)}}",
@@ -122,6 +134,30 @@
       y: rect.top - shellRect.top + rect.height * .43
     };
   }
+  function chargeAura(layer, point, motion) {
+    if (!point || reducedMotion()) return;
+    const aura = document.createElement("div");
+    aura.className = "cine-charge-aura" + (motion === "ult" ? " cine-charge-ultimate" : "");
+    aura.style.left = point.x + "px";
+    aura.style.top = point.y + "px";
+    for (let i = 0; i < 3; i++) {
+      const particle = document.createElement("span");
+      particle.className = "cine-charge-particle";
+      particle.style.animationDelay = (i * -0.22) + "s";
+      aura.appendChild(particle);
+    }
+    layer.appendChild(aura);
+    later(function () { aura.remove(); }, motion === "ult" ? 1050 : 900);
+  }
+  function ultimateFlash(layer, point) {
+    if (!point || reducedMotion()) return;
+    const flash = document.createElement("div");
+    flash.className = "cine-ult-flash";
+    flash.style.setProperty("--impact-x", point.x + "px");
+    flash.style.setProperty("--impact-y", point.y + "px");
+    layer.appendChild(flash);
+    later(function () { flash.remove(); }, 760);
+  }
   function projectile(layer, from, to, motion) {
     if (!from || !to || reducedMotion()) {
       addImpact(layer, to, "cine-impact");
@@ -170,9 +206,12 @@
     showTitle(layer, args.unit, motion, args.skillName);
     const from = Number(args.characterId) === 1 && motion !== "defend" ? (archerBowCue(layer, actor, shell) || centerInShell(actor, shell)) : centerInShell(actor, shell);
     const to = centerInShell(boss || enemy, shell);
+    if (motion === "skill" || motion === "ult") chargeAura(layer, from, motion);
     if (motion === "ult" && !reducedMotion()) {
-      later(function () { projectile(layer, from, to, "ult"); }, 170);
-      later(function () { projectile(layer, from, to, "ult"); }, 255);
+      ultimateFlash(layer, to);
+      later(function () { projectile(layer, from, to, "ult"); }, 210);
+      later(function () { projectile(layer, from, to, "ult"); }, 300);
+      later(function () { projectile(layer, from, to, "ult"); }, 390);
     } else {
       later(function () { projectile(layer, from, to, motion); }, motion === "skill" ? 180 : 110);
     }
@@ -188,5 +227,5 @@
       Array.from(node.classList).filter(function (name) { return name.indexOf("cine-") === 0; }).forEach(function (name) { node.classList.remove(name); });
     });
   }
-  window.GameCinematicPresentation = Object.freeze({ play: play, clear: clear, version: "1.0.0" });
+  window.GameCinematicPresentation = Object.freeze({ play: play, clear: clear, version: "1.1.0" });
 })();
