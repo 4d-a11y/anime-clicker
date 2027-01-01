@@ -55,7 +55,10 @@ for (const file of required) {
   }
   const width = bytes.readUInt32BE(16);
   const height = bytes.readUInt32BE(20);
+  const bitDepth = bytes[24];
   const colorType = bytes[25];
+  if (!width || !height) errors.push('PNG dimensions must be greater than zero: ' + file);
+  if (![8, 16].includes(bitDepth)) errors.push('PNG must use 8-bit or 16-bit channels: ' + file);
   if (colorType !== 6) errors.push('PNG must be RGBA (color type 6): ' + file);
   dimensions.add(width + 'x' + height);
 }
