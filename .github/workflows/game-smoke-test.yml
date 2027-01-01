@@ -286,7 +286,12 @@ jobs:
             });
             if (cinematicSkillTitle !== 'QA技能名稱') throw new Error('Cinematic skill title did not render safely: '+cinematicSkillTitle);
             if (!(await page.locator('#battleOverlay .cine-bow-draw').count())) throw new Error('Cangyi bow draw cue did not appear');
-            await page.waitForFunction(() => !!document.querySelector('#battleOverlay .cine-arrow'), null, {timeout:3000});
+            await page.waitForFunction(() => {
+              const arrow=document.querySelector('#battleOverlay .cine-arrow');
+              if(!arrow) return false;
+              const rect=arrow.getBoundingClientRect();
+              return rect.width >= 20 && rect.height >= 2;
+            }, null, {timeout:3000});
             const arrowGeometry = await page.locator('#battleOverlay .cine-arrow').evaluate(node => ({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
             if (arrowGeometry.width < 20 || arrowGeometry.height < 2) throw new Error('Cinematic arrow projectile has invalid geometry: '+JSON.stringify(arrowGeometry));
             await page.evaluate(() => window.GameCinematicPresentation.clear());
