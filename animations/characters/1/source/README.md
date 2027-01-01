@@ -1,57 +1,35 @@
 # 蒼翼弓使｜正式來源基準與素材整理狀態
 
-## 角色身份統一規則
+## 角色身份
 
-本資料夾中的已確認參考圖均屬於同一角色：**蒼翼弓使（角色 ID 1）**。不同姿勢、構圖、細節版本或生成版本，不代表不同角色。除非有明確證據，不得自行把它們拆分成其他角色。
+本資料夾內已確認的主要參考圖與補充參考圖均屬於同一角色：**蒼翼弓使（角色 ID 1）**。不同姿勢、構圖或生成版本不代表不同角色，但也不代表它們是同一張原稿或可直接拼接的像素來源。
 
-同一角色不等於同一張原稿或同一像素來源。不同圖像不能直接裁切拼接成正式貼圖；必須先完成尺寸、比例、輪廓、色彩、遮擋及接縫檢查。
+## 三類來源必須分開
 
-## 遊戲內展示基準
+1. **主要製作參考組**：使用者先前提供的四張圖，檔名、尺寸、SHA-256 與用途見 [user-provided-four-reference-images.md](./user-provided-four-reference-images.md)。
+2. **補充參考組**：三張 Library 圖，見 [library-materials-2027-01-01.md](./library-materials-2027-01-01.md)。
+3. **遊戲展示身份基準**：GitHub 根目錄 `1.jpg` 與遊戲顯示圖 `images/characters/1.webp`。它們用來核對遊戲內辨識度，不是透明分層母版。
 
-- GitHub 根目錄：`1.jpg`
-- 遊戲資料：`data.json` 的角色 ID 1（蒼翼弓使）
-- 遊戲顯示圖：`images/characters/1.webp`
-- 角色設定：銀白髮男性弓使，性別欄位 `M`
+## 歷史 ZIP 與舊裁切
 
-`1.jpg` 是遊戲角色展示基準；其複合式構圖包含角色與背景設計，並非已分層的透明角色 PNG。製作時需以它核對遊戲內角色辨識度。
+`cangyi_stage1_source_package.zip`、`cangyi_head_torso_stage1.zip`、`cangyi_archer_component_layers_v1.zip`、`cangyi_archer_spine_clean_v2.zip`、`cangyi_archer_spine_pilot_assets.zip` 均已降級為歷史參考／技術比對材料。其全身去背圖與區域遮罩不是正式拆件底稿，不得直接作為 Spine attachment、不得將舊遮罩座標套用到不同來源圖，也不得混入正式 atlas。完整比對與已撤銷建議見 [source-package-audit.md](../source-package-audit.md)。
 
-## 主要製作參考圖
+## 製作與驗收規則
 
-使用者先前提供的四張圖是主要製作參考組，詳細檔名、尺寸、SHA-256 與用途見 [user-provided-four-reference-images.md](./user-provided-four-reference-images.md)：
+1. 以四張主要參考圖作為角色造型、骨架、動作與零件規劃依據，並以遊戲展示基準校準辨識度。
+2. 建立同一畫布座標下的透明獨立 PNG 部件，補齊被遮擋的關節區域。
+3. 驗收透明邊緣、尺寸、對位、遮擋、輪廓與角色身份。
+4. 完成 Spine 專案、mesh／weights、JSON、atlas、texture 後，才可接入 runtime。
+5. 完成遊戲內八個動畫播放及事件同步測試後，才可標記 runtime-ready。
 
-- 全身角色工作參考
-- Spine 2D Rigging Plan
-- 四姿勢動作表
-- 弓箭、特效、表情與手部零件表
+## 非本角色素材
 
-## 補充參考圖
-
-`chart-1.png`、`image-gen-2.png`、`chart-2.png` 也都是蒼翼弓使的同角色參考圖，分別補充全身造型、動作姿勢、武器／特效／表情／手勢。它們不是另一個角色，也不取代前述四張主要參考圖。詳細核對見 [library-materials-2027-01-01.md](./library-materials-2027-01-01.md)。
-
-上述七張參考圖皆不可因為不是同一張原稿就被誤判為不同角色；也不可因為是同一角色就未經驗收直接拼接成正式透明零件。
-
-## 舊透明拆件包的正確定位
-
-先前整理的 `cangyi_stage1_source_package.zip`、`cangyi_head_stage2_reference_handoff.zip` 及 `00_full_character_alpha_source.png`，只能在確認其外觀與遊戲展示基準一致後，作為分件技術參考。它們不因為有透明背景就自動成為正式 Spine 部件，也不得未經比對就取代主要參考圖。
-
-舊圖上的頭部遮罩、髮區座標及切片位置，不可直接套用到另一張尺寸或構圖不同的母圖。
-
-## 正式拆件與動畫交付規則
-
-1. 以四張主要製作參考圖建立角色工作底稿，並對照遊戲 `1.jpg` 校準外觀。
-2. 依 Rigging Plan 建立骨架節點、pivot、IK、物理鏈與 draw order。
-3. 依零件表規劃弓、弓弦、箭矢、表情、手部及技能特效。
-4. 依動作表規劃 idle、attack、skill、ultimate 的關鍵姿勢與過渡。
-5. 真正完成透明 PNG、遮擋補繪、mesh／weights 後，才可匯出 atlas 並接入遊戲。
-6. hit、defend、victory、defeat 仍須製作與驗收，不可宣稱已完成。
-
-## 非本角色素材排除
-
-先前使用者明確說明為暫時測試、之後要更換的粉色長髮持法杖角色圖，不屬於蒼翼弓使。不得用作角色 ID 1 的外觀、貼圖、骨架或動畫參考。
+先前使用者明確指定為暫時測試、之後要更換的粉色長髮持法杖角色圖，不屬於蒼翼弓使。不得用作角色 ID 1 的外觀、貼圖、骨架或動畫參考。
 
 ## 當前狀態
 
-- 角色 ID 1 的主要與補充參考圖：已統一歸檔為蒼翼弓使。
-- 正式透明分層 PNG：尚未完成。
-- Spine 專案、mesh／weights、atlas、texture：尚未完成。
-- 八個正式動畫：尚未完成。
+- 四張主要參考圖與三張補充參考圖：已分類。
+- 正式 27 張透明分層 PNG：尚未交付。
+- Spine 專案、mesh／weights、atlas、texture：尚未交付。
+- 八個正式動畫：尚未交付。
+- 目前狀態：來源與 rig 規格階段，不是 rig-ready 或 runtime-ready。
