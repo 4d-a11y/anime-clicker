@@ -3856,7 +3856,6 @@ function runBattle(mode){
     const isWeakHit=bossWeaknesses.includes(CMAP[u.id].element);
     const dmg=Math.max(1,Math.floor(u.power*mult*syn.atkMul*(isWeakHit?1.25:1)*(boss.damageTakenMul||1)*(crit?1.45:1)*(.94+Math.random()*.12)));
     bossHp=Math.max(0,bossHp-dmg);
-    const impactDelay=label.indexOf("終結技")>=0?290:235;
     const showImpact=()=>{
       if(!$("bEnemyWrap"))return;
       bossHpDisplay=bossHp;
@@ -3873,7 +3872,19 @@ function runBattle(mode){
       update();
     };
     if(bossHp<=0){showImpact();finish(true);return true;}
-    setTimeout(showImpact,impactDelay);
+    const attackerCard=$("bunit_"+u.id);
+    let impactResolved=false,impactFallback=null;
+    const resolveImpact=()=>{
+      if(impactResolved)return;
+      impactResolved=true;
+      if(attackerCard)attackerCard.removeEventListener("gamecinematicimpact",onCinematicImpact);
+      if(impactFallback!==null)clearTimeout(impactFallback);
+      showImpact();
+    };
+    const onCinematicImpact=()=>resolveImpact();
+    if(attackerCard)attackerCard.addEventListener("gamecinematicimpact",onCinematicImpact,{once:true});
+    const fallbackDelay=label.indexOf("終結技")>=0?900:label.indexOf("戰技")>=0?720:650;
+    impactFallback=setTimeout(resolveImpact,fallbackDelay);
     const affinity=CMAP[u.id].element;
     if(bossWeaknesses.includes(affinity)){
       const reduction=Math.max(0,Number(breakPower)||0);
