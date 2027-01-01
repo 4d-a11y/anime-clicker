@@ -82,9 +82,41 @@ function inspectPng(bytes, file) {
   if (!Number.isSafeInteger(expectedLength) || raw.length !== expectedLength) {
     fail('PNG pixel data length does not match IHDR dimensions');
   }
+  const bytesPerPixel = 4 * bytesPerSample;
+  let previous = Buffer.alloc(rowBytes);
+  let hasVisiblePixel = false, hasTransparentPixel = false;
+  const paeth = (a, b, c) => {
+    const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+  };
   for (let row = 0; row < header.height; row++) {
-    if (raw[row * (rowBytes + 1)] > 4) fail('PNG row uses an invalid filter type');
+    const rowOffset = row * (rowBytes + 1);
+    const filterType = raw[rowOffset];
+    if (filterType > 4) fail('PNG row uses an invalid filter type');
+    const filtered = raw.subarray(rowOffset + 1, rowOffset + 1 + rowBytes);
+    const decoded = Buffer.alloc(rowBytes);
+    for (let i = 0; i < rowBytes; i++) {
+      const left = i >= bytesPerPixel ? decoded[i - bytesPerPixel] : 0;
+      const up = previous[i];
+      const upperLeft = i >= bytesPerPixel ? previous[i - bytesPerPixel] : 0;
+      let predictor = 0;
+      if (filterType === 1) predictor = left;
+      else if (filterType === 2) predictor = up;
+      else if (filterType === 3) predictor = Math.floor((left + up) / 2);
+      else if (filterType === 4) predictor = paeth(left, up, upperLeft);
+      decoded[i] = (filtered[i] + predictor) & 0xff;
+    }
+    for (let x = 0; x < header.width; x++) {
+      const alphaOffset = x * bytesPerPixel + 3 * bytesPerSample;
+      const alpha = header.bitDepth === 8 ? decoded[alphaOffset] : decoded.readUInt16BE(alphaOffset);
+      const alphaMax = header.bitDepth === 8 ? 255 : 65535;
+      if (alpha > 0) hasVisiblePixel = true;
+      if (alpha < alphaMax) hasTransparentPixel = true;
+    }
+    previous = decoded;
   }
+  if (!hasVisiblePixel) fail('PNG layer has no visible pixels');
+  if (!hasTransparentPixel) fail('PNG layer must include transparent pixels');
   return header.width + 'x' + header.height;
 }
 
