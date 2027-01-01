@@ -237,5 +237,5 @@
       Array.from(node.classList).filter(function (name) { return name.indexOf("cine-") === 0; }).forEach(function (name) { node.classList.remove(name); });
     });
   }
-  window.GameCinematicPresentation = Object.freeze({ play: play, clear: clear, version: "1.1.0" });
+  window.GameCinematicPresentation = Object.freeze({ play: play, clear: clear, version: "1.2.0" });
 })();
