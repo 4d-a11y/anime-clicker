@@ -117,7 +117,10 @@ jobs:
             ['Cangyi arrow projectile renderer exists', 'arrow.className = "cine-arrow";'],
             ['Cangyi-specific bow draw cue exists', 'function archerBowCue(layer, actor, shell) {'],
             ['boss HP display waits for cinematic impact', 'bossHpDisplay=bossHp;'],
-            ['damage number and boss hit reaction share impact callback', 'setTimeout(showImpact,impactDelay);'],
+            ['damage number and boss hit reaction subscribe to projectile impact', 'attackerCard.addEventListener("gamecinematicimpact",onCinematicImpact,{once:true});'],
+            ['missing cinematic impact has a bounded fallback', 'impactFallback=setTimeout(resolveImpact,fallbackDelay);'],
+            ['cinematic impact is emitted only once per action', 'if (impactNotified) return;'],
+            ['projectile arrival emits the impact event', 'actor.dispatchEvent(new CustomEvent("gamecinematicimpact", { detail: { motion: motion } }));'],
             ['character motion controller wired to action resolution', 'function playBattleMotion(unit,motion){'],
             ['optional Spine adapter is tried before CSS portrait fallback', 'adapter.play({characterId:Number(unit.id),motion:runtimeMotion,presentationMotion:motion,container:card,portraitSrc:charImage(unit.id),unit})'],
             ['ultimate action maps to the exact Spine clip name', 'const runtimeMotion=motion==="ult"?"ultimate":motion;'],
@@ -311,6 +314,22 @@ jobs:
             }, null, {timeout:3000});
             const arrowGeometry = await page.locator('#battleOverlay .cine-arrow').first().evaluate(node => ({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
             if (arrowGeometry.width < 20 || arrowGeometry.height < 2) throw new Error('Cinematic arrow projectile has invalid geometry: '+JSON.stringify(arrowGeometry));
+            await page.evaluate(() => window.GameCinematicPresentation.clear());
+            const impactTiming = await page.evaluate(async () => {
+              const card=document.querySelector('#battleOverlay .b-unit');
+              const started=performance.now();
+              return await new Promise(resolve => {
+                const timeout=setTimeout(() => resolve({timeout:true,elapsed:performance.now()-started}), 1400);
+                card.addEventListener('gamecinematicimpact', event => {
+                  clearTimeout(timeout);
+                  resolve({timeout:false,elapsed:performance.now()-started,motion:event.detail?.motion});
+                }, {once:true});
+                window.GameCinematicPresentation.play({characterId:1,motion:'attack',container:card,unit:{name:'蒼翼弓使'}});
+              });
+            });
+            if (impactTiming.timeout || impactTiming.motion !== 'attack' || impactTiming.elapsed < 300 || impactTiming.elapsed > 1000) {
+              throw new Error('Cinematic attack impact event timing is invalid: '+JSON.stringify(impactTiming));
+            }
             await page.evaluate(() => window.GameCinematicPresentation.clear());
             await page.screenshot({path:'artifacts/battle-desktop.png'});
             await page.setViewportSize({width:390,height:844});
