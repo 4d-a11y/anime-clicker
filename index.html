@@ -3799,7 +3799,7 @@ function runBattle(mode){
       if(enEl)enEl.textContent="能量 "+Math.floor(u.energy)+"%";
       if(card){card.classList.toggle("acting",u.id===activeId);card.classList.toggle("fallen",u.hp<=0);}
     });
-    const a=actor(),active=!!a&&!settled;
+    const a=actor(),active=!!a&&!settled&&!battleImpactPending&&!pendingLethalImpact;
     if($("battleTurnTxt"))$("battleTurnTxt").textContent=a?"現在行動："+a.name+"（SPD "+a.speed+"）":"敵方行動中";
     ["battleActionAttack","battleActionSkill","battleActionUlt","battleActionDefend"].forEach(id=>{const el=$(id);if(el)el.disabled=!active;});
     if($("battleActionSkill"))$("battleActionSkill").disabled=!active||sp<1;
